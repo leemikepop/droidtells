@@ -4,3 +4,8 @@
 
 # Vendored ADT sources: never rewrite line endings
 third_party/adt/** -text
+
+# Gradle wrapper
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
