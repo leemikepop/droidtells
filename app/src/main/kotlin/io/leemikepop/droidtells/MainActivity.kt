@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -32,6 +33,10 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import kotlin.concurrent.thread
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * One screen: a Scan button and the collected signals grouped by key prefix. No verdicts; scoring
@@ -86,6 +91,9 @@ private val GROUPS = listOf("build.", "prop.", "native.")
 @Composable
 private fun ScanScreen(scan: () -> Report) {
     var report by remember { mutableStateOf<Report?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     Scaffold { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -93,7 +101,36 @@ private fun ScanScreen(scan: () -> Report) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Button(onClick = { report = scan() }, modifier = Modifier.fillMaxWidth()) { Text("Scan") }
+                Button(
+                    onClick = {
+                        scanning = true
+                        failure = null
+                        scope.launch {
+                            // Collection loads the native library and can take seconds under the
+                            // native bridge, so keep it off the main thread.
+                            try {
+                                report = withContext(Dispatchers.Default) { scan() }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                failure = "${e.javaClass.simpleName}: ${e.message}"
+                            } finally {
+                                scanning = false
+                            }
+                        }
+                    },
+                    enabled = !scanning,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(if (scanning) "Scanning…" else "Scan") }
+            }
+            failure?.let { message ->
+                item {
+                    Text(
+                        "Scan failed: $message",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             val current = report ?: return@LazyColumn
             item {
