@@ -192,6 +192,22 @@ def test_invalid_report_writes_nothing(env):
     assert env["rec"].events[-1][0] == "teardown"
 
 
+@pytest.mark.parametrize("target", [["--image", "36.0", "--method", "baseline-stock"],
+                                    ["--device", "R5CT1234ABCD", "--method", "baseline-real"]])
+def test_adt_failure_keeps_droidtells_result(env, monkeypatch, capsys, target):
+    import droidtells_lab.cli as cli
+
+    monkeypatch.setattr(cli, "score_with_adt", lambda parsed: {"error": "ImportError: no ADT"})
+    if "--device" in target:
+        _device_env(env)
+    assert env["run"](target + ["--flavor", "universal"]) == 0
+    (out,) = list(env["results"].iterdir())
+    score = json.loads((out / "score.json").read_text(encoding="utf-8"))
+    assert score["adt"] == {"error": "ImportError: no ADT"}
+    assert score["droidtells"]["verdict"] in ("review", "likely_virtual", "likely_real")
+    assert "ADT error: ImportError: no ADT" in capsys.readouterr().out
+
+
 # --- real-device path (--device) -------------------------------------------------------------
 
 SERIAL = "R5CT1234ABCD"

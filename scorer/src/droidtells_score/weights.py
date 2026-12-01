@@ -28,6 +28,7 @@ class Weights:
     families: dict[str, float]  # cap per family
     findings: dict[str, FindingSpec]
     absent: dict[str, AbsentSpec]
+    malformed: dict[str, FindingSpec]  # family -> spec of its `malformed_signal` finding
 
 
 def load_weights(name: str = "v1") -> Weights:
@@ -42,4 +43,8 @@ def load_weights(name: str = "v1") -> Weights:
             for k, v in d["findings"].items()
         },
         absent={k: AbsentSpec(v["family"], float(v["weight"])) for k, v in d["absent"].items()},
+        malformed={
+            fam: FindingSpec(fam, float(v["weight"]), bool(v["consistency"]))
+            for fam, v in d["malformed_signal"].items()
+        },
     )

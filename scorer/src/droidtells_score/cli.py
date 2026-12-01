@@ -11,14 +11,21 @@ from .engine import score_report
 from .report import ReportError, load_report
 
 
+def _one_line(e: BaseException) -> str:
+    """A one-line message for any exception: no traceback, no embedded newlines, bounded length."""
+    text = str(e) if isinstance(e, (ReportError, OSError)) else f"{type(e).__name__}: {e}"
+    text = " ".join(text.split())
+    return text if len(text) <= 300 else text[:300] + "..."
+
+
 def _validate(paths: list[str]) -> int:
     status = 0
     for p in paths:
         try:
             load_report(Path(p))
             print(f"{p}: ok")
-        except (ReportError, OSError, ValueError) as e:
-            print(f"{p}: {e}", file=sys.stderr)
+        except Exception as e:  # never a traceback: one line per bad report
+            print(f"{p}: {_one_line(e)}", file=sys.stderr)
             status = 2
     return status
 
@@ -29,7 +36,9 @@ def _summary(result: dict, adt: dict | None) -> str:
         "families: " + (", ".join(f"{k}={v}" for k, v in result["families"].items()) or "-"),
         "findings: " + (", ".join(f["code"] for f in result["findings"]) or "-"),
     ]
-    if adt is not None:
+    if adt is not None and "error" in adt:
+        lines.append(f"ADT error: {adt['error']}")
+    elif adt is not None:
         raw, off = adt["raw"], adt["offline"]
         lines += [
             f"ADT raw: {raw['score']} {raw['decision']} ({', '.join(raw['reason_codes']) or '-'})",
@@ -52,10 +61,10 @@ def main(argv: list[str] | None = None) -> int:
     ns = p.parse_args(args)
     try:
         report = load_report(Path(ns.report))
-    except (ReportError, OSError, ValueError) as e:
-        print(f"error: {e}", file=sys.stderr)
+        result = score_report(report).to_dict()
+    except Exception as e:  # never a traceback: one line and exit 2
+        print(f"error: {_one_line(e)}", file=sys.stderr)
         return 2
-    result = score_report(report).to_dict()
     adt = None
     if ns.adt:
         from .adt_adapter import score_with_adt

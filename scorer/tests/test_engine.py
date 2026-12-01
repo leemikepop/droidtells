@@ -33,6 +33,15 @@ def test_dropping_fingerprint_costs_absent_weight():
     assert "build.fingerprint" in r.absent and r.families["build_coherence"] == 1.0
 
 
+def test_absent_only_family_still_corroborates():
+    # Controller ruling (M8): a family whose only contribution is an absent weight still counts as a
+    # second family, so dropping a field next to one strong family is not free.
+    data = fixture("stock-avd36-universal"); data["signals"]["build.fingerprint"] = {"status": "absent", "source": "java"}
+    r = score_report(parse_report(data))
+    assert r.families == {"abi_translation": 4.0, "build_coherence": 1.0}
+    assert r.score == 5.0 and r.corroborated is True and r.verdict == "likely_virtual"
+
+
 def test_error_counts_as_absent():
     data = fixture("real-pixel-synthetic"); data["signals"]["native.compiled_abi"] = {"status": "error", "source": "native", "error": "UnsatisfiedLinkError"}
     assert "native.compiled_abi" in score_report(parse_report(data)).absent

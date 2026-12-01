@@ -16,6 +16,45 @@ class ReportError(ValueError):
     """The report is not valid against the v1 schema."""
 
 
+def _is_string(v: Any) -> bool:
+    return isinstance(v, str) and v != ""
+
+
+def _is_integer(v: Any) -> bool:
+    # Same meaning as the schema's "integer": 36 and 36.0 are, True, NaN and 36.5 are not.
+    if isinstance(v, bool):
+        return False
+    return isinstance(v, int) or (isinstance(v, float) and v.is_integer())
+
+
+def _is_string_array(v: Any) -> bool:
+    return isinstance(v, list) and all(_is_string(x) for x in v)
+
+
+# Value type of a present signal, per key. Mirrors the per-key types in report-v1.schema.json, so a
+# Report built without the schema (Report(...) directly) still gets them checked by the engine.
+VALUE_TYPES: dict[str, str] = {
+    **{k: "string" for k in (
+        "build.fingerprint", "build.brand", "build.product", "build.device", "build.model",
+        "build.manufacturer", "build.board", "build.id", "build.incremental", "build.release",
+        "build.type", "build.tags",
+        "native.compiled_abi", "native.uname.sysname", "native.uname.release", "native.uname.machine",
+        "native.hwcap",
+        "prop.ro.product.first_api_level", "prop.ro.product.cpu.abilist",
+        "prop.ro.dalvik.vm.isa.arm", "prop.ro.dalvik.vm.isa.arm64",
+        "prop.ro.enable.native.bridge.exec", "prop.ro.dalvik.vm.native.bridge",
+        "prop.ro.build.fingerprint", "prop.ro.system.build.fingerprint",
+        "prop.ro.vendor.build.fingerprint", "prop.ro.odm.build.fingerprint",
+        "prop.ro.product.build.fingerprint",
+    )},
+    "build.sdk_int": "integer",
+    "native.device_api_level": "integer",
+    "build.supported_abis": "string_array",
+    "native.maps.translators": "string_array",
+}
+_CHECKS = {"string": _is_string, "integer": _is_integer, "string_array": _is_string_array}
+
+
 @dataclass(frozen=True)
 class Signal:
     status: str
@@ -40,6 +79,14 @@ class Report:
         s = self.signals.get(key)
         return s is not None and s.status == "present"
 
+    def malformed(self, key: str) -> bool:
+        """Present, but the value is null or not of the key's type (only keys in VALUE_TYPES)."""
+        if not self.present(key):
+            return False
+        value = self.signals[key].value
+        kind = VALUE_TYPES.get(key)
+        return value is None if kind is None else not _CHECKS[kind](value)
+
     def value(self, key: str, default: Any = None) -> Any:
         return self.signals[key].value if self.present(key) else default
 
@@ -52,13 +99,21 @@ def _validator() -> Draft202012Validator:
 
 
 def parse_report(data: dict) -> Report:
-    err = best_match(_validator().iter_errors(data))
+    try:
+        err = best_match(_validator().iter_errors(data))
+    except RecursionError:
+        raise ReportError("<root>: nested too deeply to validate") from None
     if err is not None:
         path = ".".join(map(str, err.absolute_path)) or "<root>"
-        raise ReportError(f"{path}: {err.message}")
+        message = err.message if len(err.message) <= 200 else err.message[:200] + "..."
+        raise ReportError(f"{path}: {message}")
     return Report(data)
 
 
 def load_report(path: Path) -> Report:
     with open(path, encoding="utf-8") as f:
-        return parse_report(json.load(f))
+        try:
+            data = json.load(f)
+        except RecursionError:
+            raise ReportError("<root>: JSON nested too deeply") from None
+    return parse_report(data)

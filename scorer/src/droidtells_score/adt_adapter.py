@@ -96,6 +96,17 @@ def _decision(score: float) -> str:
 
 
 def score_with_adt(report: Report) -> dict:
+    """ADT's view of the report, or {"error": "<type>: <message>"} if ADT fails on it.
+
+    ADT is only a reference: its failure must never cost the caller the droidtells result.
+    """
+    try:
+        return _score_with_adt(report)
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
+def _score_with_adt(report: Report) -> dict:
     adt = _adt()
     records = to_adt_records(report)
     result = adt["evaluate_risk"](

@@ -103,6 +103,15 @@ def _signal_value(report: dict, key: str) -> str:
     return value
 
 
+def _run_line(run_id: str, result, adt: dict) -> str:
+    """One summary line per run; an ADT failure is shown, the droidtells result is kept."""
+    if "error" in adt:
+        return f"{run_id}: droidtells {result.verdict} {result.score} | ADT error: {adt['error']}"
+    off = adt["offline"]
+    return (f"{run_id}: droidtells {result.verdict} {result.score} | "
+            f"ADT offline {off['decision']} {off['score']}")
+
+
 def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock) -> int:
     """Real device: no AVD and no emulator. The serial is used only for adb, never recorded."""
     app_commit = runner(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"]).stdout.strip()
@@ -139,9 +148,7 @@ def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
             out = write_results(args.results_dir, run_id,
                                 report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
             written.append(out)
-            off = adt["offline"]
-            print(f"{run_id}: droidtells {result.verdict} {result.score} | "
-                  f"ADT offline {off['decision']} {off['score']}")
+            print(_run_line(run_id, result, adt))
     except (TimeoutError, ReportError, RuntimeError, FileExistsError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -216,9 +223,7 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
                 out = write_results(args.results_dir, run_id,
                                     report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
                 written.append(out)
-                off = adt["offline"]
-                print(f"{run_id}: droidtells {result.verdict} {result.score} | "
-                      f"ADT offline {off['decision']} {off['score']}")
+                print(_run_line(run_id, result, adt))
     except (PortBusyError, BootTimeoutError, TimeoutError, ReportError, RuntimeError,
             FileExistsError) as e:
         print(f"error: {e}", file=sys.stderr)

@@ -15,3 +15,8 @@ absent:
   build.supported_abis:           {family: abi_translation, weight: 1.0}
   native.compiled_abi:            {family: abi_translation, weight: 0.5}
   native.uname.machine:           {family: abi_translation, weight: 0.5}
+# Recorded instead of crashing when a rule raises, or when a value the rules or absent weights read is
+# present but null or of the wrong type (that value then also counts as absent). One spec per family.
+malformed_signal:
+  build_coherence:                {weight: 2.0, consistency: false}
+  abi_translation:                {weight: 2.0, consistency: false}
