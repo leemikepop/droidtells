@@ -1,0 +1,185 @@
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from droidtells_lab.avd import BootTimeoutError, PortBusyError, ThrowawayAvd
+from droidtells_lab.device import Device
+from droidtells_lab.sdk import Sdk
+
+PKG = "system-images;android-36;google_apis_playstore;x86_64"
+APP = "io.leemikepop.droidtells"
+
+
+class FakeRunner:
+    """Records calls; returns the scripted stdout of the first key found in the joined args."""
+
+    def __init__(self, scripted, returncodes=None):
+        self.scripted = scripted
+        self.returncodes = returncodes or {}
+        self.calls = []  # (args, kwargs)
+
+    def __call__(self, args, *, timeout=None, check=True, input=None):
+        self.calls.append((list(args), {"timeout": timeout, "check": check, "input": input}))
+        joined = " ".join(str(a) for a in args)
+        out, rc = "", 0
+        for key, val in self.scripted.items():
+            if key in joined:
+                out = val
+                break
+        for key, val in self.returncodes.items():
+            if key in joined:
+                rc = val
+                break
+        return subprocess.CompletedProcess(args, rc, stdout=out, stderr="boom" if rc else "")
+
+    def called_with(self, *words):
+        return any(all(w in args for w in words) for args, _ in self.calls)
+
+    def joined(self):
+        return [" ".join(str(a) for a in args) for args, _ in self.calls]
+
+
+class FakePopen:
+    instances = []
+
+    def __init__(self, args, **kwargs):
+        self.args = args
+        self.kwargs = kwargs
+        self.waited = False
+        self.terminated = False
+        FakePopen.instances.append(self)
+
+    def wait(self, timeout=None):
+        self.waited = True
+        return 0
+
+    def terminate(self):
+        self.terminated = True
+
+
+@pytest.fixture
+def sdk(tmp_path):
+    return Sdk(root=tmp_path, adb=tmp_path / "adb", emulator=tmp_path / "emulator",
+               avdmanager=tmp_path / "avdmanager")
+
+
+def tiny(runner, sdk, name, **kw):
+    return ThrowawayAvd(sdk, runner, PKG, name, popen=FakePopen, poll_interval=0.0,
+                        sleep=lambda s: None, **kw)
+
+
+def test_refuses_busy_port(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\nemulator-5600\tdevice\n"})
+    with pytest.raises(PortBusyError):
+        with tiny(runner, sdk, "droidtells-t1"):
+            pass
+    assert not runner.called_with("create")
+    assert not runner.called_with("delete")
+
+
+def test_cleans_up_on_boot_timeout(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": ""})
+    with pytest.raises(BootTimeoutError):
+        with tiny(runner, sdk, "droidtells-t2", boot_timeout=0.01):
+            pass
+    assert runner.called_with("emu", "kill") and runner.called_with("delete", "avd", "-n", "droidtells-t2")
+
+
+def test_cleans_up_on_exception_inside_block(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": "1\n"})
+    with pytest.raises(RuntimeError, match="inside"):
+        with tiny(runner, sdk, "droidtells-t3"):
+            raise RuntimeError("inside")
+    assert runner.called_with("emu", "kill") and runner.called_with("delete", "avd", "-n", "droidtells-t3")
+    assert FakePopen.instances[-1].waited
+
+
+def test_refuses_non_droidtells_name(sdk):
+    with pytest.raises(ValueError):
+        ThrowawayAvd(sdk, FakeRunner({}), PKG, "API36.0-GAPPS")
+
+
+def test_create_uses_input_no_and_emulator_flags_and_log_file(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": "1\n"})
+    with tiny(runner, sdk, "droidtells-t4") as avd:
+        assert avd.serial == "emulator-5600"
+        assert avd.log_path is not None and avd.log_path.parent.exists()
+    create = next(kw for args, kw in runner.calls if "create" in args)
+    assert create["input"] == "no\n"
+    emu_args = FakePopen.instances[-1].args
+    for flag in ("-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-wipe-data"):
+        assert flag in emu_args
+    assert emu_args[emu_args.index("-avd") + 1] == "droidtells-t4"
+    assert FakePopen.instances[-1].kwargs["stdout"] is not subprocess.PIPE
+
+
+def test_does_not_delete_avd_when_create_fails(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n"})
+
+    def failing(args, **kw):
+        if "create" in args:
+            raise subprocess.CalledProcessError(1, args)
+        return runner(args, **kw)
+
+    with pytest.raises(subprocess.CalledProcessError):
+        with ThrowawayAvd(sdk, failing, PKG, "droidtells-t5", popen=FakePopen):
+            pass
+    assert not runner.called_with("delete")
+
+
+def test_all_adb_calls_carry_serial(sdk, tmp_path):
+    runner = FakeRunner({"devices": "List of devices attached\n",
+                         "getprop sys.boot_completed": "1\n",
+                         "cat files/reports": json.dumps({"ok": 1})})
+    with tiny(runner, sdk, "droidtells-t6") as avd:
+        dev = Device(sdk, runner, avd.serial, poll_interval=0.0, sleep=lambda s: None)
+        dev.install(tmp_path / "a.apk")
+        dev.getprop("ro.kernel")
+        dev.shell("id")
+        dev.run_headless(APP)
+    adb_calls = [a for a, _ in runner.calls if a[0] == str(sdk.adb)]
+    assert adb_calls
+    for args in adb_calls:
+        if args[1:] == ["devices"]:
+            continue
+        assert args[1] == "-s" and args[2] == "emulator-5600", args
+
+
+def test_run_headless_deletes_stale_report_first(sdk):
+    runner = FakeRunner({"cat files/reports": json.dumps({"schema": 1})})
+    dev = Device(sdk, runner, "emulator-5600", poll_interval=0.0, sleep=lambda s: None)
+    assert dev.run_headless(APP) == {"schema": 1}
+    cmds = runner.joined()
+    rm = next(i for i, c in enumerate(cmds) if "rm -f files/reports/latest.json" in c)
+    start = next(i for i, c in enumerate(cmds) if "am start -W" in c and "--ez headless true" in c)
+    cat = next(i for i, c in enumerate(cmds) if "exec-out run-as" in c)
+    assert rm < start < cat
+
+
+def test_run_headless_times_out_on_invalid_json(sdk):
+    runner = FakeRunner({"cat files/reports": "not json"})
+    now = [0.0]
+
+    def clock():
+        now[0] += 1.0
+        return now[0]
+
+    dev = Device(sdk, runner, "emulator-5600", poll_interval=0.0, sleep=lambda s: None, clock=clock)
+    with pytest.raises(TimeoutError):
+        dev.run_headless(APP, timeout=3)
+
+
+def test_adb_failure_raises_with_stderr(sdk):
+    runner = FakeRunner({}, returncodes={"getprop": 1})
+    dev = Device(sdk, runner, "emulator-5600")
+    with pytest.raises(RuntimeError, match="boom"):
+        dev.getprop("x")
+
+
+def test_sdk_locate_prefers_android_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("ANDROID_HOME", str(tmp_path))
+    s = Sdk.locate()
+    assert s.root == Path(tmp_path)
+    assert s.adb.parent == tmp_path / "platform-tools"

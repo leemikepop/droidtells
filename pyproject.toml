@@ -15,13 +15,14 @@ dev = ["pytest"]
 droidtells-score = "droidtells_score.cli:main"
 
 [tool.setuptools]
-packages = ["droidtells_score", "droidtells_score.rules"]
+packages = ["droidtells_score", "droidtells_score.rules", "droidtells_lab"]
 
 [tool.setuptools.package-dir]
 droidtells_score = "scorer/src/droidtells_score"
+droidtells_lab = "lab/src/droidtells_lab"
 
 [tool.setuptools.package-data]
 droidtells_score = ["schema/*.json", "weights/*.yaml"]
 
 [tool.pytest.ini_options]
-testpaths = ["scorer/tests"]
+testpaths = ["scorer/tests", "lab/tests"]
