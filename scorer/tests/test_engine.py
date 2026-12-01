@@ -6,7 +6,7 @@ from droidtells_score.report import load_report, parse_report
 def test_stock_universal_is_review_single_family():
     r = score_report(load_report(FIX / "stock-avd36-universal.json"))
     assert r.families == {"abi_translation": 4.0}
-    assert {f.code for f in r.findings} == {"mixed_arm_x86_abis", "native_bridge_props"}
+    assert {f.code for f in r.findings} == {"mixed_arm_x86_abis", "native_bridge_props", "translator_mapped"}
     assert r.corroborated is False and r.verdict == "review"
 
 

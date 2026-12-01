@@ -28,8 +28,12 @@ What this shows:
   (`arm64-v8a` against `x86_64`), as the scorer expects.
 - `libndk_translation.so` is mapped in the `universal` process too, although that process runs no
   translated code. The mapping is the 64-bit host-side library, `/system/lib64/libndk_translation.so`
-  (checked in `/proc/<pid>/maps` of the universal process), presumably loaded when the runtime sets up
-  the native bridge for every app process on this image. So
-  `native.maps.translators` being non-empty does not by itself show that the reporting library is
-  translated; on this image it shows only that a native bridge is installed, like the bridge
-  properties do.
+  (checked in `/proc/<pid>/maps` of the universal process). Native-bridge images preload the
+  translator into every app process, whatever ABI the app runs as. A real arm64 phone never maps it.
+- So `translator_mapped` is real evidence of a translating device, and it is expected on the stock
+  `universal` report: `test_stock_universal_is_review_single_family` expects `mixed_arm_x86_abis`,
+  `native_bridge_props` and `translator_mapped`. The `abi_translation` family is still capped at 4.0,
+  so the verdict stays `review`.
+- On these images the signal shows "a translator is preloaded", not "this code is translated". M2 may
+  want to tell the two apart. Today only `isa_kernel_mismatch` (compiled ABI against `uname` machine)
+  shows the second.
