@@ -16,13 +16,15 @@ method-by-detection-family matrix, are later milestones.
 
 ## Milestone 1 results
 
-Two committed runs of `baseline-stock` on a stock API 36.0 `google_apis_playstore` x86_64 AVD, one per app
-flavor:
+Four committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
+`google_apis_playstore` x86_64 AVD, and `baseline-real` on a stock Pixel 7 (Android 17, `CP3A.261005.002.A1`):
 
-| Flavor | droidtells | ADT offline | Results |
-| :--- | :--- | :--- | :--- |
-| `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
-| `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
+| Target | Flavor | droidtells | ADT offline | Results |
+| :--- | :--- | :--- | :--- | :--- |
+| AVD API 36.0 | `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
+| AVD API 36.0 | `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
+| Pixel 7 | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155518Z-baseline-real-universal-pixel-7`](results/20261201T155518Z-baseline-real-universal-pixel-7) |
+| Pixel 7 | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155519Z-baseline-real-armOnly-pixel-7`](results/20261201T155519Z-baseline-real-armOnly-pixel-7) |
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
 translator library) belongs to one signal family, so droidtells stays at `review`. On `armOnly` the native
@@ -31,6 +33,12 @@ consistency check (arm64-v8a against an `x86_64` `uname`) adds a finding, and th
 verdict is `likely_virtual`. ADT's offline view, which here only has its hardware-coherence family to work
 with, gives `review` for both. `libndk_translation.so` is also mapped in the `universal` process, which
 runs no translated code; see [docs/notes/ndk-translation-observations.md](docs/notes/ndk-translation-observations.md).
+
+On the Pixel 7 both flavors report identical signals, as a real arm64 device should. The 1.5 is a false
+positive: on Android 17 Google ships its generic system image, so `ro.system.build.fingerprint` reads
+`google/generic_system_google/generic` while every other partition reads `google/panther/panther`, and
+`partition_fingerprint_mismatch` fires. Weight calibration against real devices is milestone 2; see
+[docs/notes/real-device-observations.md](docs/notes/real-device-observations.md).
 
 ## Build
 
