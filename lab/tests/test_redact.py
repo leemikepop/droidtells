@@ -61,3 +61,73 @@ def test_check_cli_exit_0_on_clean(tmp_path):
     (tmp_path / "r").mkdir()
     (tmp_path / "r" / "report.json").write_text(json.dumps(report_with({"build.model": "Pixel 9"})))
     assert redact_main(["--check", str(tmp_path)]) == 0
+
+
+# --- C2: `error` strings and every result file are covered --------------------------------------
+
+def error_signal(error: str) -> dict:
+    return {"source": "native", "status": "error", "error": error}
+
+
+def test_redacts_identifier_inside_error_string():
+    rep = {"schema_version": 1, "signals": {"native.hwcap": error_signal("read failed 356938035643809 x")}}
+    out, keys = redact(rep)
+    assert out["signals"]["native.hwcap"]["error"] == "read failed <redacted> x"
+    assert keys == ["native.hwcap"] and out["redactions"] == ["native.hwcap"]
+    assert check(out) == []
+
+
+def test_identifier_key_error_is_redacted_whole():
+    # The error of an identifier signal can quote the identifier in any format, so none of it is kept.
+    rep = {"schema_version": 1, "signals": {"prop.ro.serialno": error_signal("bad serial R5CT1234ABC")}}
+    out, keys = redact(rep)
+    assert out["signals"]["prop.ro.serialno"]["error"] == "<redacted>" and keys == ["prop.ro.serialno"]
+    assert check(out) == []
+
+
+def test_check_flags_unredacted_error():
+    rep = {"schema_version": 1, "signals": {"native.hwcap": error_signal("mail me at a@b.com"),
+                                            "prop.ro.serialno": error_signal("R5CT1234ABC")}}
+    assert check(rep) == ["native.hwcap", "prop.ro.serialno"]
+
+
+def _run_dir(tmp_path, report=None, **files):
+    d = tmp_path / "r"
+    d.mkdir()
+    (d / "report.json").write_text(json.dumps(report or report_with({"build.model": "Pixel 9"})))
+    for name, obj in files.items():
+        (d / f"{name}.json").write_text(json.dumps(obj))
+    return d
+
+
+def test_check_cli_scans_score_and_manifest(tmp_path, capsys):
+    _run_dir(tmp_path, score={"droidtells": {"findings": [{"evidence": {"x": "356938035643809"}}]}},
+             manifest={"target": {"model": "x@example.com"}})
+    assert redact_main(["--check", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert "score.json" in err and "manifest.json" in err
+
+
+def test_check_cli_scans_report_outside_signals(tmp_path, capsys):
+    rep = report_with({"build.model": "Pixel 9"})
+    rep["app"] = {"package": "aa:bb:cc:dd:ee:ff"}
+    _run_dir(tmp_path, rep)
+    assert redact_main(["--check", str(tmp_path)]) == 1
+    assert "report.json" in capsys.readouterr().err
+
+
+def test_check_cli_clean_run_dir_with_all_files(tmp_path):
+    _run_dir(tmp_path, score={"droidtells": {"verdict": "review"}}, manifest={"run_id": "r"})
+    assert redact_main(["--check", str(tmp_path)]) == 0
+
+
+def test_check_cli_missing_dir_exit_2(tmp_path, capsys):
+    assert redact_main(["--check", str(tmp_path / "nope")]) == 2
+    assert "nope" in capsys.readouterr().err
+
+
+def test_check_cli_dir_without_report_exit_2(tmp_path, capsys):
+    (tmp_path / "empty").mkdir()
+    (tmp_path / "empty" / "notes.json").write_text("{}")
+    assert redact_main(["--check", str(tmp_path / "empty")]) == 2
+    assert "no report.json" in capsys.readouterr().err
