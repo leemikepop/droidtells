@@ -29,8 +29,15 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "ndk;30.0.16138531" "cmake;4.1.2"
+        with:
+          # The action's default list includes the legacy "tools" package, which
+          # the SDK repository no longer serves; list what the build needs instead.
+          packages: >-
+            platform-tools
+            platforms;android-37.2
+            build-tools;37.0.0
+            ndk;30.0.16138531
+            cmake;4.1.2
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests and debug builds
         run: ./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug
