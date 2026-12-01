@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "app": {
+    "package": "io.leemikepop.droidtells",
+    "version_name": "0.1.0",
+    "version_code": 1,
+    "flavor": "universal",
+    "build_type": "debug"
+  },
+  "collected_at": "2026-12-01T10:00:00Z",
+  "collection_ms": 42,
+  "signals": {
+    "build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "java"
+    },
+    "build.brand": {
+      "status": "present",
+      "value": "google",
+      "source": "java"
+    },
+    "build.product": {
+      "status": "present",
+      "value": "tokay",
+      "source": "java"
+    },
+    "build.device": {
+      "status": "present",
+      "value": "tokay",
+      "source": "java"
+    },
+    "build.model": {
+      "status": "present",
+      "value": "Pixel 9",
+      "source": "java"
+    },
+    "build.manufacturer": {
+      "status": "present",
+      "value": "Google",
+      "source": "java"
+    },
+    "build.board": {
+      "status": "present",
+      "value": "tokay",
+      "source": "java"
+    },
+    "build.id": {
+      "status": "present",
+      "value": "BP2A.250805.005",
+      "source": "java"
+    },
+    "build.incremental": {
+      "status": "present",
+      "value": "13590001",
+      "source": "java"
+    },
+    "build.release": {
+      "status": "present",
+      "value": "16",
+      "source": "java"
+    },
+    "build.sdk_int": {
+      "status": "present",
+      "value": 36,
+      "source": "java"
+    },
+    "build.type": {
+      "status": "present",
+      "value": "user",
+      "source": "java"
+    },
+    "build.tags": {
+      "status": "present",
+      "value": "release-keys",
+      "source": "java"
+    },
+    "build.supported_abis": {
+      "status": "present",
+      "value": [
+        "arm64-v8a"
+      ],
+      "source": "java"
+    },
+    "native.compiled_abi": {
+      "status": "present",
+      "value": "arm64-v8a",
+      "source": "native"
+    },
+    "native.uname.sysname": {
+      "status": "present",
+      "value": "Linux",
+      "source": "native"
+    },
+    "native.uname.release": {
+      "status": "present",
+      "value": "6.1.124-android14-11-g8b2c4d5e6f70-ab13590001",
+      "source": "native"
+    },
+    "native.uname.machine": {
+      "status": "present",
+      "value": "aarch64",
+      "source": "native"
+    },
+    "native.hwcap": {
+      "status": "present",
+      "value": "0xff",
+      "source": "native"
+    },
+    "native.maps.translators": {
+      "status": "present",
+      "value": [],
+      "source": "native"
+    },
+    "native.device_api_level": {
+      "status": "present",
+      "value": 36,
+      "source": "native"
+    },
+    "prop.ro.product.first_api_level": {
+      "status": "present",
+      "value": "34",
+      "source": "native"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "status": "present",
+      "value": "arm64-v8a",
+      "source": "native"
+    },
+    "prop.ro.dalvik.vm.isa.arm": {
+      "status": "absent",
+      "source": "native"
+    },
+    "prop.ro.dalvik.vm.isa.arm64": {
+      "status": "absent",
+      "source": "native"
+    },
+    "prop.ro.enable.native.bridge.exec": {
+      "status": "absent",
+      "source": "native"
+    },
+    "prop.ro.dalvik.vm.native.bridge": {
+      "status": "absent",
+      "source": "native"
+    },
+    "prop.ro.build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.odm.build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.product.build.fingerprint": {
+      "status": "present",
+      "value": "google/tokay/tokay:16/BP2A.250805.005/13590001:user/release-keys",
+      "source": "native"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://droidtells.invalid/schema/report-v1.schema.json",
+  "title": "droidtells report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "app", "collected_at", "collection_ms", "signals"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "version_name", "version_code", "flavor", "build_type"],
+      "properties": {
+        "package": {"type": "string"},
+        "version_name": {"type": "string"},
+        "version_code": {"type": "integer"},
+        "flavor": {"enum": ["universal", "armOnly"]},
+        "build_type": {"type": "string"}
+      }
+    },
+    "collected_at": {"type": "string", "format": "date-time"},
+    "collection_ms": {"type": "integer", "minimum": 0},
+    "signals": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/signal"}
+    },
+    "redactions": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "source"],
+      "properties": {
+        "status": {"enum": ["present", "absent", "error"]},
+        "value": {},
+        "source": {"type": "string"},
+        "error": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+         "then": {"required": ["value"]}},
+        {"if": {"properties": {"status": {"const": "error"}}, "required": ["status"]},
+         "then": {"required": ["error"]}}
+      ]
+    }
+  }
+}
