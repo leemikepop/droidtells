@@ -7,12 +7,12 @@
     "flavor": "universal",
     "build_type": "debug"
   },
-  "collected_at": "2026-12-01T10:00:00Z",
-  "collection_ms": 42,
+  "collected_at": "2026-12-01T11:41:42Z",
+  "collection_ms": 674,
   "signals": {
-    "build.fingerprint": {
+    "build.board": {
       "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
+      "value": "goldfish_x86_64",
       "source": "java"
     },
     "build.brand": {
@@ -20,19 +20,24 @@
       "value": "samsung",
       "source": "java"
     },
-    "build.product": {
-      "status": "present",
-      "value": "sdk_gphone64_x86_64",
-      "source": "java"
-    },
     "build.device": {
       "status": "present",
       "value": "emu64xa",
       "source": "java"
     },
-    "build.model": {
+    "build.fingerprint": {
       "status": "present",
-      "value": "sdk_gphone64_x86_64",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "source": "java"
+    },
+    "build.id": {
+      "status": "present",
+      "value": "BE2A.250530.026.D1",
+      "source": "java"
+    },
+    "build.incremental": {
+      "status": "present",
+      "value": "13818094",
       "source": "java"
     },
     "build.manufacturer": {
@@ -40,19 +45,14 @@
       "value": "Google",
       "source": "java"
     },
-    "build.board": {
+    "build.model": {
       "status": "present",
-      "value": "goldfish_x86_64",
+      "value": "sdk_gphone64_x86_64",
       "source": "java"
     },
-    "build.id": {
+    "build.product": {
       "status": "present",
-      "value": "BP22.250325.006",
-      "source": "java"
-    },
-    "build.incremental": {
-      "status": "present",
-      "value": "13344233",
+      "value": "sdk_gphone64_x86_64",
       "source": "java"
     },
     "build.release": {
@@ -65,16 +65,6 @@
       "value": 36,
       "source": "java"
     },
-    "build.type": {
-      "status": "present",
-      "value": "user",
-      "source": "java"
-    },
-    "build.tags": {
-      "status": "present",
-      "value": "release-keys",
-      "source": "java"
-    },
     "build.supported_abis": {
       "status": "present",
       "value": [
@@ -83,34 +73,19 @@
       ],
       "source": "java"
     },
+    "build.tags": {
+      "status": "present",
+      "value": "release-keys",
+      "source": "java"
+    },
+    "build.type": {
+      "status": "present",
+      "value": "user",
+      "source": "java"
+    },
     "native.compiled_abi": {
       "status": "present",
       "value": "x86_64",
-      "source": "native"
-    },
-    "native.uname.sysname": {
-      "status": "present",
-      "value": "Linux",
-      "source": "native"
-    },
-    "native.uname.release": {
-      "status": "present",
-      "value": "6.6.66-android15-8-g6a5d4e1b2c3d-ab12345678",
-      "source": "native"
-    },
-    "native.uname.machine": {
-      "status": "present",
-      "value": "x86_64",
-      "source": "native"
-    },
-    "native.hwcap": {
-      "status": "present",
-      "value": "0x178bfbff",
-      "source": "native"
-    },
-    "native.maps.translators": {
-      "status": "present",
-      "value": [],
       "source": "native"
     },
     "native.device_api_level": {
@@ -118,18 +93,41 @@
       "value": 36,
       "source": "native"
     },
-    "prop.ro.product.first_api_level": {
+    "native.hwcap": {
       "status": "present",
-      "value": "36",
+      "value": "0xf8bfbff",
       "source": "native"
     },
-    "prop.ro.product.cpu.abilist": {
+    "native.maps.translators": {
       "status": "present",
-      "value": "x86_64,arm64-v8a",
+      "value": [
+        "libndk_translation.so"
+      ],
+      "source": "native"
+    },
+    "native.uname.machine": {
+      "status": "present",
+      "value": "x86_64",
+      "source": "native"
+    },
+    "native.uname.release": {
+      "status": "present",
+      "value": "6.6.66-android15-8-gb66429556fb8-ab13070261",
+      "source": "native"
+    },
+    "native.uname.sysname": {
+      "status": "present",
+      "value": "Linux",
+      "source": "native"
+    },
+    "prop.ro.build.fingerprint": {
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
       "source": "native"
     },
     "prop.ro.dalvik.vm.isa.arm": {
-      "status": "absent",
+      "status": "present",
+      "value": "x86",
       "source": "native"
     },
     "prop.ro.dalvik.vm.isa.arm64": {
@@ -137,39 +135,44 @@
       "value": "x86_64",
       "source": "native"
     },
-    "prop.ro.enable.native.bridge.exec": {
-      "status": "present",
-      "value": "1",
-      "source": "native"
-    },
     "prop.ro.dalvik.vm.native.bridge": {
       "status": "present",
       "value": "libndk_translation.so",
       "source": "native"
     },
-    "prop.ro.build.fingerprint": {
+    "prop.ro.enable.native.bridge.exec": {
       "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
-      "source": "native"
-    },
-    "prop.ro.system.build.fingerprint": {
-      "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
-      "source": "native"
-    },
-    "prop.ro.vendor.build.fingerprint": {
-      "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
+      "value": "1",
       "source": "native"
     },
     "prop.ro.odm.build.fingerprint": {
       "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
       "source": "native"
     },
     "prop.ro.product.build.fingerprint": {
       "status": "present",
-      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:user/release-keys",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "status": "present",
+      "value": "x86_64,arm64-v8a",
+      "source": "native"
+    },
+    "prop.ro.product.first_api_level": {
+      "status": "present",
+      "value": "36",
+      "source": "native"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+      "source": "native"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
       "source": "native"
     }
   }
