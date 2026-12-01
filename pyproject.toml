@@ -12,13 +12,13 @@ dependencies = ["pyyaml", "jsonschema", "cryptography"]
 dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["droidtells_score"]
+packages = ["droidtells_score", "droidtells_score.rules"]
 
 [tool.setuptools.package-dir]
 droidtells_score = "scorer/src/droidtells_score"
 
 [tool.setuptools.package-data]
-droidtells_score = ["schema/*.json"]
+droidtells_score = ["schema/*.json", "weights/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["scorer/tests"]
