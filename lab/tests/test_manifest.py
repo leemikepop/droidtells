@@ -10,10 +10,24 @@ DEVICE = {"kind": "device", "model": "Pixel 9", "manufacturer": "Google",
           "build_id": "X", "kernel_release": "6.1"}
 
 
-def make(target):
+APK = {"file": "app-universal-debug.apk", "sha256": "ab" * 32}
+
+
+def make(target, apk=APK):
     return build_manifest(run_id="r", method={"id": "baseline-real"}, flavor="universal",
                           target=target, app_commit="abc", app_dirty=False,
-                          weights_version="v1", emulator_version=None)
+                          weights_version="v1", emulator_version=None, apk=apk)
+
+
+def test_manifest_records_the_apk():
+    assert make(DEVICE)["apk"] == APK
+
+
+@pytest.mark.parametrize("apk", [{"file": "a.apk"}, {"file": "a.apk", "sha256": "xyz"},
+                                 {**APK, "serial": "R5CT"}])
+def test_rejects_incomplete_or_extra_apk_fields(apk):
+    with pytest.raises(ValueError):
+        make(DEVICE, apk)
 
 
 def test_device_manifest_has_no_serial():

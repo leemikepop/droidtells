@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 import time
 from datetime import UTC, datetime
@@ -32,6 +33,7 @@ APP_IDS = {
 }
 SUPPORTED_METHODS = {"baseline-stock", "baseline-real"}  # milestone 1; root methods arrive in milestone 3
 METHOD_TARGET = {"baseline-stock": "image", "baseline-real": "device"}
+NO_ARM64_IMAGES = {"33"}  # no native bridge: arm64-only code (the armOnly flavor) cannot run
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 METHODS_DIR = REPO_ROOT / "lab" / "methods"
@@ -47,7 +49,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--device", metavar="SERIAL",
                    help="adb serial of a real device (baseline-real); never written to results")
     p.add_argument("--method", required=True)
-    p.add_argument("--flavor", default="both", choices=["universal", "armOnly", "both"])
+    p.add_argument("--flavor", choices=["universal", "armOnly", "both"],
+                   help="default: both (universal only on --image 33, which has no arm64 support)")
     p.add_argument("--apk-dir", type=Path, default=REPO_ROOT / "app" / "build" / "outputs" / "apk")
     p.add_argument("--results-dir", type=Path, default=REPO_ROOT / "results")
     p.add_argument("--port", type=int, default=5600)
@@ -75,6 +78,27 @@ def _find_apk(apk_dir: Path, flavor: str) -> Path:
             f"expected one {flavor} debug APK under {Path(apk_dir) / flavor / 'debug'}, found "
             f"{len(apks)}; build with ./gradlew :app:assembleUniversalDebug :app:assembleArmOnlyDebug")
     return apks[0]
+
+
+def _apk_info(apk: Path) -> dict:
+    """File name and SHA-256 of an APK, recorded in the manifest of every run that installed it."""
+    digest = hashlib.sha256()
+    with open(apk, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return {"file": Path(apk).name, "sha256": digest.hexdigest()}
+
+
+def _flavors(args) -> list[str]:
+    if args.image in NO_ARM64_IMAGES:
+        flavor = args.flavor or "universal"
+        if flavor != "universal":
+            raise UsageError(
+                f"the API {args.image} image has no arm64 support, so the armOnly flavor cannot run "
+                f"there; use --flavor universal (the default for --image {args.image})")
+        return ["universal"]
+    flavor = args.flavor or "both"
+    return ["universal", "armOnly"] if flavor == "both" else [flavor]
 
 
 def _image_revision(sdk: Sdk, image_package: str) -> str:
@@ -122,7 +146,9 @@ def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
         device = device_factory(sdk, runner, args.device)
         build_id = device.getprop("ro.build.id")
         kernel_release = device.shell("uname", "-r")
+        apk_info = {}
         for flavor in flavors:
+            apk_info[flavor] = _apk_info(apks[flavor])
             device.install(apks[flavor])
         for flavor in flavors:
             # Redact before the report is parsed, scored or written: nothing downstream sees identifiers.
@@ -140,11 +166,15 @@ def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
             }
             result = score_report(parsed)
             adt = score_with_adt(parsed)
-            run_id = make_run_id(clock(), args.method, flavor, "-".join(model.split()))  # "Pixel 9" -> pixel-9
+            try:
+                run_id = make_run_id(clock(), args.method, flavor, "-".join(model.split()))  # "Pixel 9" -> pixel-9
+            except ValueError:
+                raise ReportError(f"build.model {model!r} cannot be used in a run id") from None
             manifest = build_manifest(
                 run_id=run_id, method=method, flavor=flavor, target=target,
                 app_commit=app_commit, app_dirty=app_dirty,
-                weights_version=result.weights_version, emulator_version=None)
+                weights_version=result.weights_version, emulator_version=None,
+                apk=apk_info[flavor])
             out = write_results(args.results_dir, run_id,
                                 report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
             written.append(out)
@@ -174,7 +204,10 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
             raise UsageError(f"method {args.method!r} requires --device")
         if METHOD_TARGET[args.method] == "image" and not args.image:
             raise UsageError(f"method {args.method!r} requires --image")
-        flavors = ["universal", "armOnly"] if args.flavor == "both" else [args.flavor]
+        if args.device and args.device.startswith("emulator-"):
+            raise UsageError(f"method {args.method!r} is for real devices and refuses emulator serials; "
+                             "run emulators with --image")
+        flavors = _flavors(args)
         apks = {f: _find_apk(args.apk_dir, f) for f in flavors}
         sdk = sdk or Sdk.locate()
         if args.image:
@@ -206,7 +239,9 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
                 "build_id": device.getprop("ro.build.id"),
                 "kernel_release": device.shell("uname", "-r"),
             }
+            apk_info = {}
             for flavor in flavors:
+                apk_info[flavor] = _apk_info(apks[flavor])
                 device.install(apks[flavor])
             for flavor in flavors:
                 report = device.run_headless(APP_IDS[flavor])
@@ -219,7 +254,8 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
                 manifest = build_manifest(
                     run_id=run_id, method=method, flavor=flavor, target=target,
                     app_commit=app_commit, app_dirty=app_dirty,
-                    weights_version=result.weights_version, emulator_version=emulator_version)
+                    weights_version=result.weights_version, emulator_version=emulator_version,
+                    apk=apk_info[flavor])
                 out = write_results(args.results_dir, run_id,
                                     report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
                 written.append(out)

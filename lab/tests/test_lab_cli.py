@@ -121,7 +121,7 @@ def env(tmp_path):
             clock=lambda: next(ticks), **kw)
 
     return {"run": run, "rec": rec, "results": tmp_path / "results", "apk_dir": apk_dir,
-            "reports": reports}
+            "reports": reports, "sdk": sdk}
 
 
 def test_both_flavors_in_one_boot(env):
@@ -311,3 +311,75 @@ def test_device_missing_model_writes_nothing(env, capsys):
     assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "universal"]) == 1
     assert not env["results"].exists() or not any(env["results"].iterdir())
     assert "build.model" in capsys.readouterr().err
+
+
+# --- I3: the manifest identifies the APK that ran ----------------------------------------------------
+
+@pytest.mark.parametrize("target", [["--image", "36.0", "--method", "baseline-stock"],
+                                    ["--device", SERIAL, "--method", "baseline-real"]])
+def test_manifest_records_apk_of_each_flavor(env, target):
+    import hashlib
+
+    if "--device" in target:
+        _device_env(env)
+    blobs = {"universal": b"PK universal build", "armOnly": b"PK armOnly build"}
+    for flavor, blob in blobs.items():
+        (env["apk_dir"] / flavor / "debug" / f"app-{flavor}-debug.apk").write_bytes(blob)
+    assert env["run"](target + ["--flavor", "both"]) == 0
+    seen = {}
+    for out in env["results"].iterdir():
+        m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        seen[m["flavor"]] = m["apk"]
+    assert seen == {f: {"file": f"app-{f}-debug.apk", "sha256": hashlib.sha256(b).hexdigest()}
+                    for f, b in blobs.items()}
+
+
+# --- M2: API 33 has no arm64 support ----------------------------------------------------------------
+
+def _install_image_33(env):
+    root = env["sdk"].root
+    img = root.joinpath(*IMAGES["33"].split(";"))
+    img.mkdir(parents=True)
+    (img / "source.properties").write_text("Pkg.Revision=17\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("flavor", ["armOnly", "both"])
+def test_image_33_rejects_armonly(env, capsys, flavor):
+    _install_image_33(env)
+    assert env["run"](["--image", "33", "--method", "baseline-stock", "--flavor", flavor]) == 2
+    err = capsys.readouterr().err
+    assert "armOnly" in err and "33" in err
+    assert env["rec"].events == []
+
+
+def test_image_33_defaults_to_universal(env):
+    _install_image_33(env)
+    assert env["run"](["--image", "33", "--method", "baseline-stock"]) == 0
+    assert [e[1] for e in env["rec"].events if e[0] == "run"] == ["io.leemikepop.droidtells"]
+
+
+def test_image_36_still_defaults_to_both(env):
+    assert env["run"](["--image", "36.0", "--method", "baseline-stock"]) == 0
+    assert len([e for e in env["rec"].events if e[0] == "run"]) == 2
+
+
+# --- M5: baseline-real refuses emulator serials -------------------------------------------------------
+
+def test_device_refuses_emulator_serial(env, capsys):
+    assert env["run"](["--device", "emulator-5554", "--method", "baseline-real"]) == 2
+    err = capsys.readouterr().err
+    assert "emulator" in err and "--image" in err
+    assert env["rec"].events == []
+
+
+# --- M6: a model string that cannot form a run id is a clean error -----------------------------------
+
+@pytest.mark.parametrize("model", ["///", "...", "_ _"])
+def test_device_degenerate_model_exit_1(env, capsys, model):
+    _device_env(env)
+    for report in env["reports"].values():
+        report["signals"]["build.model"]["value"] = model
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "universal"]) == 1
+    assert not env["results"].exists() or not any(env["results"].iterdir())
+    err = capsys.readouterr().err
+    assert "build.model" in err and "Traceback" not in err

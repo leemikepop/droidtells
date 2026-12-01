@@ -43,6 +43,8 @@ class FakeRunner:
 
 class FakePopen:
     instances = []
+    pid = 4242
+    exit_code = None  # what poll() reports while the emulator should be booting
 
     def __init__(self, args, **kwargs):
         self.args = args
@@ -50,6 +52,9 @@ class FakePopen:
         self.waited = False
         self.terminated = False
         FakePopen.instances.append(self)
+
+    def poll(self):
+        return self.exit_code
 
     def wait(self, timeout=None):
         self.waited = True
@@ -59,6 +64,10 @@ class FakePopen:
         self.terminated = True
 
 
+# No test may probe the host's real ports: every ThrowawayAvd gets this probe ("nothing listening").
+FREE = {"port_probe": lambda host, port: False}
+
+
 @pytest.fixture
 def sdk(tmp_path):
     return Sdk(root=tmp_path, adb=tmp_path / "adb", emulator=tmp_path / "emulator",
@@ -66,7 +75,8 @@ def sdk(tmp_path):
 
 
 def tiny(runner, sdk, name, **kw):
-    return ThrowawayAvd(sdk, runner, PKG, name, popen=FakePopen, poll_interval=0.0,
+    kw = {**FREE, **kw}
+    return ThrowawayAvd(sdk, runner, PKG, name, popen=kw.pop("popen", FakePopen), poll_interval=0.0,
                         sleep=lambda s: None, **kw)
 
 
@@ -124,7 +134,7 @@ def test_does_not_delete_avd_when_create_fails(sdk):
         return runner(args, **kw)
 
     with pytest.raises(subprocess.CalledProcessError):
-        with ThrowawayAvd(sdk, failing, PKG, "droidtells-t5", popen=FakePopen):
+        with ThrowawayAvd(sdk, failing, PKG, "droidtells-t5", popen=FakePopen, **FREE):
             pass
     assert not runner.called_with("delete")
 
@@ -205,7 +215,7 @@ class StuckPopen(FakePopen):
 def test_exit_escalates_to_kill_when_terminate_does_not_stop_emulator(sdk):
     runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": "1\n"})
     with ThrowawayAvd(sdk, runner, PKG, "droidtells-t7", popen=StuckPopen, poll_interval=0.0,
-                      sleep=lambda s: None):
+                      sleep=lambda s: None, **FREE):
         pass
     proc = FakePopen.instances[-1]
     assert proc.terminated and proc.killed
@@ -224,7 +234,7 @@ def test_boot_poll_uses_timeout_and_survives_adb_hang(sdk):
         return runner(args, **kw)
 
     with ThrowawayAvd(sdk, flaky, PKG, "droidtells-t8", popen=FakePopen, poll_interval=0.0,
-                      sleep=lambda s: None):
+                      sleep=lambda s: None, **FREE):
         pass
     polls = [kw for args, kw in runner.calls if "sys.boot_completed" in args]
     assert len(polls) == 3
@@ -247,7 +257,7 @@ def test_boot_poll_hang_still_hits_boot_timeout(sdk):
 
     with pytest.raises(BootTimeoutError):
         with ThrowawayAvd(sdk, hanging, PKG, "droidtells-t9", popen=FakePopen, poll_interval=0.0,
-                          sleep=lambda s: None, clock=clock, boot_timeout=3):
+                          sleep=lambda s: None, clock=clock, boot_timeout=3, **FREE):
             pass
     assert runner.called_with("delete", "avd", "-n", "droidtells-t9")
 
@@ -284,3 +294,170 @@ def test_run_headless_cat_timeouts_end_in_timeout_error(sdk):
     dev = Device(sdk, hanging, "emulator-5600", poll_interval=0.0, sleep=lambda s: None, clock=clock)
     with pytest.raises(TimeoutError):
         dev.run_headless(APP, timeout=3)
+
+
+# --- I2: Windows teardown kills the tree, waits for adb, always deletes ------------------------------
+
+DEVICES_EMPTY = "List of devices attached\n"
+DEVICES_LISTED = "List of devices attached\nemulator-5600\tdevice\n"
+
+
+def test_windows_teardown_kills_process_tree_when_launcher_survives(sdk):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": "1\n"})
+
+    def run(args, **kw):
+        if args[0] == "taskkill":
+            FakePopen.instances[-1].killed = True  # the tree kill ends the launcher (and qemu)
+        return runner(args, **kw)
+
+    with ThrowawayAvd(sdk, run, PKG, "droidtells-w1", popen=StuckPopen, poll_interval=0.0,
+                      sleep=lambda s: None, windows=True, **FREE):
+        pass
+    calls = [a for a, _ in runner.calls]
+    assert ["taskkill", "/T", "/F", "/PID", "4242"] in calls
+    proc = FakePopen.instances[-1]
+    assert proc.killed and not proc.terminated  # the tree kill was enough
+    cmds = runner.joined()
+    assert cmds.index("taskkill /T /F /PID 4242") < next(i for i, c in enumerate(cmds) if "delete avd" in c)
+
+
+def test_windows_no_tree_kill_when_launcher_exits(sdk):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": "1\n"})
+    with tiny(runner, sdk, "droidtells-w2", windows=True):
+        pass
+    assert not any(a[0] == "taskkill" for a, _ in runner.calls)
+
+
+def test_posix_never_calls_taskkill(sdk):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": "1\n"})
+    with ThrowawayAvd(sdk, runner, PKG, "droidtells-w3", popen=StuckPopen, poll_interval=0.0,
+                      sleep=lambda s: None, windows=False, **FREE):
+        pass
+    assert not any(a[0] == "taskkill" for a, _ in runner.calls)
+    assert FakePopen.instances[-1].killed
+
+
+def _devices_sequence(listings):
+    """A runner whose successive `adb devices` calls return `listings` (the last one repeats)."""
+    runner = FakeRunner({"getprop sys.boot_completed": "1\n"})
+    seq = list(listings)
+
+    def run(args, **kw):
+        if args[1:] == ["devices"]:
+            runner.calls.append((list(args), kw))
+            out = seq.pop(0) if len(seq) > 1 else seq[0]
+            return subprocess.CompletedProcess(args, 0, stdout=out, stderr="")
+        return runner(args, **kw)
+
+    return runner, run
+
+
+def test_teardown_waits_until_adb_no_longer_lists_serial(sdk):
+    runner, run = _devices_sequence([DEVICES_EMPTY, DEVICES_LISTED, DEVICES_LISTED, DEVICES_EMPTY])
+    with ThrowawayAvd(sdk, run, PKG, "droidtells-w4", popen=FakePopen, poll_interval=0.0,
+                      sleep=lambda s: None, **FREE):
+        pass
+    cmds = runner.joined()
+    devices = [i for i, c in enumerate(cmds) if c.endswith(" devices")]
+    assert len(devices) == 4
+    assert next(i for i, c in enumerate(cmds) if "delete avd" in c) > devices[-1]
+
+
+def test_teardown_adb_wait_is_bounded_and_warns(sdk, capsys):
+    runner, run = _devices_sequence([DEVICES_EMPTY, DEVICES_LISTED])
+    now = [0.0]
+
+    def clock():
+        now[0] += 1.0
+        return now[0]
+
+    with ThrowawayAvd(sdk, run, PKG, "droidtells-w5", popen=FakePopen, poll_interval=0.0,
+                      sleep=lambda s: None, clock=clock, **FREE):
+        pass
+    polls = [c for c in runner.joined() if c.endswith(" devices")]
+    assert 2 < len(polls) <= 40  # bounded by the 30 s teardown wait
+    err = capsys.readouterr().err
+    assert "warning" in err and "emulator-5600" in err
+    assert runner.called_with("delete", "avd", "-n", "droidtells-w5")
+
+
+def test_delete_runs_even_if_teardown_is_interrupted(sdk):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": "1\n"})
+
+    def run(args, **kw):
+        if "kill" in args:
+            raise KeyboardInterrupt
+        return runner(args, **kw)
+
+    with pytest.raises(KeyboardInterrupt):
+        with ThrowawayAvd(sdk, run, PKG, "droidtells-w6", popen=FakePopen, poll_interval=0.0,
+                          sleep=lambda s: None, **FREE):
+            pass
+    assert runner.called_with("delete", "avd", "-n", "droidtells-w6")
+
+
+def test_failed_delete_warns_with_avd_name(sdk, capsys):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": "1\n"},
+                        returncodes={"delete avd": 1})
+    with tiny(runner, sdk, "droidtells-w7"):
+        pass
+    err = capsys.readouterr().err
+    assert "warning" in err and "droidtells-w7" in err
+
+
+# --- M3: an emulator that exits ends the boot wait at once ------------------------------------------
+
+class ExitedPopen(FakePopen):
+    exit_code = 1
+
+
+def test_boot_wait_stops_when_emulator_exits(sdk):
+    runner = FakeRunner({"devices": DEVICES_EMPTY, "getprop sys.boot_completed": ""})
+    now = [0.0]
+
+    def clock():  # without the exit check the loop would only end at the 50 s boot timeout
+        now[0] += 1.0
+        return now[0]
+
+    with pytest.raises(BootTimeoutError, match=r"exited with code 1.*log"):
+        with tiny(runner, sdk, "droidtells-m3", popen=ExitedPopen, boot_timeout=50, clock=clock):
+            pass
+    assert len([c for c in runner.joined() if "sys.boot_completed" in c]) <= 1
+    assert runner.called_with("delete", "avd", "-n", "droidtells-m3")
+
+
+# --- M4: the console/adb ports themselves are probed --------------------------------------------------
+
+@pytest.mark.parametrize("busy", [5600, 5601])
+def test_refuses_port_in_use_by_another_process(sdk, busy):
+    probed = []
+
+    def probe(host, port):
+        probed.append((host, port))
+        return port == busy
+
+    runner = FakeRunner({"devices": DEVICES_EMPTY})
+    now = [0.0]
+
+    def clock():  # a regression that boots anyway ends at the boot timeout instead of hanging
+        now[0] += 1.0
+        return now[0]
+
+    with pytest.raises(PortBusyError, match=str(busy)):
+        with tiny(runner, sdk, "droidtells-m4", port_probe=probe, clock=clock, boot_timeout=5):
+            pass
+    assert ("127.0.0.1", busy) in probed
+    assert not runner.called_with("create")
+
+
+def test_default_port_probe_sees_a_listener():
+    import socket
+
+    from droidtells_lab.avd import tcp_port_in_use
+
+    with socket.socket() as srv:
+        srv.bind(("127.0.0.1", 0))
+        srv.listen()
+        port = srv.getsockname()[1]
+        assert tcp_port_in_use("127.0.0.1", port) is True
+    assert tcp_port_in_use("127.0.0.1", port) is False
