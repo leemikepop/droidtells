@@ -18,6 +18,7 @@ from .avd import BootTimeoutError, PortBusyError, ThrowawayAvd
 from .device import Device
 from .manifest import build_manifest
 from .proc import real_runner
+from .redact import redact
 from .results import make_run_id, write_results
 from .sdk import Sdk
 
@@ -29,7 +30,8 @@ APP_IDS = {
     "universal": "io.leemikepop.droidtells",
     "armOnly": "io.leemikepop.droidtells.armonly",
 }
-SUPPORTED_METHODS = {"baseline-stock"}  # milestone 1; root methods arrive in milestone 3
+SUPPORTED_METHODS = {"baseline-stock", "baseline-real"}  # milestone 1; root methods arrive in milestone 3
+METHOD_TARGET = {"baseline-stock": "image", "baseline-real": "device"}
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 METHODS_DIR = REPO_ROOT / "lab" / "methods"
@@ -41,7 +43,9 @@ class UsageError(Exception):
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lab/run.py", description=__doc__)
-    p.add_argument("--image", required=True, choices=sorted(IMAGES))
+    p.add_argument("--image", choices=sorted(IMAGES), help="throwaway AVD image (baseline-stock)")
+    p.add_argument("--device", metavar="SERIAL",
+                   help="adb serial of a real device (baseline-real); never written to results")
     p.add_argument("--method", required=True)
     p.add_argument("--flavor", default="both", choices=["universal", "armOnly", "both"])
     p.add_argument("--apk-dir", type=Path, default=REPO_ROOT / "app" / "build" / "outputs" / "apk")
@@ -91,6 +95,60 @@ def _first_line(text: str | None) -> str | None:
     return None
 
 
+def _signal_value(report: dict, key: str) -> str:
+    sig = report["signals"].get(key)
+    value = sig.get("value") if isinstance(sig, dict) else None
+    if sig is None or sig.get("status") != "present" or not isinstance(value, str) or not value.strip():
+        raise ReportError(f"report has no usable {key}")
+    return value
+
+
+def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock) -> int:
+    """Real device: no AVD and no emulator. The serial is used only for adb, never recorded."""
+    app_commit = runner(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"]).stdout.strip()
+    app_dirty = bool(runner(["git", "-C", str(REPO_ROOT), "status", "--porcelain"]).stdout.strip())
+    started = time.monotonic()
+    written: list[Path] = []
+    try:
+        device = device_factory(sdk, runner, args.device)
+        build_id = device.getprop("ro.build.id")
+        kernel_release = device.shell("uname", "-r")
+        for flavor in flavors:
+            device.install(apks[flavor])
+        for flavor in flavors:
+            # Redact before the report is parsed, scored or written: nothing downstream sees identifiers.
+            report, _ = redact(device.run_headless(APP_IDS[flavor]))
+            parsed = parse_report(report)
+            if parsed.flavor != flavor:
+                raise ReportError(f"report says flavor {parsed.flavor!r}, expected {flavor!r}")
+            model = _signal_value(report, "build.model")
+            target = {
+                "kind": "device",
+                "model": model,
+                "manufacturer": _signal_value(report, "build.manufacturer"),
+                "build_id": build_id,
+                "kernel_release": kernel_release,
+            }
+            result = score_report(parsed)
+            adt = score_with_adt(parsed)
+            run_id = make_run_id(clock(), args.method, flavor, "-".join(model.split()))  # "Pixel 9" -> pixel-9
+            manifest = build_manifest(
+                run_id=run_id, method=method, flavor=flavor, target=target,
+                app_commit=app_commit, app_dirty=app_dirty,
+                weights_version=result.weights_version, emulator_version=None)
+            out = write_results(args.results_dir, run_id,
+                                report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
+            written.append(out)
+            off = adt["offline"]
+            print(f"{run_id}: droidtells {result.verdict} {result.score} | "
+                  f"ADT offline {off['decision']} {off['score']}")
+    except (TimeoutError, ReportError, RuntimeError, FileExistsError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"done in {time.monotonic() - started:.0f}s: {', '.join(str(p) for p in written)}")
+    return 0
+
+
 def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None = None,
          avd_factory=ThrowawayAvd, device_factory=Device,
          clock=lambda: datetime.now(UTC), methods_dir: Path = METHODS_DIR) -> int:
@@ -100,15 +158,27 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
         return int(e.code or 0)
 
     try:
+        if args.image and args.device:
+            raise UsageError("--image and --device are mutually exclusive")
+        if not args.image and not args.device:
+            raise UsageError("give --image (AVD) or --device (real device)")
         method = _load_method(methods_dir, args.method)
+        if METHOD_TARGET[args.method] == "device" and not args.device:
+            raise UsageError(f"method {args.method!r} requires --device")
+        if METHOD_TARGET[args.method] == "image" and not args.image:
+            raise UsageError(f"method {args.method!r} requires --image")
         flavors = ["universal", "armOnly"] if args.flavor == "both" else [args.flavor]
         apks = {f: _find_apk(args.apk_dir, f) for f in flavors}
         sdk = sdk or Sdk.locate()
-        image_package = IMAGES[args.image]
-        image_revision = _image_revision(sdk, image_package)
+        if args.image:
+            image_package = IMAGES[args.image]
+            image_revision = _image_revision(sdk, image_package)
     except UsageError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+
+    if args.device:
+        return _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
 
     # Provenance is taken once, before anything is written to results/.
     app_commit = runner(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"]).stdout.strip()

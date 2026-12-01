@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+      - name: Validate committed reports
+        shell: bash
+        run: droidtells-score validate results/*/report.json
+      - name: Check committed reports for identifiers
+        run: python -m droidtells_lab.redact --check results
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "ndk;30.0.16138531" "cmake;4.1.2"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests and debug builds
+        run: ./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug

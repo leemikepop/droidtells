@@ -1,0 +1,13 @@
+id: baseline-real
+name: "Real device, no modification"
+upstream: null
+version: null
+license: null
+category: control
+prerequisites: []
+mechanism: none
+targets: []
+expected_traces: []
+apply: []
+revert: []
+risks: []

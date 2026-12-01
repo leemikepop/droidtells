@@ -190,3 +190,108 @@ def test_invalid_report_writes_nothing(env):
     assert env["run"](["--image", "36.0", "--method", "baseline-stock", "--flavor", "universal"]) == 1
     assert not env["results"].exists() or not any(env["results"].iterdir())
     assert env["rec"].events[-1][0] == "teardown"
+
+
+# --- real-device path (--device) -------------------------------------------------------------
+
+SERIAL = "R5CT1234ABCD"
+
+
+def _device_env(env):
+    """Reports as a real phone would send them, with the serial leaking into two signals."""
+    for report in env["reports"].values():
+        sig = report["signals"]
+        sig["build.model"] = {"source": "java", "status": "present", "value": "Pixel 9"}
+        sig["build.manufacturer"] = {"source": "java", "status": "present", "value": "Google"}
+        sig["prop.ro.serialno"] = {"source": "raw", "status": "present", "value": SERIAL}
+        sig["native.uname.version"] = {"source": "native", "status": "present",
+                                       "value": "#1 SMP 356938035643809"}
+    return env
+
+
+def _all_written_text(results):
+    return "\n".join(p.read_text(encoding="utf-8") for p in results.rglob("*") if p.is_file())
+
+
+def test_device_rejects_image_and_device_together(env, capsys):
+    assert env["run"](["--device", SERIAL, "--image", "36.0", "--method", "baseline-real"]) == 2
+    assert "mutually exclusive" in capsys.readouterr().err
+    assert env["rec"].events == []
+
+
+def test_device_requires_device_or_image(env):
+    assert env["run"](["--method", "baseline-real"]) == 2
+
+
+def test_baseline_real_requires_device(env, capsys):
+    assert env["run"](["--image", "36.0", "--method", "baseline-real"]) == 2
+    assert "requires --device" in capsys.readouterr().err
+
+
+def test_baseline_stock_requires_image(env, capsys):
+    assert env["run"](["--device", SERIAL, "--method", "baseline-stock"]) == 2
+    assert "requires --image" in capsys.readouterr().err
+    assert env["rec"].events == []
+
+
+def test_device_path_runs_without_avd(env):
+    _device_env(env)
+    runner = fake_runner()
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "both"],
+                      runner=runner) == 0
+    assert [e[0] for e in env["rec"].events] == ["install", "install", "run", "run"]  # no boot/teardown
+    assert not any("-version" in " ".join(map(str, c)) or "emulator" in " ".join(map(str, c))
+                   for c in runner.calls)
+    dirs = sorted(p.name for p in env["results"].iterdir())
+    assert len(dirs) == 2
+    assert any(d.endswith("-baseline-real-universal-pixel-9") for d in dirs)
+    assert any(d.endswith("-baseline-real-armOnly-pixel-9") for d in dirs)
+
+
+def test_device_manifest_target_and_redacted_report(env):
+    _device_env(env)
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "universal"]) == 0
+    (out,) = list(env["results"].iterdir())
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert m["target"] == {"kind": "device", "model": "Pixel 9", "manufacturer": "Google",
+                           "build_id": "BP22.250325.012",
+                           "kernel_release": "6.12.23-android16-5-g0000000-ab13000000"}
+    assert m["method"]["id"] == "baseline-real" and m["emulator_version"] is None
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["signals"]["prop.ro.serialno"]["value"] == "<redacted>"
+    assert "356938035643809" not in json.dumps(report)
+    assert report["redactions"] == ["native.uname.version", "prop.ro.serialno"]
+
+
+def test_device_serial_not_in_any_written_file_or_run_id(env, capsys):
+    _device_env(env)
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "both"]) == 0
+    assert SERIAL not in _all_written_text(env["results"])
+    assert not any(SERIAL.lower() in p.name.lower() for p in env["results"].rglob("*"))
+    out = capsys.readouterr()
+    assert SERIAL not in out.out + out.err
+
+
+def test_device_redaction_happens_before_write(env, monkeypatch):
+    _device_env(env)
+    seen = []
+    import droidtells_lab.cli as cli
+    real = cli.write_results
+
+    def spy(root, run_id, report, score, manifest):
+        seen.append(json.dumps([report, score, manifest]))
+        return real(root, run_id, report, score, manifest)
+
+    monkeypatch.setattr(cli, "write_results", spy)
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "both"]) == 0
+    assert len(seen) == 2
+    assert all(SERIAL not in s and "356938035643809" not in s for s in seen)
+
+
+def test_device_missing_model_writes_nothing(env, capsys):
+    _device_env(env)
+    for report in env["reports"].values():
+        del report["signals"]["build.model"]
+    assert env["run"](["--device", SERIAL, "--method", "baseline-real", "--flavor", "universal"]) == 1
+    assert not env["results"].exists() or not any(env["results"].iterdir())
+    assert "build.model" in capsys.readouterr().err

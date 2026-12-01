@@ -6,11 +6,86 @@ family, rather than signature lists, and validates itself against public spoofin
 reproducibly on x86_64 AVDs with KernelSU, producing a method-by-detection-family matrix. The project
 is a work in progress.
 
+## Status
+
+Milestone 1 (skeleton). Done: the collector app (Java and native probes, two flavors), the host-side
+scorer with an offline port of the ADT reference scoring for comparison, and the lab that runs a method on
+a throwaway AVD or a real device and records `results/<run-id>/`. Only the `baseline-stock` (AVD, no root)
+and `baseline-real` (real device) methods run so far; the root and spoofing methods, and the
+method-by-detection-family matrix, are later milestones.
+
+## Milestone 1 results
+
+Two committed runs of `baseline-stock` on a stock API 36.0 `google_apis_playstore` x86_64 AVD, one per app
+flavor:
+
+| Flavor | droidtells | ADT offline | Results |
+| :--- | :--- | :--- | :--- |
+| `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
+| `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
+
+What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
+translator library) belongs to one signal family, so droidtells stays at `review`. On `armOnly` the native
+library is compiled for arm64-v8a and runs through the native bridge, and the `isa_kernel_mismatch`
+consistency check (arm64-v8a against an `x86_64` `uname`) adds a finding, and the
+verdict is `likely_virtual`. ADT's offline view, which here only has its hardware-coherence family to work
+with, gives `review` for both. `libndk_translation.so` is also mapped in the `universal` process, which
+runs no translated code; see [docs/notes/ndk-translation-observations.md](docs/notes/ndk-translation-observations.md).
+
+## Build
+
+Requirements: JDK 21, Android SDK with `platforms;android-37.2`, `build-tools;37.0.0`,
+`ndk;30.0.16138531` and `cmake;4.1.2`.
+
+```
+./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug
+```
+
+The APKs land in `app/build/outputs/apk/<flavor>/debug/`. `universal` ships arm64-v8a and x86_64 native
+libraries; `armOnly` ships only arm64-v8a, so on an x86_64 device it runs through the native bridge.
+
+## Scorer
+
+Python 3.11 or newer (CI uses 3.13).
+
+```
+pip install -e ".[dev]"
+pytest
+droidtells-score validate results/*/report.json
+droidtells-score --adt path/to/report.json
+```
+
+## Lab
+
+```
+python lab/run.py --image 36.0 --method baseline-stock --flavor both
+python lab/run.py --device <adb-serial> --method baseline-real --flavor both
+```
+
+`--image` boots a throwaway AVD (`36.0` or `33`) and deletes it afterwards; it needs the system image
+installed. `--device` runs on a connected real device with USB debugging and starts no emulator. Each
+run writes `report.json`, `score.json` and `manifest.json` to `results/<run-id>/`.
+
+## Redaction policy
+
+Reports collected on a real device are redacted before anything is written. Any signal whose key looks
+like an identifier (serial, IMEI, MEID, Android ID, MAC, BSSID, ICCID, IMSI, phone, account, e-mail)
+has its value replaced by `<redacted>`, and any string value that looks like an IMEI, a MAC address or an
+e-mail address is replaced too, whatever its key. The touched signal keys are listed in the report's
+`redactions` field. The adb serial is used only to talk to the device and appears in no result file or run
+id. CI runs `python -m droidtells_lab.redact --check results` on the committed results.
+
 ## Credits
 
-- reveny, "Detecting Android Emulators the Right Way", 2026-08-16; ADT: github.com/reveny/Android-Device-Trust (Apache-2.0)
+- reveny, "Detecting Android Emulators the Right Way", 2026-08-16; ADT:
+  [github.com/reveny/Android-Device-Trust](https://github.com/reveny/Android-Device-Trust) (Apache-2.0),
+  commit `32fa5a4e176b15e644285e999efd799cad66ad06`
 - eltavine/Duck-Detector-Refactoring (Apache-2.0)
 - Vidas & Christin, ASIACCS '14; Jing et al., Morpheus, ACSAC '14; Li et al., ISSRE '24; Proteus, RAID '18
 - Method upstreams: Enginex0/resetprop-rs, Seyud/device_faker, osm0sis/PlayIntegrityFork,
   eltavine/Duck-ToolBox, Dr-TSNG/ZygiskNext, PerformanC/ReZygisk, JingMatrix/NeoZygisk,
   snake-4/Zygisk-Assistant
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
