@@ -55,6 +55,21 @@ droidtells-score validate results/*/report.json
 droidtells-score --adt path/to/report.json
 ```
 
+Scoring rules, in short (weights in `scorer/src/droidtells_score/weights/v1.yaml`):
+
+- Findings add weight to their signal family, capped per family. A missing, `absent` or `error` signal
+  that has an `absent` weight adds that weight, so dropping a field is not free.
+- `likely_virtual` needs the score threshold and corroboration: at least two families with a positive
+  total, or one family with a consistency-check finding plus at least two non-absent findings. A family
+  whose only contribution is an absent weight still counts as one of the two families, so dropping a
+  field next to one strong family can complete corroboration (for example the stock `universal` report
+  with `build.fingerprint` dropped scores `likely_virtual`, 5.0).
+- Malformed input fails closed: a present value that is null or of the wrong type is rejected by the
+  schema. If a report reaches the engine anyway, such a value counts as absent and adds a
+  `malformed_signal` finding (weight 2.0) to the family that reads it, as does a rule that raises.
+  The CLI exits 2 with a one-line message on any input it cannot score, and an ADT failure is reported
+  under `adt.error` without losing the droidtells result.
+
 ## Lab
 
 ```
@@ -63,17 +78,31 @@ python lab/run.py --device <adb-serial> --method baseline-real --flavor both
 ```
 
 `--image` boots a throwaway AVD (`36.0` or `33`) and deletes it afterwards; it needs the system image
-installed. `--device` runs on a connected real device with USB debugging and starts no emulator. Each
-run writes `report.json`, `score.json` and `manifest.json` to `results/<run-id>/`.
+installed. The API 33 image has no arm64 support, so `--image 33` runs only the `universal` flavor (its
+default) and rejects `armOnly`. Ports 5600 and 5601 (`--port` and the next one) must be free.
+`--device` runs on a connected real device with USB debugging and starts no emulator; it refuses
+`emulator-*` serials. Each run writes `report.json`, `score.json` and `manifest.json` to
+`results/<run-id>/`; the manifest records the file name and SHA-256 of the APK that ran.
+
+`--device` leaves the debug APKs it installed on the phone. To remove them:
+
+```
+adb -s <adb-serial> uninstall io.leemikepop.droidtells
+adb -s <adb-serial> uninstall io.leemikepop.droidtells.armonly
+```
 
 ## Redaction policy
 
 Reports collected on a real device are redacted before anything is written. Any signal whose key looks
 like an identifier (serial, IMEI, MEID, Android ID, MAC, BSSID, ICCID, IMSI, phone, account, e-mail)
-has its value replaced by `<redacted>`, and any string value that looks like an IMEI, a MAC address or an
-e-mail address is replaced too, whatever its key. The touched signal keys are listed in the report's
-`redactions` field. The adb serial is used only to talk to the device and appears in no result file or run
-id. CI runs `python -m droidtells_lab.redact --check results` on the committed results.
+has its value and its `error` message replaced by `<redacted>`. In every other signal, any part of the
+value or of the `error` message that looks like an IMEI, a MAC address or an e-mail address is replaced
+too. The touched signal keys are listed in the report's `redactions` field. The adb serial is used only
+to talk to the device and appears in no result file or run id. CI runs
+`python -m droidtells_lab.redact --check results` on the committed results: it scans every `*.json`
+under the given directories (`report.json`, `score.json`, `manifest.json`), checks identifier signals
+in reports and every string for the patterns above, and exits 1 on a finding and 2 when a directory is
+missing or holds no `report.json`.
 
 ## Credits
 
