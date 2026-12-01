@@ -46,12 +46,15 @@ class Device:
                   "--ez", "headless", "true")
         deadline = self._clock() + timeout
         while True:
-            res = self.runner(
-                [str(self.sdk.adb), "-s", self.serial, "exec-out", "run-as", app_id,
-                 "cat", REPORT_PATH],
-                timeout=30, check=False,
-            )
-            if res.returncode == 0:
+            try:
+                res = self.runner(
+                    [str(self.sdk.adb), "-s", self.serial, "exec-out", "run-as", app_id,
+                     "cat", REPORT_PATH],
+                    timeout=30, check=False,
+                )
+            except subprocess.TimeoutExpired:
+                res = None  # a hung adb read is "not ready yet"; the overall deadline still applies
+            if res is not None and res.returncode == 0:
                 try:
                     data = json.loads(res.stdout)
                     if isinstance(data, dict):

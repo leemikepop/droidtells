@@ -183,3 +183,104 @@ def test_sdk_locate_prefers_android_home(monkeypatch, tmp_path):
     s = Sdk.locate()
     assert s.root == Path(tmp_path)
     assert s.adb.parent == tmp_path / "platform-tools"
+
+
+class StuckPopen(FakePopen):
+    """An emulator process that ignores `emu kill` and terminate(); only kill() ends it."""
+
+    def __init__(self, args, **kwargs):
+        super().__init__(args, **kwargs)
+        self.killed = False
+
+    def wait(self, timeout=None):
+        self.waited = True
+        if not self.killed:
+            raise subprocess.TimeoutExpired(self.args, timeout)
+        return -9
+
+    def kill(self):
+        self.killed = True
+
+
+def test_exit_escalates_to_kill_when_terminate_does_not_stop_emulator(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": "1\n"})
+    with ThrowawayAvd(sdk, runner, PKG, "droidtells-t7", popen=StuckPopen, poll_interval=0.0,
+                      sleep=lambda s: None):
+        pass
+    proc = FakePopen.instances[-1]
+    assert proc.terminated and proc.killed
+    assert runner.called_with("delete", "avd", "-n", "droidtells-t7")
+
+
+def test_boot_poll_uses_timeout_and_survives_adb_hang(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n", "getprop sys.boot_completed": "1\n"})
+    hangs = [2]
+
+    def flaky(args, **kw):
+        if "sys.boot_completed" in args and hangs[0]:
+            hangs[0] -= 1
+            runner.calls.append((list(args), kw))
+            raise subprocess.TimeoutExpired(args, kw.get("timeout"))
+        return runner(args, **kw)
+
+    with ThrowawayAvd(sdk, flaky, PKG, "droidtells-t8", popen=FakePopen, poll_interval=0.0,
+                      sleep=lambda s: None):
+        pass
+    polls = [kw for args, kw in runner.calls if "sys.boot_completed" in args]
+    assert len(polls) == 3
+    assert all(kw["timeout"] is not None and kw["timeout"] <= 30 for kw in polls)
+
+
+def test_boot_poll_hang_still_hits_boot_timeout(sdk):
+    runner = FakeRunner({"devices": "List of devices attached\n"})
+
+    def hanging(args, **kw):
+        if "sys.boot_completed" in args:
+            raise subprocess.TimeoutExpired(args, kw.get("timeout"))
+        return runner(args, **kw)
+
+    now = [0.0]
+
+    def clock():
+        now[0] += 1.0
+        return now[0]
+
+    with pytest.raises(BootTimeoutError):
+        with ThrowawayAvd(sdk, hanging, PKG, "droidtells-t9", popen=FakePopen, poll_interval=0.0,
+                          sleep=lambda s: None, clock=clock, boot_timeout=3):
+            pass
+    assert runner.called_with("delete", "avd", "-n", "droidtells-t9")
+
+
+def test_run_headless_keeps_polling_after_cat_timeout(sdk):
+    runner = FakeRunner({"cat files/reports": json.dumps({"schema": 1})})
+    hangs = [1]
+
+    def flaky(args, **kw):
+        if "cat" in args and hangs[0]:
+            hangs[0] -= 1
+            raise subprocess.TimeoutExpired(args, kw.get("timeout"))
+        return runner(args, **kw)
+
+    dev = Device(sdk, flaky, "emulator-5600", poll_interval=0.0, sleep=lambda s: None)
+    assert dev.run_headless(APP) == {"schema": 1}
+    assert hangs[0] == 0
+
+
+def test_run_headless_cat_timeouts_end_in_timeout_error(sdk):
+    runner = FakeRunner({})
+
+    def hanging(args, **kw):
+        if "cat" in args:
+            raise subprocess.TimeoutExpired(args, kw.get("timeout"))
+        return runner(args, **kw)
+
+    now = [0.0]
+
+    def clock():
+        now[0] += 1.0
+        return now[0]
+
+    dev = Device(sdk, hanging, "emulator-5600", poll_interval=0.0, sleep=lambda s: None, clock=clock)
+    with pytest.raises(TimeoutError):
+        dev.run_headless(APP, timeout=3)

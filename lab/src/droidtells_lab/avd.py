@@ -22,6 +22,8 @@ class BootTimeoutError(RuntimeError):
 class ThrowawayAvd:
     """Creates, boots and always deletes one `droidtells-*` AVD (only one it created itself)."""
 
+    ADB_POLL_TIMEOUT = 10.0
+
     def __init__(
         self,
         sdk: Sdk,
@@ -86,11 +88,14 @@ class ThrowawayAvd:
     def _wait_boot(self) -> None:
         deadline = self._clock() + self.boot_timeout
         while True:
-            res = self.runner(
-                [str(self.sdk.adb), "-s", self.serial, "shell", "getprop", "sys.boot_completed"],
-                check=False,
-            )
-            if (res.stdout or "").strip() == "1":
+            try:
+                res = self.runner(
+                    [str(self.sdk.adb), "-s", self.serial, "shell", "getprop", "sys.boot_completed"],
+                    timeout=self.ADB_POLL_TIMEOUT, check=False,
+                )
+            except subprocess.TimeoutExpired:
+                res = None  # adb can hang while the device is still coming up: not ready yet
+            if res is not None and (res.stdout or "").strip() == "1":
                 return
             if self._clock() >= deadline:
                 raise BootTimeoutError(
@@ -112,7 +117,11 @@ class ThrowawayAvd:
                     self._proc.terminate()
                     self._proc.wait(timeout=10)
                 except Exception:
-                    pass
+                    try:
+                        self._proc.kill()
+                        self._proc.wait(timeout=10)
+                    except Exception:
+                        pass
             self._proc = None
         if self._log_file is not None:
             try:
