@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -47,16 +49,49 @@ MAPPING = {
 }
 
 
+# Environment variables ADT's app/core/config.py reads when it is first imported. The adapter imports
+# it with APP_ENV=dev and all the others unset, so ADT always uses its built-in defaults (the expected
+# package, signer digests, ...) whatever the host environment holds; e.g. PORT=abc or APP_ENV=prod
+# would otherwise fail the import, and EXPECTED_* would change the scores.
+_ADT_ENV_FIXED = {"APP_ENV": "dev"}
+_ADT_ENV_UNSET = (
+    "HOST", "PORT", "APP_KEYS", "REDIS_URL", "POSTGRES_DSN", "CHALLENGE_TTL_SECONDS",
+    "CHALLENGE_RATE_LIMIT_PER_MINUTE", "CHECK_RATE_LIMIT_PER_MINUTE", "MAX_ATTESTATION_BYTES",
+    "DATASTORE_HASH_KEY", "DATASTORE_RETENTION_DAYS", "RETENTION_CLEANUP_INTERVAL_SECONDS",
+    "EXPECTED_PACKAGE_NAME", "EXPECTED_APP_SIGNERS_DIGEST64", "EXPECTED_APP_CERTIFICATE_SHA256",
+    "EXPECTED_TEXT_CRC32",
+)
+
+
+@contextmanager
+def _adt_environment():
+    """Run the block with ADT's fixed environment; restore the caller's environment afterwards."""
+    names = (*_ADT_ENV_FIXED, *_ADT_ENV_UNSET)
+    saved = {k: os.environ.get(k) for k in names}
+    try:
+        for k in _ADT_ENV_UNSET:
+            os.environ.pop(k, None)
+        os.environ.update(_ADT_ENV_FIXED)
+        yield
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def _adt() -> dict[str, Any]:
     """Import the vendored ADT modules (puts third_party/adt on sys.path once)."""
     path = str(_ADT_DIR)
     if path not in sys.path:
         sys.path.insert(0, path)
-    from app.protocol.attestation import AttestationDetails
-    from app.protocol.codec import Record
-    from app.protocol.device_identity import DeviceIdentity
-    from app.protocol.features import extract_feature_snapshot
-    from app.protocol.risk import evaluate_risk
+    with _adt_environment():  # only the first import reads the environment; later ones are cached
+        from app.protocol.attestation import AttestationDetails
+        from app.protocol.codec import Record
+        from app.protocol.device_identity import DeviceIdentity
+        from app.protocol.features import extract_feature_snapshot
+        from app.protocol.risk import evaluate_risk
 
     return {
         "AttestationDetails": AttestationDetails,
