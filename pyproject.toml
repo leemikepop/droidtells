@@ -11,6 +11,9 @@ dependencies = ["pyyaml", "jsonschema", "cryptography"]
 [project.optional-dependencies]
 dev = ["pytest"]
 
+[project.scripts]
+droidtells-score = "droidtells_score.cli:main"
+
 [tool.setuptools]
 packages = ["droidtells_score", "droidtells_score.rules"]
 
