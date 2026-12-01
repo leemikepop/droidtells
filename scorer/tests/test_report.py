@@ -70,3 +70,17 @@ M1_KEYS = [
     "prop.ro.vendor.build.fingerprint", "prop.ro.odm.build.fingerprint",
     "prop.ro.product.build.fingerprint",
 ]
+
+
+def test_unknown_source_is_rejected():
+    data = fixture("stock-avd36-universal")
+    data["signals"]["build.brand"] = {"status": "present", "value": "google", "source": "bogus"}
+    with pytest.raises(ReportError, match="signals.build.brand"):
+        parse_report(data)
+
+
+def test_present_empty_string_is_rejected():
+    data = fixture("stock-avd36-universal")
+    data["signals"]["build.brand"] = {"status": "present", "value": "", "source": "java"}
+    with pytest.raises(ReportError, match="signals.build.brand"):
+        parse_report(data)

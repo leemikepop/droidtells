@@ -35,12 +35,12 @@
       "properties": {
         "status": {"enum": ["present", "absent", "error"]},
         "value": {},
-        "source": {"type": "string"},
+        "source": {"enum": ["java", "native", "raw"]},
         "error": {"type": "string"}
       },
       "allOf": [
         {"if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
-         "then": {"required": ["value"]}},
+         "then": {"required": ["value"], "properties": {"value": {"not": {"const": ""}}}}},
         {"if": {"properties": {"status": {"const": "error"}}, "required": ["status"]},
          "then": {"required": ["error"]}}
       ]
