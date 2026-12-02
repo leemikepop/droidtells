@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "droidtells"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pyyaml", "jsonschema", "cryptography"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+droidtells-score = "droidtells_score.cli:main"
+
+[tool.setuptools]
+packages = ["droidtells_score", "droidtells_score.rules", "droidtells_lab"]
+
+[tool.setuptools.package-dir]
+droidtells_score = "scorer/src/droidtells_score"
+droidtells_lab = "lab/src/droidtells_lab"
+
+[tool.setuptools.package-data]
+droidtells_score = ["schema/*.json", "weights/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["scorer/tests", "lab/tests"]

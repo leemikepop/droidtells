@@ -1,0 +1,179 @@
+{
+  "app": {
+    "build_type": "debug",
+    "flavor": "universal",
+    "package": "io.leemikepop.droidtells",
+    "version_code": 1,
+    "version_name": "0.1.0"
+  },
+  "collected_at": "2026-12-01T12:01:42Z",
+  "collection_ms": 312,
+  "schema_version": 1,
+  "signals": {
+    "build.board": {
+      "source": "java",
+      "status": "present",
+      "value": "goldfish_x86_64"
+    },
+    "build.brand": {
+      "source": "java",
+      "status": "present",
+      "value": "google"
+    },
+    "build.device": {
+      "source": "java",
+      "status": "present",
+      "value": "emu64xa"
+    },
+    "build.fingerprint": {
+      "source": "java",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    },
+    "build.id": {
+      "source": "java",
+      "status": "present",
+      "value": "BE2A.250530.026.D1"
+    },
+    "build.incremental": {
+      "source": "java",
+      "status": "present",
+      "value": "13818094"
+    },
+    "build.manufacturer": {
+      "source": "java",
+      "status": "present",
+      "value": "Google"
+    },
+    "build.model": {
+      "source": "java",
+      "status": "present",
+      "value": "sdk_gphone64_x86_64"
+    },
+    "build.product": {
+      "source": "java",
+      "status": "present",
+      "value": "sdk_gphone64_x86_64"
+    },
+    "build.release": {
+      "source": "java",
+      "status": "present",
+      "value": "16"
+    },
+    "build.sdk_int": {
+      "source": "java",
+      "status": "present",
+      "value": 36
+    },
+    "build.supported_abis": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "x86_64",
+        "arm64-v8a"
+      ]
+    },
+    "build.tags": {
+      "source": "java",
+      "status": "present",
+      "value": "release-keys"
+    },
+    "build.type": {
+      "source": "java",
+      "status": "present",
+      "value": "user"
+    },
+    "native.compiled_abi": {
+      "source": "native",
+      "status": "present",
+      "value": "x86_64"
+    },
+    "native.device_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": 36
+    },
+    "native.hwcap": {
+      "source": "native",
+      "status": "present",
+      "value": "0xf8bfbff"
+    },
+    "native.maps.translators": {
+      "source": "native",
+      "status": "present",
+      "value": [
+        "libndk_translation.so"
+      ]
+    },
+    "native.uname.machine": {
+      "source": "native",
+      "status": "present",
+      "value": "x86_64"
+    },
+    "native.uname.release": {
+      "source": "native",
+      "status": "present",
+      "value": "6.6.66-android15-8-gb66429556fb8-ab13070261"
+    },
+    "native.uname.sysname": {
+      "source": "native",
+      "status": "present",
+      "value": "Linux"
+    },
+    "prop.ro.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    },
+    "prop.ro.dalvik.vm.isa.arm": {
+      "source": "native",
+      "status": "present",
+      "value": "x86"
+    },
+    "prop.ro.dalvik.vm.isa.arm64": {
+      "source": "native",
+      "status": "present",
+      "value": "x86_64"
+    },
+    "prop.ro.dalvik.vm.native.bridge": {
+      "source": "native",
+      "status": "present",
+      "value": "libndk_translation.so"
+    },
+    "prop.ro.enable.native.bridge.exec": {
+      "source": "native",
+      "status": "present",
+      "value": "1"
+    },
+    "prop.ro.odm.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    },
+    "prop.ro.product.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "source": "native",
+      "status": "present",
+      "value": "x86_64,arm64-v8a"
+    },
+    "prop.ro.product.first_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "36"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+    }
+  }
+}

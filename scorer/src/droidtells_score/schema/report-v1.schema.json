@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://droidtells.invalid/schema/report-v1.schema.json",
+  "title": "droidtells report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "app", "collected_at", "collection_ms", "signals"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "version_name", "version_code", "flavor", "build_type"],
+      "properties": {
+        "package": {"type": "string"},
+        "version_name": {"type": "string"},
+        "version_code": {"type": "integer"},
+        "flavor": {"enum": ["universal", "armOnly"]},
+        "build_type": {"type": "string"}
+      }
+    },
+    "collected_at": {"type": "string", "format": "date-time"},
+    "collection_ms": {"type": "integer", "minimum": 0},
+    "signals": {
+      "type": "object",
+      "properties": {
+        "build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "build.brand": {"$ref": "#/$defs/string_signal"},
+        "build.product": {"$ref": "#/$defs/string_signal"},
+        "build.device": {"$ref": "#/$defs/string_signal"},
+        "build.model": {"$ref": "#/$defs/string_signal"},
+        "build.manufacturer": {"$ref": "#/$defs/string_signal"},
+        "build.board": {"$ref": "#/$defs/string_signal"},
+        "build.id": {"$ref": "#/$defs/string_signal"},
+        "build.incremental": {"$ref": "#/$defs/string_signal"},
+        "build.release": {"$ref": "#/$defs/string_signal"},
+        "build.sdk_int": {"$ref": "#/$defs/integer_signal"},
+        "build.type": {"$ref": "#/$defs/string_signal"},
+        "build.tags": {"$ref": "#/$defs/string_signal"},
+        "build.supported_abis": {"$ref": "#/$defs/string_array_signal"},
+        "native.compiled_abi": {"$ref": "#/$defs/string_signal"},
+        "native.uname.sysname": {"$ref": "#/$defs/string_signal"},
+        "native.uname.release": {"$ref": "#/$defs/string_signal"},
+        "native.uname.machine": {"$ref": "#/$defs/string_signal"},
+        "native.hwcap": {"$ref": "#/$defs/string_signal"},
+        "native.maps.translators": {"$ref": "#/$defs/string_array_signal"},
+        "native.device_api_level": {"$ref": "#/$defs/integer_signal"},
+        "prop.ro.product.first_api_level": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.product.cpu.abilist": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.dalvik.vm.isa.arm": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.dalvik.vm.isa.arm64": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.enable.native.bridge.exec": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.dalvik.vm.native.bridge": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.system.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.vendor.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.odm.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.product.build.fingerprint": {"$ref": "#/$defs/string_signal"}
+      },
+      "additionalProperties": {"$ref": "#/$defs/signal"}
+    },
+    "redactions": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "source"],
+      "properties": {
+        "status": {"enum": ["present", "absent", "error"]},
+        "value": {},
+        "source": {"enum": ["java", "native", "raw"]},
+        "error": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+         "then": {"required": ["value"], "properties": {"value": {"not": {"enum": ["", null]}}}}},
+        {"if": {"properties": {"status": {"const": "error"}}, "required": ["status"]},
+         "then": {"required": ["error"]}}
+      ]
+    },
+    "string_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {"type": "string"}}}
+    },
+    "integer_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {"type": "integer"}}}
+    },
+    "string_array_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {"type": "array", "items": {"type": "string", "minLength": 1}}}}
+    }
+  }
+}

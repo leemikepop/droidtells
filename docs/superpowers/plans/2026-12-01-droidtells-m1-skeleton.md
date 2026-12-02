@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Repo root: `C:\Users\leemi\Workspaces\droidtells`. License Apache-2.0. All docs, comments and commit messages in English.
+- Repo root: the repository root. License Apache-2.0. All docs, comments and commit messages in English.
 - applicationId `io.leemikepop.droidtells`; armOnly flavor adds suffix `.armonly`. Kotlin package `io.leemikepop.droidtells`.
 - Flavors: `universal` (abiFilters `arm64-v8a`, `x86_64`), `armOnly` (abiFilters `arm64-v8a`).
 - Native libs link with `-Wl,-z,max-page-size=16384`.

@@ -1,0 +1,32 @@
+{
+  "app": {
+    "commit": "b9c2d95ad4cf35ecefbabbdf82144073ecc5061b",
+    "dirty": false
+  },
+  "emulator_version": "Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)",
+  "flavor": "universal",
+  "method": {
+    "apply": [],
+    "category": "control",
+    "expected_traces": [],
+    "id": "baseline-stock",
+    "license": null,
+    "mechanism": "none",
+    "name": "Stock AVD, no root",
+    "prerequisites": [],
+    "revert": [],
+    "risks": [],
+    "targets": [],
+    "upstream": null,
+    "version": null
+  },
+  "run_id": "20261201T120143Z-baseline-stock-universal-api36.0",
+  "target": {
+    "build_id": "BE2A.250530.026.D1",
+    "image_package": "system-images;android-36;google_apis_playstore;x86_64",
+    "image_revision": "7",
+    "kernel_release": "6.6.66-android15-8-gb66429556fb8-ab13070261",
+    "kind": "avd"
+  },
+  "weights_version": "v1"
+}

@@ -1,0 +1,88 @@
+{
+  "adt": {
+    "commit": "32fa5a4e176b15e644285e999efd799cad66ad06",
+    "offline": {
+      "decision": "review",
+      "excluded_families": [
+        "app_integrity",
+        "attestation",
+        "cloud_phone_pattern",
+        "device_graph",
+        "history_velocity",
+        "network_request"
+      ],
+      "family_scores": {
+        "hardware_coherence": 4.0
+      },
+      "score": 4.0
+    },
+    "raw": {
+      "decision": "review",
+      "family_scores": {
+        "attestation": 2.0,
+        "hardware_coherence": 4.0
+      },
+      "missing_signals": [
+        "SENSORS_COUNT",
+        "SENSORS_FULL_REPORT_HASH64",
+        "FP_CAMERA_COUNT",
+        "FP_WIDEVINE_SECURITY_LEVEL",
+        "VULKAN_STATUS",
+        "KEY_ATTESTATION_STATUS"
+      ],
+      "reason_codes": [
+        "absent",
+        "mixed_arm_x86_abis",
+        "native_bridge_properties_present"
+      ],
+      "score": 6.0
+    }
+  },
+  "droidtells": {
+    "absent": [],
+    "corroborated": false,
+    "families": {
+      "abi_translation": 4.0
+    },
+    "findings": [
+      {
+        "code": "mixed_arm_x86_abis",
+        "consistency": false,
+        "evidence": {
+          "abis": [
+            "arm64-v8a",
+            "x86_64"
+          ]
+        },
+        "family": "abi_translation",
+        "weight": 2.0
+      },
+      {
+        "code": "native_bridge_props",
+        "consistency": false,
+        "evidence": {
+          "prop.ro.dalvik.vm.isa.arm": "x86",
+          "prop.ro.dalvik.vm.isa.arm64": "x86_64",
+          "prop.ro.dalvik.vm.native.bridge": "libndk_translation.so",
+          "prop.ro.enable.native.bridge.exec": "1"
+        },
+        "family": "abi_translation",
+        "weight": 2.0
+      },
+      {
+        "code": "translator_mapped",
+        "consistency": false,
+        "evidence": {
+          "translators": [
+            "libndk_translation.so"
+          ]
+        },
+        "family": "abi_translation",
+        "weight": 3.0
+      }
+    ],
+    "score": 4.0,
+    "verdict": "review",
+    "weights_version": "v1"
+  }
+}

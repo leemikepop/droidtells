@@ -1,0 +1,60 @@
+{
+  "adt": {
+    "commit": "32fa5a4e176b15e644285e999efd799cad66ad06",
+    "offline": {
+      "decision": "low_risk",
+      "excluded_families": [
+        "app_integrity",
+        "attestation",
+        "cloud_phone_pattern",
+        "device_graph",
+        "history_velocity",
+        "network_request"
+      ],
+      "family_scores": {},
+      "score": 0
+    },
+    "raw": {
+      "decision": "low_risk",
+      "family_scores": {
+        "attestation": 2.0
+      },
+      "missing_signals": [
+        "SENSORS_COUNT",
+        "SENSORS_FULL_REPORT_HASH64",
+        "FP_CAMERA_COUNT",
+        "FP_WIDEVINE_SECURITY_LEVEL",
+        "VULKAN_STATUS",
+        "KEY_ATTESTATION_STATUS"
+      ],
+      "reason_codes": [
+        "absent"
+      ],
+      "score": 2.0
+    }
+  },
+  "droidtells": {
+    "absent": [],
+    "corroborated": false,
+    "families": {
+      "build_coherence": 1.5
+    },
+    "findings": [
+      {
+        "code": "partition_fingerprint_mismatch",
+        "consistency": true,
+        "evidence": {
+          "build.fingerprint": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys",
+          "partitions": {
+            "system": "google/generic_system_google/generic:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          }
+        },
+        "family": "build_coherence",
+        "weight": 1.5
+      }
+    ],
+    "score": 1.5,
+    "verdict": "likely_real",
+    "weights_version": "v1"
+  }
+}

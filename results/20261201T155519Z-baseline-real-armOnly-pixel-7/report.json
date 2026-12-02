@@ -1,0 +1,173 @@
+{
+  "app": {
+    "build_type": "debug",
+    "flavor": "armOnly",
+    "package": "io.leemikepop.droidtells.armonly",
+    "version_code": 1,
+    "version_name": "0.1.0"
+  },
+  "collected_at": "2026-12-01T15:55:12Z",
+  "collection_ms": 30,
+  "schema_version": 1,
+  "signals": {
+    "build.board": {
+      "source": "java",
+      "status": "present",
+      "value": "panther"
+    },
+    "build.brand": {
+      "source": "java",
+      "status": "present",
+      "value": "google"
+    },
+    "build.device": {
+      "source": "java",
+      "status": "present",
+      "value": "panther"
+    },
+    "build.fingerprint": {
+      "source": "java",
+      "status": "present",
+      "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    },
+    "build.id": {
+      "source": "java",
+      "status": "present",
+      "value": "CP3A.261005.002.A1"
+    },
+    "build.incremental": {
+      "source": "java",
+      "status": "present",
+      "value": "16269273"
+    },
+    "build.manufacturer": {
+      "source": "java",
+      "status": "present",
+      "value": "Google"
+    },
+    "build.model": {
+      "source": "java",
+      "status": "present",
+      "value": "Pixel 7"
+    },
+    "build.product": {
+      "source": "java",
+      "status": "present",
+      "value": "panther"
+    },
+    "build.release": {
+      "source": "java",
+      "status": "present",
+      "value": "17"
+    },
+    "build.sdk_int": {
+      "source": "java",
+      "status": "present",
+      "value": 37
+    },
+    "build.supported_abis": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "arm64-v8a"
+      ]
+    },
+    "build.tags": {
+      "source": "java",
+      "status": "present",
+      "value": "release-keys"
+    },
+    "build.type": {
+      "source": "java",
+      "status": "present",
+      "value": "user"
+    },
+    "native.compiled_abi": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a"
+    },
+    "native.device_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": 37
+    },
+    "native.hwcap": {
+      "source": "native",
+      "status": "present",
+      "value": "0x119fff"
+    },
+    "native.maps.translators": {
+      "source": "native",
+      "status": "present",
+      "value": []
+    },
+    "native.uname.machine": {
+      "source": "native",
+      "status": "present",
+      "value": "aarch64"
+    },
+    "native.uname.release": {
+      "source": "native",
+      "status": "present",
+      "value": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587"
+    },
+    "native.uname.sysname": {
+      "source": "native",
+      "status": "present",
+      "value": "Linux"
+    },
+    "prop.ro.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    },
+    "prop.ro.dalvik.vm.isa.arm": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.isa.arm64": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.native.bridge": {
+      "source": "native",
+      "status": "present",
+      "value": "0"
+    },
+    "prop.ro.enable.native.bridge.exec": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.odm.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    },
+    "prop.ro.product.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a"
+    },
+    "prop.ro.product.first_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "32"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/generic_system_google/generic:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+    }
+  }
+}
