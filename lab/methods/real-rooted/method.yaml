@@ -1,0 +1,15 @@
+id: real-rooted
+name: "Real device, rooted by its owner, with hiding/spoofing modules"
+# Not applied by the lab: the device arrives already configured, so the setup is recorded, not pinned.
+# Runs with this method are observations of a real device, not matrix entries and not a baseline.
+upstream: null
+version: null
+license: null
+category: observed
+prerequisites: [real device configured by its owner]
+mechanism: "kernel (custom kernel with built-in KernelSU, SUSFS), Zygisk, property area (resetprop)"
+targets: []
+expected_traces: []
+apply: []
+revert: []
+risks: []
