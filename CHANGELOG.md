@@ -4,6 +4,23 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 ## 2026-12-04
 
+### Milestone 2 research notes
+
+- **What:** three research notes for milestone 2: AVD GPU/sensor/hardware measurements in three GPU modes,
+  property-area format and spoof-trace candidate checks, and a firmware study (96 genuine builds) that
+  replaces `partition_fingerprint_mismatch` with five rules.
+- **Why:** milestone 2 rules and weights must rest on measured or sourced facts; the v1 partition rule fires
+  on 58 of 96 genuine firmware builds and on both real phones.
+- **Where:** `docs/notes/avd-gpu-sensors-hardware.md`, `docs/notes/property-area-spoof-traces.md`,
+  `docs/notes/partition-rule-firmware-study.md`. Branch `docs/m2-research`.
+- **Verified:** AVD measurements from three throwaway AVDs (created and deleted by the lab's `ThrowawayAvd`,
+  no leftover emulator or AVD); the firmware evaluation re-run reproduces 58 v1 false positives and 0 for
+  the proposed set; device_faker's and PlayIntegrityFork's ARM-only builds checked on GitHub.
+- **Follow-ups (maintainer decisions pending):** what to do with device_faker and PlayIntegrityFork, which
+  cannot run on the x86_64 AVD; whether a real phone with a spoofed identity should still be able to score
+  `likely_virtual` (today one family with two consistency findings is enough); whether a minimal
+  firmware-derived property fixture may be committed.
+
 ### Agent guide and change record
 
 - **What:** added `AGENTS.md` (where the development documents are, the change-record rule, multi-agent
