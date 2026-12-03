@@ -4,7 +4,7 @@
     "sha256": "cf203cf87ac57655ad148c1e59b60cef9f96c53d82efb6e3275bda3af66906cc"
   },
   "app": {
-    "commit": "dd82256ebe5ed2f29c6a7f9bb160fee06832ba5a",
+    "commit": "db20a8b9299014d5af82943533eb8f90e3d68431",
     "dirty": false
   },
   "emulator_version": null,
@@ -24,13 +24,13 @@
     "upstream": null,
     "version": null
   },
-  "run_id": "20261201T155519Z-baseline-real-armOnly-pixel-7",
+  "run_id": "20261203T160927Z-baseline-real-armOnly-2201123g",
   "target": {
-    "build_id": "CP3A.261005.002.A1",
-    "kernel_release": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587",
+    "build_id": "AQ3A.250226.002",
+    "kernel_release": "5.10.236-android12-9-00003-gfb24cf99ad97-ab14313284",
     "kind": "device",
-    "manufacturer": "Google",
-    "model": "Pixel 7"
+    "manufacturer": "Xiaomi",
+    "model": "2201123G"
   },
   "weights_version": "v1"
 }

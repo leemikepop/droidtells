@@ -11,20 +11,29 @@ is a work in progress.
 Milestone 1 (skeleton). Done: the collector app (Java and native probes, two flavors), the host-side
 scorer with an offline port of the ADT reference scoring for comparison, and the lab that runs a method on
 a throwaway AVD or a real device and records `results/<run-id>/`. Only the `baseline-stock` (AVD, no root)
-and `baseline-real` (real device) methods run so far; the root and spoofing methods, and the
-method-by-detection-family matrix, are later milestones.
+and `baseline-real` (unmodified real device) methods run so far, plus `real-rooted`, which only labels a
+real device its owner has rooted; the root and spoofing methods, and the method-by-detection-family
+matrix, are later milestones.
 
 ## Milestone 1 results
 
-Four committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
-`google_apis_playstore` x86_64 AVD, and `baseline-real` on a stock Pixel 7 (Android 17, `CP3A.261005.002.A1`):
+Six committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
+`google_apis_playstore` x86_64 AVD, `baseline-real` on a stock, bootloader-locked Xiaomi 12 (HyperOS
+`OS3.0.3.0.VLCTWXM`, Android 15), and `real-rooted` on a Pixel 7 (Android 17, `CP3A.261005.002.A1`) whose
+owner runs a custom kernel with KernelSU, SUSFS and hiding/spoofing modules:
 
-| Target | Flavor | droidtells | ADT offline | Results |
-| :--- | :--- | :--- | :--- | :--- |
-| AVD API 36.0 | `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
-| AVD API 36.0 | `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
-| Pixel 7 | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155518Z-baseline-real-universal-pixel-7`](results/20261201T155518Z-baseline-real-universal-pixel-7) |
-| Pixel 7 | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155519Z-baseline-real-armOnly-pixel-7`](results/20261201T155519Z-baseline-real-armOnly-pixel-7) |
+| Target | Method | Flavor | droidtells | ADT offline | Results |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| AVD API 36.0 | `baseline-stock` | `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
+| AVD API 36.0 | `baseline-stock` | `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
+| Xiaomi 12 | `baseline-real` | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261203T160926Z-baseline-real-universal-2201123g`](results/20261203T160926Z-baseline-real-universal-2201123g) |
+| Xiaomi 12 | `baseline-real` | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261203T160927Z-baseline-real-armOnly-2201123g`](results/20261203T160927Z-baseline-real-armOnly-2201123g) |
+| Pixel 7 | `real-rooted` | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155518Z-real-rooted-universal-pixel-7`](results/20261201T155518Z-real-rooted-universal-pixel-7) |
+| Pixel 7 | `real-rooted` | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155519Z-real-rooted-armOnly-pixel-7`](results/20261201T155519Z-real-rooted-armOnly-pixel-7) |
+
+The Pixel 7 runs were first committed as `baseline-real` on a "stock" Pixel 7. That label was wrong: the
+phone was rooted at the time, and the runs were relabelled `real-rooted` on 2026-12-04 (only the run id
+and the manifest's `method` changed; report and score are as recorded).
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
 translator library) belongs to one signal family, so droidtells stays at `review`. On `armOnly` the native
@@ -34,11 +43,15 @@ verdict is `likely_virtual`. ADT's offline view, which here only has its hardwar
 with, gives `review` for both. `libndk_translation.so` is also mapped in the `universal` process, which
 runs no translated code; see [docs/notes/ndk-translation-observations.md](docs/notes/ndk-translation-observations.md).
 
-On the Pixel 7 both flavors report identical signals, as a real arm64 device should. The 1.5 is a false
-positive: on Android 17 Google ships its generic system image, so `ro.system.build.fingerprint` reads
-`google/generic_system_google/generic` while every other partition reads `google/panther/panther`, and
-`partition_fingerprint_mismatch` fires. Weight calibration against real devices is milestone 2; see
-[docs/notes/real-device-observations.md](docs/notes/real-device-observations.md).
+On both phones the two flavors report identical signals, as a real arm64 device should, and both are
+`likely_real`. The 1.5 on each is a false positive from `partition_fingerprint_mismatch`, which compares
+the brand and device of every partition fingerprint with `ro.build.fingerprint`. Vendors build the system
+image once for many devices: the Pixel 7's `/system/build.prop` itself reads
+`google/generic_system_google/generic`, and the Xiaomi 12's system and product partitions read
+`qti/missi/missi` and `Xiaomi/cupid/missi`. The rule has to be redesigned in milestone 2, with these runs
+as regression fixtures; see [docs/notes/real-device-observations.md](docs/notes/real-device-observations.md).
+The rooted Pixel 7 also shows what milestone 1 does not see yet: its kernel release is spoofed and a
+module lowers `ro.product.first_api_level` (details in the same note).
 
 ## Build
 
@@ -89,7 +102,8 @@ python lab/run.py --device <adb-serial> --method baseline-real --flavor both
 installed. The API 33 image has no arm64 support, so `--image 33` runs only the `universal` flavor (its
 default) and rejects `armOnly`. Ports 5600 and 5601 (`--port` and the next one) must be free.
 `--device` runs on a connected real device with USB debugging and starts no emulator; it refuses
-`emulator-*` serials. Each run writes `report.json`, `score.json` and `manifest.json` to
+`emulator-*` serials. Use `--method baseline-real` only for an unmodified device (no root, nothing
+loaded at run time) and `--method real-rooted` for a device its owner has rooted. Each run writes `report.json`, `score.json` and `manifest.json` to
 `results/<run-id>/`; the manifest records the file name and SHA-256 of the APK that ran.
 
 `--device` leaves the debug APKs it installed on the phone. To remove them:

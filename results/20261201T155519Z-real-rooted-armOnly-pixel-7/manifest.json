@@ -1,30 +1,32 @@
 {
   "apk": {
-    "file": "app-universal-debug.apk",
-    "sha256": "95c961550992a2bd39eb97a5ae31cf34b706f5c8bedf0246ed5311bc0e9549f1"
+    "file": "app-armOnly-debug.apk",
+    "sha256": "cf203cf87ac57655ad148c1e59b60cef9f96c53d82efb6e3275bda3af66906cc"
   },
   "app": {
     "commit": "dd82256ebe5ed2f29c6a7f9bb160fee06832ba5a",
     "dirty": false
   },
   "emulator_version": null,
-  "flavor": "universal",
+  "flavor": "armOnly",
   "method": {
     "apply": [],
-    "category": "control",
+    "category": "observed",
     "expected_traces": [],
-    "id": "baseline-real",
+    "id": "real-rooted",
     "license": null,
-    "mechanism": "none",
-    "name": "Real device, no modification",
-    "prerequisites": [],
+    "mechanism": "kernel (custom kernel with built-in KernelSU, SUSFS), Zygisk, property area (resetprop)",
+    "name": "Real device, rooted by its owner, with hiding/spoofing modules",
+    "prerequisites": [
+      "real device configured by its owner"
+    ],
     "revert": [],
     "risks": [],
     "targets": [],
     "upstream": null,
     "version": null
   },
-  "run_id": "20261201T155518Z-baseline-real-universal-pixel-7",
+  "run_id": "20261201T155519Z-real-rooted-armOnly-pixel-7",
   "target": {
     "build_id": "CP3A.261005.002.A1",
     "kernel_release": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587",

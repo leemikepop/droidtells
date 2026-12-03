@@ -1,0 +1,38 @@
+{
+  "apk": {
+    "file": "app-universal-debug.apk",
+    "sha256": "95c961550992a2bd39eb97a5ae31cf34b706f5c8bedf0246ed5311bc0e9549f1"
+  },
+  "app": {
+    "commit": "dd82256ebe5ed2f29c6a7f9bb160fee06832ba5a",
+    "dirty": false
+  },
+  "emulator_version": null,
+  "flavor": "universal",
+  "method": {
+    "apply": [],
+    "category": "observed",
+    "expected_traces": [],
+    "id": "real-rooted",
+    "license": null,
+    "mechanism": "kernel (custom kernel with built-in KernelSU, SUSFS), Zygisk, property area (resetprop)",
+    "name": "Real device, rooted by its owner, with hiding/spoofing modules",
+    "prerequisites": [
+      "real device configured by its owner"
+    ],
+    "revert": [],
+    "risks": [],
+    "targets": [],
+    "upstream": null,
+    "version": null
+  },
+  "run_id": "20261201T155518Z-real-rooted-universal-pixel-7",
+  "target": {
+    "build_id": "CP3A.261005.002.A1",
+    "kernel_release": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587",
+    "kind": "device",
+    "manufacturer": "Google",
+    "model": "Pixel 7"
+  },
+  "weights_version": "v1"
+}

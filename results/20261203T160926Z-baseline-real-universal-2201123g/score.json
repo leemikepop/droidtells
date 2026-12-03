@@ -1,0 +1,61 @@
+{
+  "adt": {
+    "commit": "32fa5a4e176b15e644285e999efd799cad66ad06",
+    "offline": {
+      "decision": "low_risk",
+      "excluded_families": [
+        "app_integrity",
+        "attestation",
+        "cloud_phone_pattern",
+        "device_graph",
+        "history_velocity",
+        "network_request"
+      ],
+      "family_scores": {},
+      "score": 0
+    },
+    "raw": {
+      "decision": "low_risk",
+      "family_scores": {
+        "attestation": 2.0
+      },
+      "missing_signals": [
+        "SENSORS_COUNT",
+        "SENSORS_FULL_REPORT_HASH64",
+        "FP_CAMERA_COUNT",
+        "FP_WIDEVINE_SECURITY_LEVEL",
+        "VULKAN_STATUS",
+        "KEY_ATTESTATION_STATUS"
+      ],
+      "reason_codes": [
+        "absent"
+      ],
+      "score": 2.0
+    }
+  },
+  "droidtells": {
+    "absent": [],
+    "corroborated": false,
+    "families": {
+      "build_coherence": 1.5
+    },
+    "findings": [
+      {
+        "code": "partition_fingerprint_mismatch",
+        "consistency": true,
+        "evidence": {
+          "build.fingerprint": "Xiaomi/cupid_global/cupid:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys",
+          "partitions": {
+            "product": "Xiaomi/cupid/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys",
+            "system": "qti/missi/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+          }
+        },
+        "family": "build_coherence",
+        "weight": 1.5
+      }
+    ],
+    "score": 1.5,
+    "verdict": "likely_real",
+    "weights_version": "v1"
+  }
+}

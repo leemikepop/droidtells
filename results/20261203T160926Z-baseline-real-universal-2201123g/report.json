@@ -1,0 +1,175 @@
+{
+  "app": {
+    "build_type": "debug",
+    "flavor": "universal",
+    "package": "io.leemikepop.droidtells",
+    "version_code": 1,
+    "version_name": "0.1.0"
+  },
+  "collected_at": "2026-12-03T16:09:17Z",
+  "collection_ms": 55,
+  "schema_version": 1,
+  "signals": {
+    "build.board": {
+      "source": "java",
+      "status": "present",
+      "value": "taro"
+    },
+    "build.brand": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi"
+    },
+    "build.device": {
+      "source": "java",
+      "status": "present",
+      "value": "cupid"
+    },
+    "build.fingerprint": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "build.id": {
+      "source": "java",
+      "status": "present",
+      "value": "AQ3A.250226.002"
+    },
+    "build.incremental": {
+      "source": "java",
+      "status": "present",
+      "value": "OS3.0.3.0.VLCTWXM"
+    },
+    "build.manufacturer": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi"
+    },
+    "build.model": {
+      "source": "java",
+      "status": "present",
+      "value": "2201123G"
+    },
+    "build.product": {
+      "source": "java",
+      "status": "present",
+      "value": "cupid_global"
+    },
+    "build.release": {
+      "source": "java",
+      "status": "present",
+      "value": "15"
+    },
+    "build.sdk_int": {
+      "source": "java",
+      "status": "present",
+      "value": 35
+    },
+    "build.supported_abis": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "armeabi"
+      ]
+    },
+    "build.tags": {
+      "source": "java",
+      "status": "present",
+      "value": "release-keys"
+    },
+    "build.type": {
+      "source": "java",
+      "status": "present",
+      "value": "user"
+    },
+    "native.compiled_abi": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a"
+    },
+    "native.device_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": 35
+    },
+    "native.hwcap": {
+      "source": "native",
+      "status": "present",
+      "value": "0xefbfffff"
+    },
+    "native.maps.translators": {
+      "source": "native",
+      "status": "present",
+      "value": []
+    },
+    "native.uname.machine": {
+      "source": "native",
+      "status": "present",
+      "value": "aarch64"
+    },
+    "native.uname.release": {
+      "source": "native",
+      "status": "present",
+      "value": "5.10.236-android12-9-00003-gfb24cf99ad97-ab14313284"
+    },
+    "native.uname.sysname": {
+      "source": "native",
+      "status": "present",
+      "value": "Linux"
+    },
+    "prop.ro.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.dalvik.vm.isa.arm": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.isa.arm64": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.native.bridge": {
+      "source": "native",
+      "status": "present",
+      "value": "0"
+    },
+    "prop.ro.enable.native.bridge.exec": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.odm.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:12/SKQ1.230401.001/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.product.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a,armeabi-v7a,armeabi"
+    },
+    "prop.ro.product.first_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "31"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "qti/missi/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:12/SKQ1.230401.001/OS3.0.3.0.VLCTWXM:user/release-keys"
+    }
+  }
+}
