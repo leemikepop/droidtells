@@ -250,6 +250,22 @@ def test_baseline_stock_requires_image(env, capsys):
     assert env["rec"].events == []
 
 
+def test_real_rooted_requires_device(env, capsys):
+    assert env["run"](["--image", "36.0", "--method", "real-rooted"]) == 2
+    assert "requires --device" in capsys.readouterr().err
+    assert env["rec"].events == []
+
+
+def test_real_rooted_runs_on_device_with_its_own_label(env):
+    _device_env(env)
+    assert env["run"](["--device", SERIAL, "--method", "real-rooted", "--flavor", "universal"]) == 0
+    (out,) = list(env["results"].iterdir())
+    assert out.name.endswith("-real-rooted-universal-pixel-9")
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert m["method"]["id"] == "real-rooted" and m["method"]["category"] == "observed"
+    assert m["emulator_version"] is None
+
+
 def test_device_path_runs_without_avd(env):
     _device_env(env)
     runner = fake_runner()

@@ -31,8 +31,9 @@ APP_IDS = {
     "universal": "io.leemikepop.droidtells",
     "armOnly": "io.leemikepop.droidtells.armonly",
 }
-SUPPORTED_METHODS = {"baseline-stock", "baseline-real"}  # milestone 1; root methods arrive in milestone 3
-METHOD_TARGET = {"baseline-stock": "image", "baseline-real": "device"}
+# milestone 1; root methods arrive in milestone 3. `real-rooted` only labels a real device its owner rooted.
+SUPPORTED_METHODS = {"baseline-stock", "baseline-real", "real-rooted"}
+METHOD_TARGET = {"baseline-stock": "image", "baseline-real": "device", "real-rooted": "device"}
 NO_ARM64_IMAGES = {"33"}  # no native bridge: arm64-only code (the armOnly flavor) cannot run
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
