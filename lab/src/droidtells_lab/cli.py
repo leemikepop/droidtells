@@ -13,6 +13,7 @@ import yaml
 
 from droidtells_score.adt_adapter import score_with_adt
 from droidtells_score.engine import score_report
+from droidtells_score.render import render_markdown
 from droidtells_score.report import ReportError, parse_report
 
 from .avd import BootTimeoutError, PortBusyError, ThrowawayAvd
@@ -176,11 +177,12 @@ def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
                 app_commit=app_commit, app_dirty=app_dirty,
                 weights_version=result.policy_version, emulator_version=None,
                 apk=apk_info[flavor])
-            out = write_results(args.results_dir, run_id,
-                                report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
+            score = {"droidtells": result.to_dict(), "adt": adt}
+            out = write_results(args.results_dir, run_id, report, score, manifest,
+                                render_markdown(score["droidtells"], run_id=run_id, adt=adt))
             written.append(out)
             print(_run_line(run_id, result, adt))
-    except (TimeoutError, ReportError, RuntimeError, FileExistsError) as e:
+    except (TimeoutError, ReportError, RuntimeError, FileExistsError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     print(f"done in {time.monotonic() - started:.0f}s: {', '.join(str(p) for p in written)}")
@@ -257,12 +259,13 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
                     app_commit=app_commit, app_dirty=app_dirty,
                     weights_version=result.policy_version, emulator_version=emulator_version,
                     apk=apk_info[flavor])
-                out = write_results(args.results_dir, run_id,
-                                    report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
+                score = {"droidtells": result.to_dict(), "adt": adt}
+                out = write_results(args.results_dir, run_id, report, score, manifest,
+                                    render_markdown(score["droidtells"], run_id=run_id, adt=adt))
                 written.append(out)
                 print(_run_line(run_id, result, adt))
     except (PortBusyError, BootTimeoutError, TimeoutError, ReportError, RuntimeError,
-            FileExistsError) as e:
+            FileExistsError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     print(f"done in {time.monotonic() - started:.0f}s: {', '.join(str(p) for p in written)}")

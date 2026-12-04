@@ -131,3 +131,16 @@ def test_check_cli_dir_without_report_exit_2(tmp_path, capsys):
     (tmp_path / "empty" / "notes.json").write_text("{}")
     assert redact_main(["--check", str(tmp_path / "empty")]) == 2
     assert "no report.json" in capsys.readouterr().err
+
+
+def test_check_cli_scans_summary_md(tmp_path, capsys):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("# run\n\n| key | value |\n| a | aa:bb:cc:dd:ee:ff |\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 1
+    assert "summary.md" in capsys.readouterr().err
+
+
+def test_check_cli_clean_summary_md(tmp_path):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("# run\n\nvirtual review 4.0\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 0

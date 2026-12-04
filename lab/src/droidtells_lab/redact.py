@@ -124,10 +124,15 @@ def check_file(path: Path, data) -> list[str]:
     return list(_string_paths(data, ""))
 
 
+def check_text(text: str) -> list[str]:
+    """Lines of a text file (summary.md) that hold an IMEI-like number, MAC address or e-mail."""
+    return [f"line {n}" for n, line in enumerate(text.splitlines(), 1) if _has_match(line)]
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="droidtells_lab.redact", description=__doc__)
     p.add_argument("--check", nargs="+", required=True, metavar="DIR",
-                   help="scan every *.json (report, score, manifest) under these directories")
+                   help="scan every *.json (report, score, manifest) and summary.md under these directories")
     args = p.parse_args(argv)
     for d in args.check:
         if not Path(d).is_dir():
@@ -138,10 +143,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     violations = 0
     for d in args.check:
-        for path in sorted(Path(d).rglob("*.json")):
+        for path in sorted(p for p in Path(d).rglob("*") if p.suffix == ".json" or p.name == "summary.md"):
             try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-                found = check_file(path, data)
+                text = path.read_text(encoding="utf-8")
+                found = check_text(text) if path.suffix == ".md" else check_file(path, json.loads(text))
             except (ValueError, RecursionError) as e:
                 print(f"{path}: not checkable JSON ({type(e).__name__})", file=sys.stderr)
                 violations += 1

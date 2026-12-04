@@ -124,6 +124,19 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   rendered value is capped at 500 characters, Unicode format characters (bidi overrides, zero-width) are
   dropped, score and weight cells are escaped, and a value that cannot be rendered (for example nested
   too deeply) is a `RenderError`, one `error:` line and exit 2. Verified: `pytest -q` 287 passed.
+- **What (task 6):** the lab writes the new score and a summary. `write_results(..., summary)` also writes
+  `summary.md` (UTF-8, LF) next to `report.json`, `score.json` and `manifest.json`; it is the Markdown
+  rendering of the run (`render_markdown`, first heading names the run id), and a failed write still removes
+  the partial run directory. `score.json["droidtells"]` is the v2 result; the manifest field stays named
+  `weights_version` and holds the policy version (`v2`). The run line is
+  `<run_id>: virtual <verdict> <score> | identity <verdict> <score> | ADT offline <decision> <score>`
+  (`ADT error: ...` unchanged). A `ValueError` from the engine (policy/rule mismatch) or the renderer is now
+  one `error:` line and exit 1 on both lab paths, not a traceback. `redact --check` now also scans every
+  `summary.md` line for IMEI-like numbers, MAC addresses and e-mail addresses.
+- **Where (task 6):** `lab/src/droidtells_lab/{results,cli,redact}.py`, `lab/tests/test_{results,lab_cli,redact}.py`.
+  Committed `results/` are untouched (task 7 re-scores them).
+- **Verified (task 6):** `pytest -q` 294 passed; `droidtells_score.cli validate results/*/report.json` all
+  six ok; `droidtells_lab.redact --check results` clean.
 
 ### Milestone 2 decisions and the M2a plan
 

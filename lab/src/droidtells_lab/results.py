@@ -36,8 +36,9 @@ def _dump(path: Path, obj: dict) -> None:
         f.write(text)
 
 
-def write_results(root: Path, run_id: str, report: dict, score: dict, manifest: dict) -> Path:
-    """Write report.json, score.json and manifest.json into a new `root/run_id` directory.
+def write_results(root: Path, run_id: str, report: dict, score: dict, manifest: dict,
+                  summary: str) -> Path:
+    """Write report.json, score.json, manifest.json and summary.md into a new `root/run_id` directory.
 
     Refuses to overwrite an existing run directory (FileExistsError). If writing fails half way, the
     partial directory is removed so no incomplete run is left behind.
@@ -52,6 +53,8 @@ def write_results(root: Path, run_id: str, report: dict, score: dict, manifest: 
         _dump(out / "report.json", report)
         _dump(out / "score.json", score)
         _dump(out / "manifest.json", manifest)
+        with open(out / "summary.md", "w", encoding="utf-8", newline="\n") as f:
+            f.write(summary)
     except BaseException:
         shutil.rmtree(out, ignore_errors=True)
         raise
