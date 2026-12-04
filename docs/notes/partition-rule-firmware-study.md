@@ -122,3 +122,17 @@ Known gaps in the rules:
 - `partition_identity_mismatch` accepts any one of vendor, odm or vendor_dlkm carrying the claimed device,
   because genuine devices ship shared odm images; so adding a `vendor_dlkm` fingerprint with the claimed
   device satisfies it.
+- The device-prop path of `partition_identity_mismatch` (ruling K) passes only when both
+  `ro.product.vendor.device` and `ro.product.odm.device` are present and equal the claimed device, and every
+  vendor-side fingerprint has the claimed brand. The genuine rows that need it (2 Sony builds whose
+  fingerprints carry the codename and whose props carry the model code, 3 Motorola/Lenovo builds with no
+  vendor-side fingerprint) have both props. A spoof that rewrites only one prop, or none, is caught. A spoof
+  that rewrites both props to the claimed device and keeps the brand (a Pixel identity over a Google AVD)
+  still passes this rule while the vendor fingerprints name the AVD; other rules must catch it. The same holds
+  when every vendor-side fingerprint is deleted or unparseable and both props name the claimed device (the
+  Motorola/Lenovo case, which genuine devices need, so it cannot be closed without false positives). The scorer
+  rule is therefore stricter than `tools/firmware/evaluate.py` (check A3), which accepts either prop; the
+  script is left as the study's record.
+- `release_or_codename` (ruling J): for a codename fingerprint on SDK 30 and later, a report that has the key
+  but no usable string for it (status `absent` or `error`) is `fingerprint_incoherent`. Only a report without
+  the key at all (an older collector) is tolerated.
