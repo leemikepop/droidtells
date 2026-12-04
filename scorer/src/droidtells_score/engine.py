@@ -27,7 +27,7 @@ class SignalRecord:
 
 @dataclass(frozen=True)
 class Observation:
-    """A value the family's checks read (context, no weight). status: present/absent/error/missing."""
+    """A value the family's checks read (context, no weight). status: present/absent/error/missing/malformed."""
 
     key: str
     status: str
@@ -102,6 +102,8 @@ def _observation(report: Report, key: str) -> Observation:
     sig = report.signal(key)
     if sig is None:
         return Observation(key, "missing", None)
+    if report.malformed(key):  # present, but null or of the wrong type: the raw value stays visible
+        return Observation(key, "malformed", sig.value)
     return Observation(key, sig.status, sig.value if sig.status == "present" else None)
 
 

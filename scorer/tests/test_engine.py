@@ -267,3 +267,12 @@ def test_policy_rejects_an_axis_family_without_a_cap():
     d["axes"]["virtual"]["families"].append("c")
     with pytest.raises(ValueError, match="c"):
         parse_weights(d)
+
+
+def test_malformed_value_is_a_malformed_observation_with_its_raw_value():
+    data = fixture("real-pixel-synthetic")
+    data["signals"]["build.sdk_int"]["value"] = "abc"
+    fam = score_report(Report(data)).to_dict()["families"]["build_coherence"]
+    obs = {o["key"]: o for o in fam["observations"]}
+    assert obs["build.sdk_int"] == {"key": "build.sdk_int", "status": "malformed", "value": "abc"}
+    assert [i["key"] for i in fam["issues"] if i["status"] == "malformed"] == ["build.sdk_int"]

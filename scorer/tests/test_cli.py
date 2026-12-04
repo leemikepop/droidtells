@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from conftest import FIX
 
 from droidtells_score.adt_adapter import ADT_COMMIT
@@ -46,6 +48,27 @@ def test_cli_json_has_both_axes(capsys):
 def test_cli_human_summary_shows_both_axes(capsys):
     assert main([str(FIX / "spoofed-brand.json")]) == 0
     text = capsys.readouterr().out
-    assert "policy: v2" in text
-    assert "virtual: review  score: 4.0" in text and "identity: review  score: 2.5" in text
-    assert "build_coherence=OBSERVED/MODERATE 2.5" in text and "fingerprint_incoherent" in text
+    assert "virtual: review  4.0 / 4.0" in text and "identity: review  2.5 / 4.0" in text
+    assert "Reference policy v2" in text
+    assert "build_coherence  OBSERVED · MODERATE  2.5 / 4.0" in text and "fingerprint_incoherent" in text
+
+
+def test_cli_markdown(capsys):
+    assert main([str(FIX / "stock-avd36-armonly.json"), "--markdown"]) == 0
+    md = capsys.readouterr().out
+    assert "| virtual | `likely_virtual` | 4.0 / 4.0 |" in md and "<details>" in md
+
+
+def test_cli_json_and_markdown_are_exclusive(capsys):
+    with pytest.raises(SystemExit) as e:
+        main([str(FIX / "stock-avd36-armonly.json"), "--json", "--markdown"])
+    assert e.value.code == 2
+
+
+def test_cli_render_error_is_one_line_exit_2(capsys, monkeypatch):
+    import droidtells_score.cli as cli
+
+    monkeypatch.setattr(cli, "score_report", lambda r: type("R", (), {"to_dict": lambda self: {"verdict": "x"}})())
+    assert main([str(FIX / "stock-avd36-armonly.json")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "policy" in err and "Traceback" not in err

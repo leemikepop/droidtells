@@ -104,6 +104,22 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   Re-scored (not committed): all six reports are identity `consistent` 0.0 with `build_coherence`
   `NOT_OBSERVED` (the four real-phone runs were `consistent` 1.5); virtual unchanged (stock `universal`
   `review` 4.0, stock `armOnly` `likely_virtual` 4.0, phones `likely_real` 0.0).
+- **What (task 5):** presentation. `render.py` adds `render_text` and `render_markdown` (design section 8.3):
+  a summary (one line or table row per axis, `score / likely`, the policy version, the ADT lines), then one
+  card per family grouped by axis with `OUTCOME · STRENGTH`, its SIGNALs and issues in full, and the
+  OBSERVATIONs as a count in text and a `<details>` table in Markdown. Every evidence value, observation
+  value and key goes through one escaping helper (Markdown: HTML-escaped `& < >`, escaped `|`, backtick,
+  backslash and brackets, newlines to spaces, nested values as compact JSON text; text: control characters
+  and newlines collapsed so a value cannot forge a line). A score that is not v2 raises `RenderError`.
+  The CLI prints the text by default, `--markdown` the Markdown, `--json` as before (the two are exclusive);
+  a render error is one `error:` line and exit 2. The stopgap `_summary` is gone. Engine change (from the
+  task 3 review): an observation of a malformed value now has status `malformed` (value kept) instead of
+  `present`, matching its issue.
+- **Where (task 5):** `scorer/src/droidtells_score/render.py` (new), `cli.py`, `engine.py` (`_observation`),
+  `scorer/tests/test_render.py` (new), `test_cli.py`, `test_engine.py`.
+- **Verified (task 5):** `pytest -q` 280 passed; `droidtells_score.cli validate results/*/report.json` all six
+  ok; `droidtells_lab.redact --check results` clean; the CLI's text and Markdown output for the stock
+  `armOnly` run were read by eye (see the task report).
 
 ### Milestone 2 decisions and the M2a plan
 
