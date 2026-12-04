@@ -38,6 +38,15 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("reports", nargs="+")
         return _validate(p.parse_args(args[1:]).reports)
 
+    if args and args[0] == "rescore":
+        from .rescore import rescore_all
+
+        p = argparse.ArgumentParser(prog="droidtells-score rescore")
+        p.add_argument("results_dir")
+        p.add_argument("--check", action="store_true", help="write nothing; exit 1 if any run is stale")
+        ns = p.parse_args(args[1:])
+        return rescore_all(Path(ns.results_dir), ns.check, sys.stderr)
+
     p = argparse.ArgumentParser(prog="droidtells-score")
     p.add_argument("report")
     p.add_argument("--adt", action="store_true", help="also score with the ADT reference")

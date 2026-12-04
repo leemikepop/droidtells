@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
+
+from droidtells_score.rescore import dump_json_text, write_text
 
 _PART = re.compile(r"[A-Za-z0-9.-]+")
 
@@ -31,9 +32,7 @@ def make_run_id(now: datetime, method: str, flavor: str, target: str) -> str:
 
 
 def _dump(path: Path, obj: dict) -> None:
-    text = json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    write_text(path, dump_json_text(obj))  # shared with `droidtells-score rescore`
 
 
 def write_results(root: Path, run_id: str, report: dict, score: dict, manifest: dict,
@@ -53,8 +52,7 @@ def write_results(root: Path, run_id: str, report: dict, score: dict, manifest: 
         _dump(out / "report.json", report)
         _dump(out / "score.json", score)
         _dump(out / "manifest.json", manifest)
-        with open(out / "summary.md", "w", encoding="utf-8", newline="\n") as f:
-            f.write(summary)
+        write_text(out / "summary.md", summary)
     except BaseException:
         shutil.rmtree(out, ignore_errors=True)
         raise

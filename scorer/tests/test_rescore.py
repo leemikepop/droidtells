@@ -1,0 +1,82 @@
+import json
+import shutil
+from pathlib import Path
+
+from droidtells_score.cli import main
+from droidtells_score.rescore import rescore_run
+
+RESULTS = Path(__file__).resolve().parents[2] / "results"
+RUN = "20261201T120143Z-baseline-stock-universal-api36.0"
+
+
+def _copy(tmp_path, run=RUN):
+    dst = tmp_path / "results" / run
+    shutil.copytree(RESULTS / run, dst)
+    return dst.parent
+
+
+def _files(root):
+    return {p.name: p.read_bytes() for p in (root / RUN).iterdir()}
+
+
+def test_rescore_is_idempotent(tmp_path, capsys):
+    root = _copy(tmp_path)
+    assert main(["rescore", str(root)]) == 0
+    first = _files(root)
+    assert main(["rescore", str(root)]) == 0
+    assert _files(root) == first
+    assert main(["rescore", str(root), "--check"]) == 0
+    assert (root / RUN / "summary.md").exists()
+
+
+def test_rescore_keeps_report_and_manifest(tmp_path):
+    root = _copy(tmp_path)
+    before = _files(root)
+    main(["rescore", str(root)])
+    after = _files(root)
+    for name in ("report.json", "manifest.json"):
+        assert after[name] == before[name]
+
+
+def test_check_names_stale_run_and_writes_nothing(tmp_path, capsys):
+    root = _copy(tmp_path)
+    main(["rescore", str(root)])
+    score = root / RUN / "score.json"
+    d = json.loads(score.read_text(encoding="utf-8"))
+    d["droidtells"]["policy_version"] = "tampered"
+    score.write_text(json.dumps(d), encoding="utf-8")
+    before = _files(root)
+    assert main(["rescore", str(root), "--check"]) == 1
+    assert RUN in capsys.readouterr().err
+    assert _files(root) == before
+
+
+def test_check_flags_missing_summary(tmp_path, capsys):
+    root = _copy(tmp_path)
+    assert main(["rescore", str(root), "--check"]) == 1
+    assert RUN in capsys.readouterr().err
+    assert not (root / RUN / "summary.md").exists()
+
+
+def test_bad_run_exits_2_and_others_still_written(tmp_path, capsys):
+    root = _copy(tmp_path)
+    bad = root / "20260101T000000Z-bad-run"
+    bad.mkdir()
+    (bad / "report.json").write_text('{"schema_version": 2}')
+    (bad / "manifest.json").write_text('{"run_id": "bad"}')
+    assert main(["rescore", str(root)]) == 2
+    err = capsys.readouterr().err
+    lines = [line for line in err.splitlines() if bad.name in line]
+    assert len(lines) == 1 and "Traceback" not in err
+    assert (root / RUN / "summary.md").exists()
+
+
+def test_serialisation_matches_lab_dump(tmp_path):
+    root = _copy(tmp_path)
+    score, summary = rescore_run(root / RUN)
+    main(["rescore", str(root)])
+    raw = (root / RUN / "score.json").read_bytes()
+    assert raw == (json.dumps(score, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+    assert b"\r" not in raw and b"\r" not in (root / RUN / "summary.md").read_bytes()
+    assert (root / RUN / "summary.md").read_bytes() == summary.encode("utf-8")
+    assert set(score) == {"droidtells", "adt"}
