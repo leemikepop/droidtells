@@ -15,15 +15,37 @@ import unicodedata
 
 
 MAX_VALUE = 500  # characters of one rendered value
+MAX_DEPTH = 64  # levels of list/dict nesting one rendered value may have
 
 
 class RenderError(ValueError):
     """The input is not a v2 score dict (no policy version, axes and families)."""
 
 
+def _check_depth(value: object) -> None:
+    """Refuse a value nested deeper than MAX_DEPTH. Iterative, so the bound does not depend on the platform's
+    recursion limit (json.dumps survives 5000 levels on some Python builds and not on others)."""
+    stack = [(value, 0)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, dict):
+            children = item.values()
+        elif isinstance(item, (list, tuple)):
+            children = item
+        else:
+            continue
+        if depth + 1 > MAX_DEPTH:
+            raise RenderError(f"malformed policy v2 score: nesting deeper than {MAX_DEPTH}")
+        stack.extend((child, depth + 1) for child in children)
+
+
 def _flat(value: object) -> str:
     """One line of text for any value: strings as they are, nested values as compact JSON-ish text."""
-    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+    if isinstance(value, str):
+        text = value
+    else:
+        _check_depth(value)
+        text = json.dumps(value, ensure_ascii=False, default=str)  # a RecursionError is caught by the renderers
     text = "".join(" " if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c
                    for c in text if unicodedata.category(c) != "Cf")  # Cf: bidi overrides, zero-width
     text = " ".join(text.split())

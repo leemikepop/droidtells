@@ -110,6 +110,24 @@ def test_deeply_nested_evidence_is_a_render_error():
             render(score_with_evidence({"a": _nested()}))
 
 
+def test_nesting_bound_is_explicit_at_64_levels():
+    from droidtells_score.render import MAX_DEPTH, _flat
+
+    assert MAX_DEPTH == 64
+    assert _flat(_nested(64)).startswith("[[[")
+    with pytest.raises(RenderError, match="policy"):
+        _flat(_nested(65))
+    for render in (render_markdown, render_text):
+        render(score_with_evidence(_nested(64)))
+        with pytest.raises(RenderError, match="policy"):
+            render(score_with_evidence(_nested(65)))
+    deep_dict: object = "x"
+    for _ in range(65):
+        deep_dict = {"k": deep_dict}
+    with pytest.raises(RenderError, match="policy"):
+        _flat(deep_dict)
+
+
 def _research_score() -> dict:
     score = score_with_evidence({"a": 1})
     score["families"]["build_coherence"]["research"] = [{"note": "r|<i>"}]
