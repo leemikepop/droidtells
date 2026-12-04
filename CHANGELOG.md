@@ -4,6 +4,27 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 ## 2026-12-04
 
+### Milestone 2a: evidence model, two axes, build coherence v2
+
+Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their lines here.
+
+- **What (task 1):** the genuine-firmware property dataset (96 builds, 89 devices) and the study tooling are
+  committed. `scorer/tests/firmware.py` loads the rows and turns each into a schema-valid report
+  (`row_to_report`: `build.*`, plus `prop.*` for the 11 properties the collector reads and the 15 that
+  build coherence v2 adds; empty or missing values are `absent`); `test_firmware_dataset.py` checks the
+  dataset shape and that it has no identifier columns.
+- **Why:** the maintainer decided that the whole dataset is a regression fixture (property values only, no
+  firmware files); the new rules must fire on none of its rows.
+- **Where:** `data/firmware/` (`genuine_devices.{json,csv}`, `avd_vendor_props.txt`, README),
+  `tools/firmware/` (`dl.py`, `catalog.py`, `batch.py`, `remanifest.py`, `build_dataset.py`,
+  `characterize.py`, `evaluate.py`, `idformat.py`, `selection*.txt`, README),
+  `scorer/tests/firmware.py`, `scorer/tests/test_firmware_dataset.py`, `.gitignore` (`firmware-work/`).
+  The scripts keep their logic; hard-coded paths became `--work-dir`, `--repo`, `--data-dir`, `--out-dir`.
+- **Verified:** `python -I tools/firmware/evaluate.py --repo .` reproduces the study's `eval_summary.txt` and
+  `eval_genuine.csv` byte for byte; the dataset test passes (see the commands in the task report).
+- **Follow-ups:** later tasks type the new properties in the schema and collector, port `evaluate.py`'s rules
+  into the scorer, and add their lines here.
+
 ### Milestone 2 decisions and the M2a plan
 
 - **What:** design section 8 "Milestone 2 amendments" records the maintainer's decisions on the research

@@ -1,0 +1,9 @@
+dumps/motorola/avr
+dumps/motorola/ctwo
+dumps/motorola/cybert
+dumps/motorola/lhotse
+dumps/motorola/malmo
+dumps/motorola/tesla
+dumps/motorola/lamu
+dumps/motorola/lion
+dumps/motorola/penangf

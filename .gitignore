@@ -1,6 +1,9 @@
 # Scratch workspace (never committed)
 .superpowers/
 
+# Firmware tooling scratch (downloads, outputs)
+firmware-work/
+
 # Python
 __pycache__/
 *.py[cod]
