@@ -30,7 +30,10 @@ Branch `fix/m2a-hardening`.
   `droidtells_lab.redact --check results` exit 0. The new tests fail on the previous code (nesting bound, `error`
   read, single-prop rewrite) and pass now. The CI run on Linux is to be checked after merging.
 - **Follow-ups:** a spoof that rewrites both device props to the claimed device and keeps the brand still
-  passes `partition_identity_mismatch` while the vendor fingerprints name the AVD (known gap, study note).
+  passes `partition_identity_mismatch` while the vendor fingerprints name the AVD, and so does a spoof that
+  deletes every vendor-side fingerprint and rewrites both props (genuine Motorola/Lenovo builds need that
+  path); both are known gaps in the study note. Review of this branch: ready to merge, no Critical or
+  Important findings.
 
 ### Milestone 2a: evidence model, two axes, build coherence v2
 

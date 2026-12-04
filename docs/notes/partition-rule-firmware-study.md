@@ -128,7 +128,9 @@ Known gaps in the rules:
   fingerprints carry the codename and whose props carry the model code, 3 Motorola/Lenovo builds with no
   vendor-side fingerprint) have both props. A spoof that rewrites only one prop, or none, is caught. A spoof
   that rewrites both props to the claimed device and keeps the brand (a Pixel identity over a Google AVD)
-  still passes this rule while the vendor fingerprints name the AVD; other rules must catch it. The scorer
+  still passes this rule while the vendor fingerprints name the AVD; other rules must catch it. The same holds
+  when every vendor-side fingerprint is deleted or unparseable and both props name the claimed device (the
+  Motorola/Lenovo case, which genuine devices need, so it cannot be closed without false positives). The scorer
   rule is therefore stricter than `tools/firmware/evaluate.py` (check A3), which accepts either prop; the
   script is left as the study's record.
 - `release_or_codename` (ruling J): for a codename fingerprint on SDK 30 and later, a report that has the key
