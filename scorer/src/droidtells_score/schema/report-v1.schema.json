@@ -55,7 +55,22 @@
         "prop.ro.system.build.fingerprint": {"$ref": "#/$defs/string_signal"},
         "prop.ro.vendor.build.fingerprint": {"$ref": "#/$defs/string_signal"},
         "prop.ro.odm.build.fingerprint": {"$ref": "#/$defs/string_signal"},
-        "prop.ro.product.build.fingerprint": {"$ref": "#/$defs/string_signal"}
+        "prop.ro.product.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.system_ext.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.vendor_dlkm.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.odm_dlkm.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.system_dlkm.build.fingerprint": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.product.vendor.device": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.product.odm.device": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.system.build.id": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.system_ext.build.id": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.product.build.id": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.vendor.build.version.release": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.vendor.build.id": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.board.api_level": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.board.first_api_level": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.vendor.api_level": {"$ref": "#/$defs/string_signal"},
+        "prop.ro.build.version.release_or_codename": {"$ref": "#/$defs/string_signal"}
       },
       "additionalProperties": {"$ref": "#/$defs/signal"}
     },

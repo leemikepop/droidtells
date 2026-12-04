@@ -90,12 +90,16 @@ Approval for one of these does not carry over to the next.
   - `python -m pytest -q`
   - `python -m droidtells_score.cli validate results/*/report.json`
   - `python -m droidtells_lab.redact --check results`
-  - when scorer code or weights change: re-score every committed report
-    (`python -m droidtells_score.cli --adt --json <report>`) and compare with its `score.json`; a changed
-    score needs the weights version and the results policy settled first.
+  - `python -m droidtells_score.cli rescore results --check` (every committed `score.json` and
+    `summary.md` is current; CI runs it too)
+  - when scorer code or weights change: run `rescore results --check`; if it reports stale runs, the
+    policy or weights version must be settled first (the maintainer decides), then regenerate with
+    `rescore results` and explain it in the changelog.
   - Android: `./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug`
 - CI (`.github/workflows/ci.yml`) runs the same on every push; check it on `main` after merging.
-- Committed `results/` are records: never edit a report or score by hand. Relabelling a run (run id and
+- Committed `results/` are records: never edit by hand. Scores and summaries are regenerated with
+  `droidtells-score rescore` when the policy changes (design 8.4); reports and manifests are never
+  edited. Relabelling a run (run id and
   manifest `method`) is allowed only with a changelog entry that says why.
 
 ## AVDs and the lab

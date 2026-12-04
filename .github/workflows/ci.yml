@@ -17,6 +17,8 @@ jobs:
       - name: Validate committed reports
         shell: bash
         run: droidtells-score validate results/*/report.json
+      - name: Check committed scores and summaries are current
+        run: droidtells-score rescore results --check
       - name: Check committed reports for identifiers
         run: python -m droidtells_lab.redact --check results
 

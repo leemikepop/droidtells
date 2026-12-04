@@ -11,6 +11,10 @@ def test_first_api_after_sdk():
     assert "first_api_after_sdk" in codes(data)
 
 
-def test_partition_fingerprint_device_mismatch():
-    data = fixture("real-pixel-synthetic"); data["signals"]["prop.ro.vendor.build.fingerprint"] = {"status": "present", "value": "google/sdk_gphone64_x86_64/emu64xa:16/X/1:user/release-keys", "source": "native"}
-    assert "partition_fingerprint_mismatch" in codes(data)
+def test_vendor_fingerprint_of_another_device_is_an_identity_mismatch():
+    data = fixture("real-pixel-synthetic")
+    for part in ("vendor", "odm"):
+        data["signals"][f"prop.ro.{part}.build.fingerprint"] = {"status": "present", "value": "google/sdk_gphone64_x86_64/emu64xa:16/X/1:user/release-keys", "source": "native"}
+    found = codes(data)
+    assert "partition_identity_mismatch" in found
+    assert "partition_fingerprint_mismatch" not in found

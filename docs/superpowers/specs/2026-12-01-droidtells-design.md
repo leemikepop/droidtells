@@ -96,7 +96,7 @@ droidtells/
   app/                 Android app (Kotlin, Compose) + src/main/cpp (C++17, CMake)
                        flavors: universal (arm64-v8a + x86_64), armOnly (arm64-v8a only)
   scorer/              Python package droidtells_score: schema validation, scoring, ADT adapter, CLI
-    src/droidtells_score/weights/v1.yaml   weights and family caps (versioned, package data)
+    src/droidtells_score/weights/v2.yaml   reference policy: weights, family caps, axes (versioned, package data)
   third_party/adt/     risk.py, fields.py, features.py and what they import (pinned commit, LICENSE)
   lab/
     methods/<id>/      method.yaml + apply.sh + revert.sh (+ config files)
@@ -147,8 +147,8 @@ page in `docs/`):
   1.2–1.5× the family's largest single weight); `absent` has its own weight, so dropping fields is not
   a free bypass; corroboration: the top verdict needs at least two families, or one family plus one
   consistency check; negative signals can cancel.
-- Weights live in `weights/v1.yaml`; reports and scores record the weights version, so old reports can
-  be rescored.
+- Weights live in `weights/v2.yaml` (the reference policy); reports and scores record the weights
+  version, so old reports can be rescored.
 - Calibration: weights are tuned so that every real-device report scores `likely_real` and the stock AVD
   scores `likely_virtual`; the real-device reports are regression fixtures.
 - `--adt`: an adapter turns the report into the flat dict and `FeatureSnapshot` that ADT's
@@ -303,15 +303,21 @@ and a spoofed AVD is `likely_virtual` (or `review`) + `likely_spoofed`.
 ### 8.3 Evidence model (after the maintainer's TamperProbe)
 
 - **Family** (a TamperProbe "Detector"): the unit that gets one **Family Assessment** = outcome + strength.
-  - outcome `OBSERVED` (at least one SIGNAL), `NOT_OBSERVED` (the family's checks ran and found nothing),
-    `INCONCLUSIVE` (no SIGNAL, and a key the family reads is absent, errored or malformed), `FAILED` (a rule
-    of the family raised).
-  - strength `NONE` / `WEAK` / `MODERATE` / `STRONG` from the family's capped score and the bands in the
-    weights file; `NONE` unless `OBSERVED`.
+  - outcome `OBSERVED` (at least one SIGNAL), `NOT_OBSERVED` (the family's checks ran and found nothing,
+    and it has no issue), `INCONCLUSIVE` (no SIGNAL, and the family has an issue), `FAILED` (a rule of the
+    family raised).
+  - strength `NONE` / `WEAK` / `MODERATE` / `STRONG` from the family's capped SIGNAL weight (issues do not
+    count) and the bands in the weights file; `NONE` unless `OBSERVED`. The family's score, which the axis
+    sums, is its SIGNAL and issue weights together, capped.
 - **Records** inside a family: `SIGNAL` (a finding; carries its weight and strength; the only kind that
   moves the assessment), `OBSERVATION` (the values the family's checks read; context), `RESEARCH` (data-only
-  checks with no weight). **Issues**: keys that were absent, errored or malformed (they keep their absent or
-  malformed weights in the reference policy, so dropping a field stays costly).
+  checks with no weight). **Issues** arise only from (a) a key that has an absent weight in the reference
+  policy and is not present (absent, errored or missing from the report; charged its absent weight, so
+  dropping a field stays costly), (b) a key the family reads whose value is present but null or of the
+  wrong type (malformed; charged the family's malformed weight once per key), and (c) a rule of the family
+  that raised (failed; charged the malformed weight). Any other key the family reads that is absent or
+  errored is an OBSERVATION with that status, not an issue: genuine phones lack optional properties, and an
+  empty read is `absent`, never a finding (`docs/notes/partition-rule-firmware-study.md`).
 - The **Raw Report** (what the app collects) and the **Reference Policy** (weights, caps, thresholds,
   `weights/v2.yaml`) stay separate; every output names the policy version.
 - **Presentation**: a summary with both axes (verdict, score against threshold, policy version), then one

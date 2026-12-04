@@ -101,7 +101,7 @@ def _run_dir(tmp_path, report=None, **files):
 
 
 def test_check_cli_scans_score_and_manifest(tmp_path, capsys):
-    _run_dir(tmp_path, score={"droidtells": {"findings": [{"evidence": {"x": "356938035643809"}}]}},
+    _run_dir(tmp_path, score={"droidtells": {"families": {"f": {"signals": [{"evidence": {"x": "356938035643809"}}]}}}},
              manifest={"target": {"model": "x@example.com"}})
     assert redact_main(["--check", str(tmp_path)]) == 1
     err = capsys.readouterr().err
@@ -117,7 +117,7 @@ def test_check_cli_scans_report_outside_signals(tmp_path, capsys):
 
 
 def test_check_cli_clean_run_dir_with_all_files(tmp_path):
-    _run_dir(tmp_path, score={"droidtells": {"verdict": "review"}}, manifest={"run_id": "r"})
+    _run_dir(tmp_path, score={"droidtells": {"axes": {"virtual": {"verdict": "review"}}}}, manifest={"run_id": "r"})
     assert redact_main(["--check", str(tmp_path)]) == 0
 
 
@@ -131,3 +131,16 @@ def test_check_cli_dir_without_report_exit_2(tmp_path, capsys):
     (tmp_path / "empty" / "notes.json").write_text("{}")
     assert redact_main(["--check", str(tmp_path / "empty")]) == 2
     assert "no report.json" in capsys.readouterr().err
+
+
+def test_check_cli_scans_summary_md(tmp_path, capsys):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("# run\n\n| key | value |\n| a | aa:bb:cc:dd:ee:ff |\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 1
+    assert "summary.md" in capsys.readouterr().err
+
+
+def test_check_cli_clean_summary_md(tmp_path):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("# run\n\nvirtual review 4.0\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 0

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .engine import score_report
+from .render import RenderError, render_markdown, render_text
 from .report import ReportError, load_report
 
 
@@ -30,23 +31,6 @@ def _validate(paths: list[str]) -> int:
     return status
 
 
-def _summary(result: dict, adt: dict | None) -> str:
-    lines = [
-        f"verdict: {result['verdict']}  score: {result['score']}  corroborated: {result['corroborated']}",
-        "families: " + (", ".join(f"{k}={v}" for k, v in result["families"].items()) or "-"),
-        "findings: " + (", ".join(f["code"] for f in result["findings"]) or "-"),
-    ]
-    if adt is not None and "error" in adt:
-        lines.append(f"ADT error: {adt['error']}")
-    elif adt is not None:
-        raw, off = adt["raw"], adt["offline"]
-        lines += [
-            f"ADT raw: {raw['score']} {raw['decision']} ({', '.join(raw['reason_codes']) or '-'})",
-            f"ADT offline: {off['score']} {off['decision']} (excluded: {', '.join(off['excluded_families'])})",
-        ]
-    return "\n".join(lines)
-
-
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] == "validate":
@@ -54,10 +38,21 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("reports", nargs="+")
         return _validate(p.parse_args(args[1:]).reports)
 
+    if args and args[0] == "rescore":
+        from .rescore import rescore_all
+
+        p = argparse.ArgumentParser(prog="droidtells-score rescore")
+        p.add_argument("results_dir")
+        p.add_argument("--check", action="store_true", help="write nothing; exit 1 if any run is stale")
+        ns = p.parse_args(args[1:])
+        return rescore_all(Path(ns.results_dir), ns.check, sys.stderr)
+
     p = argparse.ArgumentParser(prog="droidtells-score")
     p.add_argument("report")
     p.add_argument("--adt", action="store_true", help="also score with the ADT reference")
-    p.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    fmt = p.add_mutually_exclusive_group()
+    fmt.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    fmt.add_argument("--markdown", action="store_true", help="print the Markdown summary")
     ns = p.parse_args(args)
     try:
         report = load_report(Path(ns.report))
@@ -75,8 +70,12 @@ def main(argv: list[str] | None = None) -> int:
         if adt is not None:
             out["adt"] = adt
         print(json.dumps(out, indent=2))
-    else:
-        print(_summary(result, adt))
+        return 0
+    try:
+        print(render_markdown(result, adt=adt) if ns.markdown else render_text(result, adt))
+    except RenderError as e:
+        print(f"error: {_one_line(e)}", file=sys.stderr)
+        return 2
     return 0
 
 

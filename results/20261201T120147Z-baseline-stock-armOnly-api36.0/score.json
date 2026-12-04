@@ -39,60 +39,284 @@
     }
   },
   "droidtells": {
-    "absent": [],
-    "corroborated": true,
-    "families": {
-      "abi_translation": 4.0
-    },
-    "findings": [
-      {
-        "code": "mixed_arm_x86_abis",
-        "consistency": false,
-        "evidence": {
-          "abis": [
-            "arm64-v8a",
-            "x86_64"
-          ]
-        },
-        "family": "abi_translation",
-        "weight": 2.0
+    "axes": {
+      "identity": {
+        "axis": "identity",
+        "corroborated": false,
+        "families": [
+          "build_coherence"
+        ],
+        "likely": 4.0,
+        "review": 2.0,
+        "score": 0.0,
+        "verdict": "consistent"
       },
-      {
-        "code": "native_bridge_props",
-        "consistency": false,
-        "evidence": {
-          "prop.ro.dalvik.vm.isa.arm": "x86",
-          "prop.ro.dalvik.vm.isa.arm64": "x86_64",
-          "prop.ro.dalvik.vm.native.bridge": "libndk_translation.so",
-          "prop.ro.enable.native.bridge.exec": "1"
-        },
-        "family": "abi_translation",
-        "weight": 2.0
-      },
-      {
-        "code": "translator_mapped",
-        "consistency": false,
-        "evidence": {
-          "translators": [
-            "libndk_translation.so"
-          ]
-        },
-        "family": "abi_translation",
-        "weight": 3.0
-      },
-      {
-        "code": "isa_kernel_mismatch",
-        "consistency": true,
-        "evidence": {
-          "compiled_abi": "arm64-v8a",
-          "uname_machine": "x86_64"
-        },
-        "family": "abi_translation",
-        "weight": 3.0
+      "virtual": {
+        "axis": "virtual",
+        "corroborated": true,
+        "families": [
+          "abi_translation"
+        ],
+        "likely": 4.0,
+        "review": 2.0,
+        "score": 4.0,
+        "verdict": "likely_virtual"
       }
-    ],
-    "score": 4.0,
-    "verdict": "likely_virtual",
-    "weights_version": "v1"
+    },
+    "families": {
+      "abi_translation": {
+        "axis": "virtual",
+        "cap": 4.0,
+        "family": "abi_translation",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.supported_abis",
+            "status": "present",
+            "value": [
+              "x86_64",
+              "arm64-v8a"
+            ]
+          },
+          {
+            "key": "prop.ro.product.cpu.abilist",
+            "status": "present",
+            "value": "x86_64,arm64-v8a"
+          },
+          {
+            "key": "prop.ro.dalvik.vm.isa.arm",
+            "status": "present",
+            "value": "x86"
+          },
+          {
+            "key": "prop.ro.dalvik.vm.isa.arm64",
+            "status": "present",
+            "value": "x86_64"
+          },
+          {
+            "key": "prop.ro.enable.native.bridge.exec",
+            "status": "present",
+            "value": "1"
+          },
+          {
+            "key": "prop.ro.dalvik.vm.native.bridge",
+            "status": "present",
+            "value": "libndk_translation.so"
+          },
+          {
+            "key": "native.maps.translators",
+            "status": "present",
+            "value": [
+              "libndk_translation.so"
+            ]
+          },
+          {
+            "key": "native.compiled_abi",
+            "status": "present",
+            "value": "arm64-v8a"
+          },
+          {
+            "key": "native.uname.machine",
+            "status": "present",
+            "value": "x86_64"
+          }
+        ],
+        "outcome": "OBSERVED",
+        "research": [],
+        "score": 4.0,
+        "signals": [
+          {
+            "code": "mixed_arm_x86_abis",
+            "consistency": false,
+            "evidence": {
+              "abis": [
+                "arm64-v8a",
+                "x86_64"
+              ]
+            },
+            "strength": "MODERATE",
+            "weight": 2.0
+          },
+          {
+            "code": "native_bridge_props",
+            "consistency": false,
+            "evidence": {
+              "prop.ro.dalvik.vm.isa.arm": "x86",
+              "prop.ro.dalvik.vm.isa.arm64": "x86_64",
+              "prop.ro.dalvik.vm.native.bridge": "libndk_translation.so",
+              "prop.ro.enable.native.bridge.exec": "1"
+            },
+            "strength": "MODERATE",
+            "weight": 2.0
+          },
+          {
+            "code": "translator_mapped",
+            "consistency": false,
+            "evidence": {
+              "translators": [
+                "libndk_translation.so"
+              ]
+            },
+            "strength": "STRONG",
+            "weight": 3.0
+          },
+          {
+            "code": "isa_kernel_mismatch",
+            "consistency": true,
+            "evidence": {
+              "compiled_abi": "arm64-v8a",
+              "uname_machine": "x86_64"
+            },
+            "strength": "STRONG",
+            "weight": 3.0
+          }
+        ],
+        "strength": "STRONG"
+      },
+      "build_coherence": {
+        "axis": "identity",
+        "cap": 4.0,
+        "family": "build_coherence",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.fingerprint",
+            "status": "present",
+            "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+          },
+          {
+            "key": "build.brand",
+            "status": "present",
+            "value": "google"
+          },
+          {
+            "key": "build.product",
+            "status": "present",
+            "value": "sdk_gphone64_x86_64"
+          },
+          {
+            "key": "build.device",
+            "status": "present",
+            "value": "emu64xa"
+          },
+          {
+            "key": "build.release",
+            "status": "present",
+            "value": "16"
+          },
+          {
+            "key": "build.id",
+            "status": "present",
+            "value": "BE2A.250530.026.D1"
+          },
+          {
+            "key": "build.incremental",
+            "status": "present",
+            "value": "13818094"
+          },
+          {
+            "key": "build.type",
+            "status": "present",
+            "value": "user"
+          },
+          {
+            "key": "build.tags",
+            "status": "present",
+            "value": "release-keys"
+          },
+          {
+            "key": "build.sdk_int",
+            "status": "present",
+            "value": 36
+          },
+          {
+            "key": "prop.ro.product.first_api_level",
+            "status": "present",
+            "value": "36"
+          },
+          {
+            "key": "prop.ro.build.version.release_or_codename",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.system.build.fingerprint",
+            "status": "present",
+            "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+          },
+          {
+            "key": "prop.ro.system_ext.build.fingerprint",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.product.build.fingerprint",
+            "status": "present",
+            "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+          },
+          {
+            "key": "prop.ro.vendor.build.fingerprint",
+            "status": "present",
+            "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+          },
+          {
+            "key": "prop.ro.odm.build.fingerprint",
+            "status": "present",
+            "value": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys"
+          },
+          {
+            "key": "prop.ro.vendor_dlkm.build.fingerprint",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.odm_dlkm.build.fingerprint",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.system_dlkm.build.fingerprint",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.product.vendor.device",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.product.odm.device",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.system.build.id",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.system_ext.build.id",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.product.build.id",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "prop.ro.vendor.build.version.release",
+            "status": "missing",
+            "value": null
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      }
+    },
+    "policy_version": "v2"
   }
 }

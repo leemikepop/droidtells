@@ -4,6 +4,208 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 ## 2026-12-04
 
+### Milestone 2a: evidence model, two axes, build coherence v2
+
+Branch `feat/m2a-evidence-model`. One entry for the milestone; the bullets are grouped by implementation
+task (1 to 7, in order). Overall: **What** is the evidence model, the two axes (`virtual`, `identity`),
+build coherence v2 and the rescore command; **Why** is that the v1 partition rule gave every real phone a
+false 1.5 and one verdict mixed two questions; **Where** and **Verified** are per task below; **Follow-ups**
+are at the end of the entry (task 7).
+
+- **What (task 1):** the genuine-firmware property dataset (96 builds, 89 devices) and the study tooling are
+  committed. `scorer/tests/firmware.py` loads the rows and turns each into a schema-valid report
+  (`row_to_report`: `build.*`, plus `prop.*` for the 11 properties the collector reads and the 15 that
+  build coherence v2 adds; empty or missing values are `absent`); `test_firmware_dataset.py` checks the
+  dataset shape and that it has no identifier columns.
+- **Why:** the maintainer decided that the whole dataset is a regression fixture (property values only, no
+  firmware files); the new rules must fire on none of its rows.
+- **Where:** `data/firmware/` (`genuine_devices.{json,csv}`, `avd_vendor_props.txt`, README),
+  `tools/firmware/` (`dl.py`, `catalog.py`, `batch.py`, `remanifest.py`, `build_dataset.py`,
+  `characterize.py`, `evaluate.py`, `idformat.py`, `selection*.txt`, README),
+  `scorer/tests/firmware.py`, `scorer/tests/test_firmware_dataset.py`, `.gitignore` (`firmware-work/`).
+  The scripts keep their logic; hard-coded paths became `--work-dir`, `--repo`, `--data-dir`, `--out-dir`.
+- **Verified:** `python -I tools/firmware/evaluate.py --repo .` reproduces the study's `eval_summary.txt` and
+  `eval_genuine.csv` byte for byte (the proposed rules fire on 0 of 96 genuine builds, the v1 rule on 58);
+  `pytest` passed including the 4 dataset tests; `droidtells_score.cli validate results/*/report.json` all
+  ok; `droidtells_lab.redact --check results` clean.
+- **Follow-ups:** later tasks type the new properties in the schema and collector, port `evaluate.py`'s rules
+  into the scorer, and add their lines here.
+- **What (task 2):** the collector reads the 15 properties build coherence v2 needs (system_ext, vendor_dlkm,
+  odm_dlkm, system_dlkm fingerprints; vendor/odm device; system, system_ext, product, vendor build ids;
+  vendor release; board and vendor API levels; `release_or_codename`). They are typed strings in the report
+  type and schema. `ro.bootimage.*` and `ro.odm.build.*` ids are not read: apps cannot read them.
+- **Why (task 2):** the five build coherence v2 rules compare partition fingerprints, build ids and API levels
+  that the v1 collector did not read; without them the rules have nothing to evaluate on a real device.
+- **Where (task 2):** `app/src/main/cpp/probes/props.cpp`, `NativeCollector.kt` (`KEYS`),
+  `scorer/src/droidtells_score/report.py`, `schema/report-v1.schema.json`, `scorer/tests/test_report.py`.
+- **Verified (task 2):** `pytest` passed, `droidtells_score.cli validate results/*/report.json` all ok,
+  `droidtells_lab.redact --check results` clean, and `./gradlew testUniversalDebugUnitTest
+  testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD SUCCESSFUL.
+- **What (task 3):** reference policy v2 and the evidence model. `weights/v2.yaml` replaces `v1.yaml`
+  (default `load_weights("v2")`): axes `virtual` (`abi_translation`) and `identity` (`build_coherence`),
+  each with thresholds likely 4.0 / review 2.0 and its three verdicts; strength bands moderate 2.0 /
+  strong 3.0; the v1 caps, finding, absent and malformed weights unchanged; the five build coherence v2
+  findings added (`partition_identity_mismatch` 1.5, `partition_build_mismatch` 2.0,
+  `vendor_build_newer_than_system` 1.5, `partition_props_incoherent` 1.5, `release_sdk_mismatch` 2.5, all
+  consistency checks; no rule produces them yet). `partition_fingerprint_mismatch` stays until task 4.
+  A policy with a family in no axis, in two axes, or an axis family without a cap is rejected, and the
+  engine refuses a policy that lacks the family of a rule.
+  `score_report` now returns a `ScoreResult` with `policy_version`, one `AxisAssessment` per axis and one
+  `FamilyAssessment` per family (outcome, strength, score, cap, SIGNAL records, observations of every key
+  the family reads, an empty RESEARCH list, issues); `to_dict()` is JSON-ready and ordered by the policy.
+  Issues arise only from an absent-weighted key that is not present, a malformed key (once per key, the
+  family's malformed weight), or a raising rule (`failed`, outcome `FAILED`); any other absent or errored
+  key is an observation. Changed behaviour: a malformed value of an absent-weighted key is charged the
+  malformed weight only (v1 also added the absent weight, 3.0 instead of 2.0); it still costs more than
+  dropping the key. The CLI summary shows both axes (a stopgap until the renderer), `--json` prints the
+  new shape, and the lab run line shows `virtual <verdict> <score> | identity <verdict> <score> | ADT ...`
+  and records `policy_version` as the manifest's `weights_version`.
+- **Why (task 3):** design section 8.2 and 8.3: two questions, two assessments, and an evidence model in
+  which only SIGNALs move a family's assessment.
+- **Where (task 3):** `scorer/src/droidtells_score/weights/v2.yaml` (new), `weights/v1.yaml` (deleted),
+  `weights.py`, `engine.py`, `cli.py`, `scorer/tests/conftest.py` (report and score fixtures; `codes()`
+  reads SIGNALs), `test_engine.py`, `test_malformed.py`, `test_cli.py`, `lab/src/droidtells_lab/cli.py`,
+  `lab/tests/test_lab_cli.py`, `test_results.py`, `test_redact.py`; README scoring rules; design section
+  8.3 reworded to say exactly which keys raise issues (the code is the current state), and that strength
+  counts SIGNAL weight only. Committed `results/*/score.json` are untouched (task 7 re-scores them).
+- **Verified (task 3):** `pytest -q` 220 passed; `droidtells_score.cli validate results/*/report.json` all
+  six ok; `droidtells_lab.redact --check results` clean. Under v2 the stock `universal` AVD is
+  virtual `review` 4.0 / identity `consistent` 0.0, the stock `armOnly` AVD `likely_virtual` 4.0 /
+  `consistent` 0.0, and the four real-phone runs `likely_real` 0.0 / `consistent` 1.5
+  (`partition_fingerprint_mismatch`, `OBSERVED · WEAK`).
+- **What (task 4):** build coherence v2. `partition_fingerprint_mismatch` is removed (rule, `v2.yaml`,
+  tests) and replaced by the five rules of the firmware study: `partition_identity_mismatch`,
+  `partition_build_mismatch`, `vendor_build_newer_than_system`, `partition_props_incoherent`,
+  `release_sdk_mismatch`, ported from `tools/firmware/evaluate.py` (where the plan's wording differed, the
+  script was followed: an id is AOSP-format only when every `-`-separated part is, and a codename release
+  maps to its platform level, with SDK or SDK+1 accepted for `release_sdk_mismatch`). New helpers
+  `fingerprint.release_api_levels` and `fingerprint.is_aosp_build_id`. `KEYS` lists every property the
+  rules read (the new fingerprints, device props, split ids, vendor release, `release_or_codename`).
+  `fingerprint_incoherent` changed (coordinator rulings D and D2): it no longer compares `build.release`
+  when the fingerprint's release is a known platform codename (an exact key of `fingerprint.CODENAMES`,
+  e.g. `Baklava`; a preview build such as the OnePlus `Baklava` row reports `15` there); a fingerprint
+  release that is neither a known codename nor a numeric release that maps to an SDK level (`foo`,
+  `baklava`) is itself a finding (`reason: unrecognised release`), so arbitrary text cannot silence the
+  release and SDK checks; a present `ro.build.version.release_or_codename` must equal the fingerprint's
+  release, and (ruling D3) a codename fingerprint on SDK 30 or later whose report read
+  `release_or_codename` empty (`absent`) is a finding too (`reason: codename without
+  release_or_codename`); a report without that key (older collector) is tolerated. The test helper
+  `row_to_report` now leaves out `prop.*` keys the dataset has no column for (not collected) and keeps
+  `absent` for empty values of existing columns, so the genuine preview row stays silent. Known gaps (a
+  consistent codename rewrite reaches only `review`; `vendor_dlkm` alone can satisfy
+  `partition_identity_mismatch`) are in the study note's Limitations.
+  Cleanups from the task 3 review: the design names `weights/v2.yaml` instead of `v1.yaml`, the KEYS
+  comments describe the v2 `malformed` issue, and an unused test fixture parameter is gone.
+- **Why (task 4):** the v1 rule fired on 58 of 96 genuine builds and on every real-phone report; the new
+  set fires on none (design section 8.5).
+- **Where (task 4):** `scorer/src/droidtells_score/fingerprint.py`, `rules/build_coherence.py`,
+  `rules/abi_translation.py` (comment), `weights/v2.yaml`, `scorer/tests/test_build_coherence_v2.py` (new),
+  `test_fingerprint.py`, `test_rules.py`, `test_engine.py`, `test_firmware_dataset.py`,
+  `scorer/tests/firmware.py`; `docs/notes/partition-rule-firmware-study.md` ("Rules (implemented in M2a)",
+  the preview case, the dataset now committed, known gaps under Limitations); design sections 5.1 and 5.3
+  (`weights/v2.yaml`). README's results paragraph and the committed `score.json` files described the
+  v1 rule until task 7 re-scored them.
+- **Verified (task 4):** `pytest -q` 268 passed, including the gate that no genuine firmware row and no
+  committed stock-AVD or real-phone report produces a `build_coherence` finding; `droidtells_score.cli validate
+  results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean;
+  `python -I tools/firmware/evaluate.py --repo . --out-dir <tmp>` reports the proposed set on 0 genuine
+  rows; the scorer's rules and `evaluate.py`'s `PROPOSED` rules give identical findings on all 5592 inputs
+  of that script (genuine rows, observed phones, stock images, every spoof scenario over every base).
+  Re-scored (not committed): all six reports are identity `consistent` 0.0 with `build_coherence`
+  `NOT_OBSERVED` (the four real-phone runs were `consistent` 1.5); virtual unchanged (stock `universal`
+  `review` 4.0, stock `armOnly` `likely_virtual` 4.0, phones `likely_real` 0.0).
+- **What (task 5):** presentation. `render.py` adds `render_text` and `render_markdown` (design section 8.3):
+  a summary (one line or table row per axis, `score / likely`, the policy version, the ADT lines), then one
+  card per family grouped by axis with `OUTCOME · STRENGTH`, its SIGNALs and issues in full, and the
+  OBSERVATIONs as a count in text and a `<details>` table in Markdown. Every evidence value, observation
+  value and key goes through one escaping helper (Markdown: HTML-escaped `& < >`, escaped `|`, backtick,
+  backslash and brackets, newlines to spaces, nested values as compact JSON text; text: control characters
+  and newlines collapsed so a value cannot forge a line). A score that is not v2 raises `RenderError`.
+  The CLI prints the text by default, `--markdown` the Markdown, `--json` as before (the two are exclusive);
+  a render error is one `error:` line and exit 2. The stopgap `_summary` is gone. Engine change (from the
+  task 3 review): an observation of a malformed value now has status `malformed` (value kept) instead of
+  `present`, matching its issue.
+- **Why (task 5):** a verdict alone hides which family and signal produced it; the reader needs the evidence
+  and the absent or malformed observations next to each outcome.
+- **Where (task 5):** `scorer/src/droidtells_score/render.py` (new), `cli.py`, `engine.py` (`_observation`),
+  `scorer/tests/test_render.py` (new), `test_cli.py`, `test_engine.py`.
+- **Verified (task 5):** `pytest -q` 280 passed; `droidtells_score.cli validate results/*/report.json` all six
+  ok; `droidtells_lab.redact --check results` clean; the CLI's text and Markdown output for the stock
+  `armOnly` run were read by eye (see the task report).
+  Hardening after review: Markdown shows RESEARCH records in a collapsed `Research (N)` table; every
+  rendered value is capped at 500 characters, Unicode format characters (bidi overrides, zero-width) are
+  dropped, score and weight cells are escaped, and a value that cannot be rendered (for example nested
+  too deeply) is a `RenderError`, one `error:` line and exit 2. Verified: `pytest -q` 287 passed.
+- **What (task 6):** the lab writes the new score and a summary. `write_results(..., summary)` also writes
+  `summary.md` (UTF-8, LF) next to `report.json`, `score.json` and `manifest.json`; it is the Markdown
+  rendering of the run (`render_markdown`, first heading names the run id), and a failed write still removes
+  the partial run directory. `score.json["droidtells"]` is the v2 result; the manifest field stays named
+  `weights_version` and holds the policy version (`v2`). The run line is
+  `<run_id>: virtual <verdict> <score> | identity <verdict> <score> | ADT offline <decision> <score>`
+  (`ADT error: ...` unchanged). A `ValueError` from the engine (policy/rule mismatch) or the renderer is now
+  one `error:` line and exit 1 on both lab paths, not a traceback. `redact --check` now also scans every
+  `summary.md` line for IMEI-like numbers, MAC addresses and e-mail addresses.
+- **Why (task 6):** every committed run should carry its own readable summary, written by the same renderer
+  that `rescore` uses, so a fresh run and a rescored run look the same.
+- **Where (task 6):** `lab/src/droidtells_lab/{results,cli,redact}.py`, `lab/tests/test_{results,lab_cli,redact}.py`.
+  Committed `results/` are untouched (task 7 re-scores them).
+- **Verified (task 6):** `pytest -q` 294 passed; `droidtells_score.cli validate results/*/report.json` all
+  six ok; `droidtells_lab.redact --check results` clean.
+- **What (task 7):** `droidtells-score rescore <results-dir> [--check]` (new `rescore.py`) regenerates each
+  run's `score.json` (`{"droidtells": <v2 result>, "adt": <ADT>}`) and `summary.md` (Markdown rendering,
+  heading names the run id from `manifest.json`) from its `report.json`, with the same serialisation as the
+  lab (the lab's `_dump` and summary writer now call the shared `dump_json_text` / `write_text`, so the two
+  cannot drift). `--check` writes nothing and exits 1 naming every run whose files differ or are missing;
+  an unreadable run is one `<run_id>: <error>` line and exit 2 while the other runs are still processed.
+  The six committed runs were re-scored with it: `score.json` rewritten, `summary.md` added; `report.json`
+  and `manifest.json` byte-unchanged (the manifests keep `weights_version: v1`, which records what scored
+  them at the time). Verdict pairs now: stock AVD `universal` virtual `review` 4.0 / identity `consistent`
+  0.0; stock AVD `armOnly` `likely_virtual` 4.0 / `consistent` 0.0; all four real-phone runs `likely_real`
+  0.0 / `consistent` 0.0 with `build_coherence` `NOT_OBSERVED` (they were 1.5 under v1). CI runs
+  `droidtells-score rescore results --check` after the report validation. README: two-axis scorer, family
+  assessment, policy v2, rescore, results table with `virtual` and `identity` columns linking each
+  `summary.md`, and the "1.5 is a false positive" paragraph replaced by a pointer to the firmware note.
+  AGENTS.md "Build and test": adds the `rescore --check` step; the results rule changes from "never edit a
+  report or score by hand" to "scores and summaries are regenerated only with `droidtells-score rescore` when
+  the policy changes (design 8.4); reports and manifests are never edited" (maintainer decision, 2026-12-04).
+  Hardening: `rescore` refuses (one `<run>: refusing symlink ...` line, exit 2, other runs still processed,
+  also under `--check`) a run directory that is a symlink or resolves outside the results directory, and a
+  `report.json`, `manifest.json`, `score.json` or `summary.md` that is a symlink, so a contributed
+  `results/` cannot redirect a write. `.gitattributes` sets `results/** text eol=lf` so `rescore --check`
+  compares equal on Windows checkouts with autocrlf.
+- **Why (task 7):** the results policy of design section 8.4: committed scores must be reproducible from the
+  reports and current under the policy, and CI must fail when they are not.
+- **Where (task 7):** `scorer/src/droidtells_score/{rescore,cli}.py`, `scorer/tests/test_rescore.py`,
+  `lab/src/droidtells_lab/results.py`, `.github/workflows/ci.yml`, `results/*/score.json` and new
+  `results/*/summary.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`.
+- **Verified (task 7, whole branch):** `python -m pytest -q` 311 passed (the new tests for rescore:
+  idempotent, `--check` names a stale run and writes nothing, missing `summary.md` is stale, a bad run exits 2
+  and the others are still written, LF and the lab's JSON serialisation); `droidtells_score.cli validate
+  results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean (now includes the six
+  `summary.md`); `droidtells_score.cli rescore results --check` exit 0 after the refresh; `git diff --stat`
+  of the results commit touches only `results/*/score.json` and adds `results/*/summary.md`; `./gradlew
+  testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD
+  SUCCESSFUL.
+- **Why (cross-axis corroboration):** with one family per axis, an absent-only identity family no longer
+  completes corroboration of the virtual axis. Example: stock `universal` with `build.fingerprint` dropped
+  was v1 `likely_virtual` 5.0 and is now virtual `review` 4.0 plus identity `INCONCLUSIVE` 1.0.
+- **Note (CRLF checkouts):** a working tree checked out with CRLF before `.gitattributes` landed reports
+  stale under `rescore --check` until it is re-checked out.
+- **What (final review fixes):** `rescore` refuses an ADT error (`score_with_adt` returns `{"error": ...}`):
+  the run gets one line naming it, exit 2, nothing written for it, the other runs continue, and the error text
+  (which can carry a local path) is not echoed. The compare and writes now sit inside the per-run `try`
+  (a directory named `summary.md` is one line, exit 2, `score.json` untouched), both texts are computed
+  first, and `write_text` writes through a temp file plus `os.replace` (the lab uses it too). A missing
+  results directory is `error: ... is not a directory`, exit 2. `render_text` passes the axis name through
+  `_flat`. README no longer says the report and score are both as recorded after the v2 rescore. `CODENAMES`
+  and `docs/notes/partition-rule-firmware-study.md` say the table must be extended when a new Android
+  preview ships (a genuine beta phone on an unlisted codename scores `fingerprint_incoherent` 2.5).
+  Where: `scorer/src/droidtells_score/{rescore,render,fingerprint}.py`, `scorer/tests/test_rescore.py`,
+  `README.md`, `docs/notes/partition-rule-firmware-study.md`. Verified: `pytest -q` 311 passed.
+- **Follow-ups:** M2b (GPU, sensors, hardware), M2c (spoof traces, negative signals) and M2d (calibration)
+  per design section 8.6. Re-running the Xiaomi 12 baseline after milestone 2 needs the maintainer's
+  approval first (AGENTS.md: nothing on a real phone without it).
+
 ### Milestone 2 decisions and the M2a plan
 
 - **What:** design section 8 "Milestone 2 amendments" records the maintainer's decisions on the research

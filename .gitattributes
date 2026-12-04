@@ -2,6 +2,9 @@
 *.sh text eol=lf
 *.patch text eol=lf
 
+# Committed results are compared byte for byte by `droidtells-score rescore --check`
+results/** text eol=lf
+
 # Vendored ADT sources: never rewrite line endings
 third_party/adt/** -text
 

@@ -17,6 +17,23 @@ constexpr const char* kProps[] = {
     "ro.vendor.build.fingerprint",
     "ro.odm.build.fingerprint",
     "ro.product.build.fingerprint",
+    // Build coherence v2 (docs/notes/partition-rule-firmware-study.md). ro.bootimage.* and
+    // ro.odm.build.* ids are deliberately not read: apps cannot read them.
+    "ro.system_ext.build.fingerprint",
+    "ro.vendor_dlkm.build.fingerprint",
+    "ro.odm_dlkm.build.fingerprint",
+    "ro.system_dlkm.build.fingerprint",
+    "ro.product.vendor.device",
+    "ro.product.odm.device",
+    "ro.system.build.id",
+    "ro.system_ext.build.id",
+    "ro.product.build.id",
+    "ro.vendor.build.version.release",
+    "ro.vendor.build.id",
+    "ro.board.api_level",
+    "ro.board.first_api_level",
+    "ro.vendor.api_level",
+    "ro.build.version.release_or_codename",
 };
 
 // Read-only properties may be longer than PROP_VALUE_MAX; for those __system_property_get()

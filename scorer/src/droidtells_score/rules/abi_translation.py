@@ -14,8 +14,8 @@ _COMPILED = {"arm64-v8a": "arm", "armeabi-v7a": "arm", "x86_64": "x86", "x86": "
 _MACHINE = {"aarch64": "arm", "armv8l": "arm", "armv7l": "arm", "x86_64": "x86", "i686": "x86"}
 
 FAMILY = "abi_translation"
-# Every signal this rule reads; the engine records `malformed_signal` for any of them that is present
-# with a null or mistyped value, and the rule itself skips such values.
+# Every signal this rule reads. A present value that is null or of the wrong type becomes a `malformed`
+# Issue charged the family's malformed weight by the engine; the rule itself skips such values.
 KEYS = (
     "build.supported_abis", "prop.ro.product.cpu.abilist", *_BRIDGE_PROPS,
     "native.maps.translators", "native.compiled_abi", "native.uname.machine",
