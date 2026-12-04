@@ -19,8 +19,22 @@ def dump_json_text(obj: dict) -> str:
 
 
 def write_text(path: Path, text: str) -> None:
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    """Write LF text through a temp file in the same directory, then `os.replace` (never half-written)."""
+    path = Path(path)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
+                                         delete=False, suffix=".tmp") as f:
+            tmp = f.name
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        raise
 
 
 def rescore_run(run_dir: Path) -> tuple[dict, str]:

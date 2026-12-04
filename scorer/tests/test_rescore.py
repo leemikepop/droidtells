@@ -184,3 +184,26 @@ def test_missing_results_dir(tmp_path, capsys):
     assert main(["rescore", str(tmp_path / "does-not-exist")]) == 2
     err = capsys.readouterr().err
     assert "not a directory" in err and len(err.strip().splitlines()) == 1
+
+
+def test_failed_replace_keeps_old_bytes_and_leaves_no_temp(tmp_path, capsys, monkeypatch):
+    import droidtells_score.rescore as rs
+
+    root, other = _pair(tmp_path)
+    (root / RUN / "score.json").write_bytes(b"old\n")
+    (root / other / "score.json").write_bytes(b"old\n")
+    real = rs.os.replace
+
+    def failing(src, dst):
+        if Path(dst).parent.name == RUN:
+            raise PermissionError("denied")
+        return real(src, dst)
+
+    monkeypatch.setattr(rs.os, "replace", failing)
+    assert main(["rescore", str(root)]) == 2
+    lines = [l for l in capsys.readouterr().err.splitlines() if l]
+    assert len(lines) == 1 and lines[0].startswith(RUN + ":")
+    assert (root / RUN / "score.json").read_bytes() == b"old\n"
+    assert not [p for d in root.iterdir() for p in d.iterdir() if p.name.endswith(".tmp")]
+    assert (root / other / "score.json").read_bytes() != b"old\n"
+    assert (root / other / "summary.md").is_file()
