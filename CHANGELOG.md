@@ -34,6 +34,8 @@ are at the end of the entry (task 7).
   odm_dlkm, system_dlkm fingerprints; vendor/odm device; system, system_ext, product, vendor build ids;
   vendor release; board and vendor API levels; `release_or_codename`). They are typed strings in the report
   type and schema. `ro.bootimage.*` and `ro.odm.build.*` ids are not read: apps cannot read them.
+- **Why (task 2):** the five build coherence v2 rules compare partition fingerprints, build ids and API levels
+  that the v1 collector did not read; without them the rules have nothing to evaluate on a real device.
 - **Where (task 2):** `app/src/main/cpp/probes/props.cpp`, `NativeCollector.kt` (`KEYS`),
   `scorer/src/droidtells_score/report.py`, `schema/report-v1.schema.json`, `scorer/tests/test_report.py`.
 - **Verified (task 2):** `pytest` passed, `droidtells_score.cli validate results/*/report.json` all ok,
@@ -123,6 +125,8 @@ are at the end of the entry (task 7).
   a render error is one `error:` line and exit 2. The stopgap `_summary` is gone. Engine change (from the
   task 3 review): an observation of a malformed value now has status `malformed` (value kept) instead of
   `present`, matching its issue.
+- **Why (task 5):** a verdict alone hides which family and signal produced it; the reader needs the evidence
+  and the absent or malformed observations next to each outcome.
 - **Where (task 5):** `scorer/src/droidtells_score/render.py` (new), `cli.py`, `engine.py` (`_observation`),
   `scorer/tests/test_render.py` (new), `test_cli.py`, `test_engine.py`.
 - **Verified (task 5):** `pytest -q` 280 passed; `droidtells_score.cli validate results/*/report.json` all six
@@ -141,6 +145,8 @@ are at the end of the entry (task 7).
   (`ADT error: ...` unchanged). A `ValueError` from the engine (policy/rule mismatch) or the renderer is now
   one `error:` line and exit 1 on both lab paths, not a traceback. `redact --check` now also scans every
   `summary.md` line for IMEI-like numbers, MAC addresses and e-mail addresses.
+- **Why (task 6):** every committed run should carry its own readable summary, written by the same renderer
+  that `rescore` uses, so a fresh run and a rescored run look the same.
 - **Where (task 6):** `lab/src/droidtells_lab/{results,cli,redact}.py`, `lab/tests/test_{results,lab_cli,redact}.py`.
   Committed `results/` are untouched (task 7 re-scores them).
 - **Verified (task 6):** `pytest -q` 294 passed; `droidtells_score.cli validate results/*/report.json` all
@@ -172,7 +178,7 @@ are at the end of the entry (task 7).
 - **Where (task 7):** `scorer/src/droidtells_score/{rescore,cli}.py`, `scorer/tests/test_rescore.py`,
   `lab/src/droidtells_lab/results.py`, `.github/workflows/ci.yml`, `results/*/score.json` and new
   `results/*/summary.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`.
-- **Verified (task 7, whole branch):** `python -m pytest -q` 300 passed (the new tests for rescore:
+- **Verified (task 7, whole branch):** `python -m pytest -q` 310 passed (the new tests for rescore:
   idempotent, `--check` names a stale run and writes nothing, missing `summary.md` is stale, a bad run exits 2
   and the others are still written, LF and the lab's JSON serialisation); `droidtells_score.cli validate
   results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean (now includes the six
@@ -180,6 +186,22 @@ are at the end of the entry (task 7).
   of the results commit touches only `results/*/score.json` and adds `results/*/summary.md`; `./gradlew
   testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD
   SUCCESSFUL.
+- **Why (cross-axis corroboration):** with one family per axis, an absent-only identity family no longer
+  completes corroboration of the virtual axis. Example: stock `universal` with `build.fingerprint` dropped
+  was v1 `likely_virtual` 5.0 and is now virtual `review` 4.0 plus identity `INCONCLUSIVE` 1.0.
+- **Note (CRLF checkouts):** a working tree checked out with CRLF before `.gitattributes` landed reports
+  stale under `rescore --check` until it is re-checked out.
+- **What (final review fixes):** `rescore` refuses an ADT error (`score_with_adt` returns `{"error": ...}`):
+  the run gets one line naming it, exit 2, nothing written for it, the other runs continue, and the error text
+  (which can carry a local path) is not echoed. The compare and writes now sit inside the per-run `try`
+  (a directory named `summary.md` is one line, exit 2, `score.json` untouched), both texts are computed
+  first, and `write_text` writes through a temp file plus `os.replace` (the lab uses it too). A missing
+  results directory is `error: ... is not a directory`, exit 2. `render_text` passes the axis name through
+  `_flat`. README no longer says the report and score are both as recorded after the v2 rescore. `CODENAMES`
+  and `docs/notes/partition-rule-firmware-study.md` say the table must be extended when a new Android
+  preview ships (a genuine beta phone on an unlisted codename scores `fingerprint_incoherent` 2.5).
+  Where: `scorer/src/droidtells_score/{rescore,render,fingerprint}.py`, `scorer/tests/test_rescore.py`,
+  `README.md`, `docs/notes/partition-rule-firmware-study.md`. Verified: `pytest -q` 310 passed.
 - **Follow-ups:** M2b (GPU, sensors, hardware), M2c (spoof traces, negative signals) and M2d (calibration)
   per design section 8.6. Re-running the Xiaomi 12 baseline after milestone 2 needs the maintainer's
   approval first (AGENTS.md: nothing on a real phone without it).

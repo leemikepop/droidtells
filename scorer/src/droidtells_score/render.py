@@ -82,7 +82,7 @@ def _families(score: dict, axis: dict) -> list[dict]:
 def render_text(score: dict, adt: dict | None = None) -> str:
     score = _check(score)
     try:
-        lines = [f"{name}: {_flat(a['verdict'])}  {_versus(a)}" for name, a in score["axes"].items()]
+        lines = [f"{_flat(name)}: {_flat(a['verdict'])}  {_versus(a)}" for name, a in score["axes"].items()]
         lines.append(f"Reference policy {_flat(score['policy_version'])}")
         lines += [_flat(line) for line in _adt_lines(adt)]
         for name, axis in score["axes"].items():

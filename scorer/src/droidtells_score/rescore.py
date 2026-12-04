@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from .adt_adapter import score_with_adt
@@ -29,6 +31,8 @@ def rescore_run(run_dir: Path) -> tuple[dict, str]:
     report = load_report(run_dir / "report.json")
     result = score_report(report).to_dict()
     adt = score_with_adt(report)
+    if "error" in adt:
+        raise RuntimeError("ADT error: the reference scorer failed on this report")
     return {"droidtells": result, "adt": adt}, render_markdown(result, run_id=run_id, adt=adt)
 
 
@@ -58,22 +62,27 @@ def rescore_all(results_dir: Path, check: bool, err) -> int:
     stale: list[str] = []
     results_dir = Path(results_dir)
     root = results_dir.resolve()
+    if not results_dir.is_dir():
+        print(f"error: {results_dir.name or results_dir} is not a directory", file=err)
+        return 2
     for run_dir in sorted(p for p in results_dir.iterdir() if p.is_dir()):
         try:
             _refuse_symlinks(run_dir, root)
             score, summary = rescore_run(run_dir)
+            files = {"score.json": dump_json_text(score), "summary.md": summary}
+            if check:
+                if any(_read(run_dir / n) != t.encode("utf-8") for n, t in files.items()):
+                    stale.append(run_dir.name)
+            else:
+                for n, t in files.items():
+                    if (run_dir / n).is_dir():
+                        raise IsADirectoryError(f"{n} is a directory")
+                for n, t in files.items():
+                    write_text(run_dir / n, t)
         except Exception as e:  # one line per bad run, keep going
             text = " ".join((str(e) if isinstance(e, (OSError, SymlinkRefused)) else f"{type(e).__name__}: {e}").split())
             print(f"{run_dir.name}: {text[:300]}", file=err)
             status = 2
-            continue
-        files = {"score.json": dump_json_text(score), "summary.md": summary}
-        if check:
-            if any(_read(run_dir / n) != t.encode("utf-8") for n, t in files.items()):
-                stale.append(run_dir.name)
-        else:
-            for n, t in files.items():
-                write_text(run_dir / n, t)
     for name in stale:
         print(f"{name}: score.json or summary.md is out of date (run `droidtells-score rescore`)", file=err)
     return status or (1 if stale else 0)

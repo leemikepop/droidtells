@@ -10,6 +10,8 @@ _MAJOR = re.compile(r"^(\d+)")
 # An AOSP-format build id (AQ3A.250226.002, CP3A.261005.002.A1); OEMs put their own versions there too.
 _AOSP_ID = re.compile(r"^[A-Z][A-Z0-9]{3}\.\d{6}\.\d{3}(\.[A-Z0-9]+)?$")
 # Platform codenames that preview builds put in place of the release (fingerprint, release_or_codename).
+# Extend this table when a new Android preview ships: a genuine beta phone on a codename that is not listed
+# gets `fingerprint_incoherent` 2.5 (identity `review`).
 CODENAMES = {"Q": 29, "R": 30, "S": 31, "Sv2": 32, "Tiramisu": 33, "UpsideDownCake": 34, "VanillaIceCream": 35,
              "Baklava": 36, "CinnamonBun": 37}
 

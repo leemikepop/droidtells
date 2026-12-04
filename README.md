@@ -34,7 +34,7 @@ policy v2 (two axes, verdict and score each); each run's `summary.md` has the fu
 
 The Pixel 7 runs were first committed as `baseline-real` on a "stock" Pixel 7. That label was wrong: the
 phone was rooted at the time, and the runs were relabelled `real-rooted` on 2026-12-04 (only the run id
-and the manifest's `method` changed; report and score are as recorded).
+and the manifest's `method` changed; the report is as recorded; the score was regenerated under policy v2 in M2a).
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
 translator library) belongs to one signal family, so the `virtual` axis stays at `review`. On `armOnly`

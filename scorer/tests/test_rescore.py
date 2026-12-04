@@ -132,3 +132,55 @@ def test_symlinked_run_dir_is_refused(tmp_path, capsys):
     assert f"{RUN}: " in capsys.readouterr().err
     assert {p.name: p.read_bytes() for p in outside.iterdir()} == before
     assert (root / OTHER / "summary.md").exists()
+
+
+def _pair(tmp_path):
+    other = "20261201T155518Z-real-rooted-universal-pixel-7"
+    root = _copy(tmp_path)
+    shutil.copytree(RESULTS / other, root / other)
+    return root, other
+
+
+def test_adt_error_is_refused_per_run(tmp_path, capsys, monkeypatch):
+    import droidtells_score.rescore as rs
+
+    root, other = _pair(tmp_path)
+    real = rs.score_with_adt
+    calls = {"n": 0}
+
+    def flaky(report):
+        calls["n"] += 1
+        return {"error": "boom C:/secret/path"} if calls["n"] == 1 else real(report)
+
+    monkeypatch.setattr(rs, "score_with_adt", flaky)
+    before = _files(root)
+    assert main(["rescore", str(root)]) == 2
+    err = capsys.readouterr().err
+    lines = [l for l in err.splitlines() if l]
+    assert len(lines) == 1 and "secret" not in err
+    first = sorted(p.name for p in root.iterdir())[0]
+    assert lines[0].startswith(first + ":")
+    assert _files(root) == before or first != RUN
+    monkeypatch.setattr(rs, "score_with_adt", lambda r: {"error": "x"})
+    assert main(["rescore", str(root), "--check"]) == 2
+    assert _files(root) == before or first != RUN
+
+
+def test_unwritable_summary_is_one_line_and_others_continue(tmp_path, capsys):
+    root, other = _pair(tmp_path)
+    (root / RUN / "summary.md").unlink(missing_ok=True)
+    (root / RUN / "summary.md").mkdir()
+    score_before = (root / RUN / "score.json").read_bytes()
+    (root / other / "summary.md").unlink(missing_ok=True)
+    assert main(["rescore", str(root)]) == 2
+    lines = [l for l in capsys.readouterr().err.splitlines() if l]
+    assert len(lines) == 1 and lines[0].startswith(RUN + ":")
+    assert (root / RUN / "score.json").read_bytes() == score_before
+    assert (root / other / "summary.md").is_file()
+    assert not [p for p in (root / RUN).iterdir() if p.name.endswith(".tmp")]
+
+
+def test_missing_results_dir(tmp_path, capsys):
+    assert main(["rescore", str(tmp_path / "does-not-exist")]) == 2
+    err = capsys.readouterr().err
+    assert "not a directory" in err and len(err.strip().splitlines()) == 1

@@ -112,6 +112,8 @@ sepolicy and must be confirmed with the collector on real devices; the spoof sce
 the lab captures what each method actually rewrites.
 
 Known gaps in the rules:
+- `CODENAMES` in `fingerprint.py` must be extended when a new Android preview ships: a genuine beta phone on
+  a codename that is not yet listed gets `fingerprint_incoherent` 2.5 (identity `review`).
 - A consistent codename rewrite (the fingerprint release and `ro.build.version.release_or_codename` both set
   to a known codename, `build.release` left at the old release) silences `fingerprint_incoherent`,
   `release_sdk_mismatch` (the preview convention accepts SDK or SDK+1) and `vendor_build_newer_than_system`.
