@@ -6,7 +6,7 @@ import pytest
 from droidtells_lab.results import make_run_id, write_results
 
 REPORT = {"schema_version": 1, "app": {"flavor": "universal"}, "signals": {"x": "é"}}
-SCORE = {"droidtells": {"verdict": "review"}, "adt": {"raw": {}}}
+SCORE = {"droidtells": {"axes": {"virtual": {"verdict": "review"}}}, "adt": {"raw": {}}}
 MANIFEST = {"run_id": "r1", "target": {"kind": "avd"}}
 
 

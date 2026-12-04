@@ -129,12 +129,12 @@ def _signal_value(report: dict, key: str) -> str:
 
 
 def _run_line(run_id: str, result, adt: dict) -> str:
-    """One summary line per run; an ADT failure is shown, the droidtells result is kept."""
+    """One summary line per run, one part per axis; an ADT failure is shown, the droidtells result is kept."""
+    axes = " | ".join(f"{name} {a.verdict} {a.score}" for name, a in result.axes.items())
     if "error" in adt:
-        return f"{run_id}: droidtells {result.verdict} {result.score} | ADT error: {adt['error']}"
+        return f"{run_id}: {axes} | ADT error: {adt['error']}"
     off = adt["offline"]
-    return (f"{run_id}: droidtells {result.verdict} {result.score} | "
-            f"ADT offline {off['decision']} {off['score']}")
+    return f"{run_id}: {axes} | ADT offline {off['decision']} {off['score']}"
 
 
 def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock) -> int:
@@ -174,7 +174,7 @@ def _run_device(args, method, flavors, apks, sdk, runner, device_factory, clock)
             manifest = build_manifest(
                 run_id=run_id, method=method, flavor=flavor, target=target,
                 app_commit=app_commit, app_dirty=app_dirty,
-                weights_version=result.weights_version, emulator_version=None,
+                weights_version=result.policy_version, emulator_version=None,
                 apk=apk_info[flavor])
             out = write_results(args.results_dir, run_id,
                                 report, {"droidtells": result.to_dict(), "adt": adt}, manifest)
@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None, *, runner=real_runner, sdk: Sdk | None =
                 manifest = build_manifest(
                     run_id=run_id, method=method, flavor=flavor, target=target,
                     app_commit=app_commit, app_dirty=app_dirty,
-                    weights_version=result.weights_version, emulator_version=emulator_version,
+                    weights_version=result.policy_version, emulator_version=emulator_version,
                     apk=apk_info[flavor])
                 out = write_results(args.results_dir, run_id,
                                     report, {"droidtells": result.to_dict(), "adt": adt}, manifest)

@@ -76,18 +76,21 @@ droidtells-score validate results/*/report.json
 droidtells-score --adt path/to/report.json
 ```
 
-Scoring rules, in short (weights in `scorer/src/droidtells_score/weights/v1.yaml`):
+Scoring rules, in short (reference policy in `scorer/src/droidtells_score/weights/v2.yaml`):
 
-- Findings add weight to their signal family, capped per family. A missing, `absent` or `error` signal
-  that has an `absent` weight adds that weight, so dropping a field is not free.
-- `likely_virtual` needs the score threshold and corroboration: at least two families with a positive
-  total, or one family with a consistency-check finding plus at least two non-absent findings. A family
-  whose only contribution is an absent weight still counts as one of the two families, so dropping a
-  field next to one strong family can complete corroboration (for example the stock `universal` report
-  with `build.fingerprint` dropped scores `likely_virtual`, 5.0).
+- Two axes, each scored from its own families only: `virtual` (`abi_translation`; `likely_virtual` /
+  `review` / `likely_real`) and `identity` (`build_coherence`; `likely_spoofed` / `review` /
+  `consistent`). There is no single overall verdict.
+- Each family gets an assessment: outcome `OBSERVED` / `NOT_OBSERVED` / `INCONCLUSIVE` / `FAILED` and
+  strength `NONE` / `WEAK` / `MODERATE` / `STRONG`, with its SIGNALs (findings), observations (the values
+  it read) and issues. SIGNALs add their weight to the family, capped per family. A missing, `absent` or
+  `error` signal that has an `absent` weight is an issue that adds that weight, so dropping a field is not
+  free; any other key that is not present is only an observation.
+- An axis is `likely_*` at the threshold with corroboration: at least two of its families with a
+  positive score, or a consistency-check SIGNAL plus at least two SIGNALs on the axis.
 - Malformed input fails closed: a present value that is null or of the wrong type is rejected by the
-  schema. If a report reaches the engine anyway, such a value counts as absent and adds a
-  `malformed_signal` finding (weight 2.0) to the family that reads it, as does a rule that raises.
+  schema. If a report reaches the engine anyway, such a value is a `malformed` issue (weight 2.0) in the
+  family that reads it, and a rule that raises is a `failed` issue (weight 2.0, outcome `FAILED`).
   The CLI exits 2 with a one-line message on any input it cannot score, and an ADT failure is reported
   under `adt.error` without losing the droidtells result.
 

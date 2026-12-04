@@ -101,7 +101,7 @@ def _run_dir(tmp_path, report=None, **files):
 
 
 def test_check_cli_scans_score_and_manifest(tmp_path, capsys):
-    _run_dir(tmp_path, score={"droidtells": {"findings": [{"evidence": {"x": "356938035643809"}}]}},
+    _run_dir(tmp_path, score={"droidtells": {"families": {"f": {"signals": [{"evidence": {"x": "356938035643809"}}]}}}},
              manifest={"target": {"model": "x@example.com"}})
     assert redact_main(["--check", str(tmp_path)]) == 1
     err = capsys.readouterr().err
@@ -117,7 +117,7 @@ def test_check_cli_scans_report_outside_signals(tmp_path, capsys):
 
 
 def test_check_cli_clean_run_dir_with_all_files(tmp_path):
-    _run_dir(tmp_path, score={"droidtells": {"verdict": "review"}}, manifest={"run_id": "r"})
+    _run_dir(tmp_path, score={"droidtells": {"axes": {"virtual": {"verdict": "review"}}}}, manifest={"run_id": "r"})
     assert redact_main(["--check", str(tmp_path)]) == 0
 
 

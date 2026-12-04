@@ -1,4 +1,7 @@
-"""Mistyped, null and pathological values must never crash the scorer (C1) or score as nothing (I1)."""
+"""Mistyped, null and pathological values must never crash the scorer (C1) or score as nothing (I1).
+
+A malformed value is an Issue (status `malformed`) charged the family's malformed weight, never a SIGNAL.
+"""
 
 import json
 
@@ -36,8 +39,12 @@ def _text(data: dict) -> str:
     return json.dumps(data).replace(json.dumps(DEEP), "[" * depth + "]" * depth)
 
 
-def _codes(result):
-    return {f.code for f in result.findings}
+def _signal_codes(result):
+    return {s.code for fam in result.families.values() for s in fam.signals}
+
+
+def _issues(result, status):
+    return [(fam.family, i) for fam in result.families.values() for i in fam.issues if i.status == status]
 
 
 @pytest.mark.parametrize("key,value", MALFORMED + [("native.uname.machine", DEEP)], ids=IDS + ["deep"])
@@ -48,27 +55,32 @@ def test_malformed_value_never_crashes(tmp_path, key, value):
         report = load_report(path)
     except ReportError:
         return  # rejected by the schema with a clean error
-    assert "malformed_signal" in _codes(score_report(report))
+    result = score_report(report)
+    assert any(i.key == key for _, i in _issues(result, "malformed"))
+    assert "malformed_signal" not in _signal_codes(result)
 
 
 @pytest.mark.parametrize("key,value", MALFORMED, ids=IDS)
 def test_engine_flags_malformed_value_without_schema(key, value):
     # Report() skips the schema, as a caller building reports in code would.
     result = score_report(Report(_with(key, value)))
-    malformed = [f for f in result.findings if f.code == "malformed_signal"]
-    assert malformed and malformed[0].weight > 0
-    assert any(f.evidence.get("key") == key for f in malformed)
+    malformed = [(fam, i) for fam, i in _issues(result, "malformed") if i.key == key]
+    assert len(malformed) == 1  # charged once per key
+    fam, issue = malformed[0]
+    assert issue.weight == 2.0 and issue.detail == {"type": type(value).__name__}
+    assert result.families[fam].score > 0
+    assert "malformed_signal" not in _signal_codes(result)
 
 
-def test_rule_exception_becomes_malformed_signal(monkeypatch):
+def test_rule_exception_becomes_failed_issue(monkeypatch):
     def boom(report):
         raise ZeroDivisionError("x")
 
     monkeypatch.setattr(build_coherence, "evaluate", boom)
     result = score_report(parse_report(fixture("real-pixel-synthetic")))
-    (f,) = [f for f in result.findings if f.code == "malformed_signal"]
-    assert f.family == "build_coherence" and f.weight == 2.0 and f.consistency is False
-    assert f.evidence == {"rule": "build_coherence", "exception": "ZeroDivisionError"}
+    ((fam, issue),) = _issues(result, "failed")
+    assert fam == "build_coherence" and result.families[fam].outcome == "FAILED"
+    assert (issue.key, issue.weight, issue.detail) == ("rule:build_coherence", 2.0, {"exception": "ZeroDivisionError"})
 
 
 def test_malformed_signal_weight_per_family():
@@ -109,18 +121,19 @@ def test_schema_accepts_empty_translator_list_and_absent_null():
     parse_report(data)
 
 
-def test_engine_treats_null_fingerprint_as_absent():
+def test_engine_charges_null_fingerprint_as_malformed():
     result = score_report(Report(_with("build.fingerprint", None, "real-pixel-synthetic")))
-    assert "build.fingerprint" in result.absent
-    assert "malformed_signal" in _codes(result)
-    assert result.families == {"build_coherence": 3.0}  # absent 1.0 + malformed 2.0
-    assert result.verdict == "review"
+    fam = result.families["build_coherence"]
+    assert [(i.key, i.status, i.weight) for i in fam.issues] == [("build.fingerprint", "malformed", 2.0)]
+    assert fam.outcome == "INCONCLUSIVE" and fam.score == 2.0  # one charge per key: malformed, not also absent
+    assert result.axes["identity"].verdict == "review"
 
 
-def test_engine_treats_mistyped_abis_as_absent():
+def test_engine_charges_mistyped_abis_as_malformed():
     result = score_report(Report(_with("build.supported_abis", 5, "real-pixel-synthetic")))
-    assert "build.supported_abis" in result.absent
-    assert result.families["abi_translation"] == 3.0
+    fam = result.families["abi_translation"]
+    assert [(i.key, i.status) for i in fam.issues] == [("build.supported_abis", "malformed")]
+    assert fam.score == 2.0
 
 
 # --- C1(c): the CLI never prints a traceback ------------------------------------------------------
@@ -183,10 +196,11 @@ def test_cli_keeps_droidtells_result_when_adt_fails(monkeypatch, capsys, tmp_pat
     path.write_text(json.dumps(fixture("stock-avd36-universal")), encoding="utf-8")
     assert main([str(path), "--adt", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out["droidtells"]["verdict"] == "review" and out["adt"] == {"error": "ImportError: no ADT here"}
+    assert out["droidtells"]["axes"]["virtual"]["verdict"] == "review"
+    assert out["adt"] == {"error": "ImportError: no ADT here"}
     assert main([str(path), "--adt"]) == 0
     text = capsys.readouterr().out
-    assert "verdict: review" in text and "ADT error: ImportError: no ADT here" in text
+    assert "virtual: review" in text and "ADT error: ImportError: no ADT here" in text
 
 
 def test_value_types_mirror_the_schema():

@@ -31,6 +31,38 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
 - **Where (task 2):** `app/src/main/cpp/probes/props.cpp`, `NativeCollector.kt` (`KEYS`),
   `scorer/src/droidtells_score/report.py`, `schema/report-v1.schema.json`, `scorer/tests/test_report.py`.
 - **Verified (task 2):** see the task report for the pytest, validate, redact and Gradle runs.
+- **What (task 3):** reference policy v2 and the evidence model. `weights/v2.yaml` replaces `v1.yaml`
+  (default `load_weights("v2")`): axes `virtual` (`abi_translation`) and `identity` (`build_coherence`),
+  each with thresholds likely 4.0 / review 2.0 and its three verdicts; strength bands moderate 2.0 /
+  strong 3.0; the v1 caps, finding, absent and malformed weights unchanged; the five build coherence v2
+  findings added (`partition_identity_mismatch` 1.5, `partition_build_mismatch` 2.0,
+  `vendor_build_newer_than_system` 1.5, `partition_props_incoherent` 1.5, `release_sdk_mismatch` 2.5, all
+  consistency checks; no rule produces them yet). `partition_fingerprint_mismatch` stays until task 4.
+  A policy with a family in no axis, in two axes, or an axis family without a cap is rejected, and the
+  engine refuses a policy that lacks the family of a rule.
+  `score_report` now returns a `ScoreResult` with `policy_version`, one `AxisAssessment` per axis and one
+  `FamilyAssessment` per family (outcome, strength, score, cap, SIGNAL records, observations of every key
+  the family reads, an empty RESEARCH list, issues); `to_dict()` is JSON-ready and ordered by the policy.
+  Issues arise only from an absent-weighted key that is not present, a malformed key (once per key, the
+  family's malformed weight), or a raising rule (`failed`, outcome `FAILED`); any other absent or errored
+  key is an observation. Changed behaviour: a malformed value of an absent-weighted key is charged the
+  malformed weight only (v1 also added the absent weight, 3.0 instead of 2.0); it still costs more than
+  dropping the key. The CLI summary shows both axes (a stopgap until the renderer), `--json` prints the
+  new shape, and the lab run line shows `virtual <verdict> <score> | identity <verdict> <score> | ADT ...`
+  and records `policy_version` as the manifest's `weights_version`.
+- **Why (task 3):** design section 8.2 and 8.3: two questions, two assessments, and an evidence model in
+  which only SIGNALs move a family's assessment.
+- **Where (task 3):** `scorer/src/droidtells_score/weights/v2.yaml` (new), `weights/v1.yaml` (deleted),
+  `weights.py`, `engine.py`, `cli.py`, `scorer/tests/conftest.py` (report and score fixtures; `codes()`
+  reads SIGNALs), `test_engine.py`, `test_malformed.py`, `test_cli.py`, `lab/src/droidtells_lab/cli.py`,
+  `lab/tests/test_lab_cli.py`, `test_results.py`, `test_redact.py`; README scoring rules; design section
+  8.3 reworded to say exactly which keys raise issues (the code is the current state), and that strength
+  counts SIGNAL weight only. Committed `results/*/score.json` are untouched (task 7 re-scores them).
+- **Verified (task 3):** `pytest -q` 220 passed; `droidtells_score.cli validate results/*/report.json` all
+  six ok; `droidtells_lab.redact --check results` clean. Under v2 the stock `universal` AVD is
+  virtual `review` 4.0 / identity `consistent` 0.0, the stock `armOnly` AVD `likely_virtual` 4.0 /
+  `consistent` 0.0, and the four real-phone runs `likely_real` 0.0 / `consistent` 1.5
+  (`partition_fingerprint_mismatch`, `OBSERVED · WEAK`).
 
 ### Milestone 2 decisions and the M2a plan
 

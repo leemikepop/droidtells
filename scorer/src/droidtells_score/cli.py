@@ -31,10 +31,16 @@ def _validate(paths: list[str]) -> int:
 
 
 def _summary(result: dict, adt: dict | None) -> str:
-    lines = [
-        f"verdict: {result['verdict']}  score: {result['score']}  corroborated: {result['corroborated']}",
-        "families: " + (", ".join(f"{k}={v}" for k, v in result["families"].items()) or "-"),
-        "findings: " + (", ".join(f["code"] for f in result["findings"]) or "-"),
+    # Minimal two-axis summary; the presentation renderer (design section 8.3) replaces it.
+    fams = result["families"].values()
+    lines = [f"policy: {result['policy_version']}"]
+    lines += [f"{name}: {a['verdict']}  score: {a['score']}  corroborated: {a['corroborated']}"
+              for name, a in result["axes"].items()]
+    lines += [
+        "families: " + (", ".join(f"{f['family']}={f['outcome']}/{f['strength']} {f['score']}"
+                                  for f in fams) or "-"),
+        "signals: " + (", ".join(s["code"] for f in fams for s in f["signals"]) or "-"),
+        "issues: " + (", ".join(f"{i['key']} ({i['status']})" for f in fams for i in f["issues"]) or "-"),
     ]
     if adt is not None and "error" in adt:
         lines.append(f"ADT error: {adt['error']}")

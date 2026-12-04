@@ -137,7 +137,7 @@ def test_both_flavors_in_one_boot(env):
     assert any(d.endswith("-baseline-stock-armOnly-api36.0") for d in dirs)
 
 
-def test_results_content(env):
+def test_results_content(env, capsys):
     assert env["run"](["--image", "36.0", "--method", "baseline-stock", "--flavor", "armOnly"]) == 0
     (out,) = list(env["results"].iterdir())
     assert out.name.endswith("-baseline-stock-armOnly-api36.0")
@@ -145,7 +145,8 @@ def test_results_content(env):
     assert report == env["reports"]["io.leemikepop.droidtells.armonly"]
     score = json.loads((out / "score.json").read_text(encoding="utf-8"))
     assert set(score) == {"droidtells", "adt"}
-    assert score["droidtells"]["verdict"] == "likely_virtual"
+    assert score["droidtells"]["axes"]["virtual"]["verdict"] == "likely_virtual"
+    assert score["droidtells"]["axes"]["identity"]["verdict"] == "consistent"
     assert score["adt"]["offline"]["decision"] == "review"
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     method = yaml.safe_load((Path(__file__).parents[1] / "methods" / "baseline-stock" / "method.yaml")
@@ -157,8 +158,11 @@ def test_results_content(env):
                            "build_id": "BP22.250325.012",
                            "kernel_release": "6.12.23-android16-5-g0000000-ab13000000"}
     assert m["app"] == {"commit": "0123456789abcdef0123456789abcdef01234567", "dirty": False}
-    assert m["weights_version"] == score["droidtells"]["weights_version"]
+    assert m["weights_version"] == score["droidtells"]["policy_version"] == "v2"
     assert m["emulator_version"] == EMU_VERSION
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.startswith(f"{out.name}: virtual likely_virtual 4.0 | identity consistent 0.0 | ADT offline review ")
+               for line in lines)
 
 
 def test_dirty_tree_is_recorded(env):
@@ -204,8 +208,10 @@ def test_adt_failure_keeps_droidtells_result(env, monkeypatch, capsys, target):
     (out,) = list(env["results"].iterdir())
     score = json.loads((out / "score.json").read_text(encoding="utf-8"))
     assert score["adt"] == {"error": "ImportError: no ADT"}
-    assert score["droidtells"]["verdict"] in ("review", "likely_virtual", "likely_real")
-    assert "ADT error: ImportError: no ADT" in capsys.readouterr().out
+    assert score["droidtells"]["axes"]["virtual"]["verdict"] in ("review", "likely_virtual", "likely_real")
+    assert score["droidtells"]["axes"]["identity"]["verdict"] in ("likely_spoofed", "review", "consistent")
+    line = f"{out.name}: virtual review 4.0 | identity consistent 0.0 | ADT error: ImportError: no ADT"
+    assert line in capsys.readouterr().out.splitlines()
 
 
 # --- real-device path (--device) -------------------------------------------------------------

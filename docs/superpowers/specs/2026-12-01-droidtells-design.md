@@ -303,15 +303,21 @@ and a spoofed AVD is `likely_virtual` (or `review`) + `likely_spoofed`.
 ### 8.3 Evidence model (after the maintainer's TamperProbe)
 
 - **Family** (a TamperProbe "Detector"): the unit that gets one **Family Assessment** = outcome + strength.
-  - outcome `OBSERVED` (at least one SIGNAL), `NOT_OBSERVED` (the family's checks ran and found nothing),
-    `INCONCLUSIVE` (no SIGNAL, and a key the family reads is absent, errored or malformed), `FAILED` (a rule
-    of the family raised).
-  - strength `NONE` / `WEAK` / `MODERATE` / `STRONG` from the family's capped score and the bands in the
-    weights file; `NONE` unless `OBSERVED`.
+  - outcome `OBSERVED` (at least one SIGNAL), `NOT_OBSERVED` (the family's checks ran and found nothing,
+    and it has no issue), `INCONCLUSIVE` (no SIGNAL, and the family has an issue), `FAILED` (a rule of the
+    family raised).
+  - strength `NONE` / `WEAK` / `MODERATE` / `STRONG` from the family's capped SIGNAL weight (issues do not
+    count) and the bands in the weights file; `NONE` unless `OBSERVED`. The family's score, which the axis
+    sums, is its SIGNAL and issue weights together, capped.
 - **Records** inside a family: `SIGNAL` (a finding; carries its weight and strength; the only kind that
   moves the assessment), `OBSERVATION` (the values the family's checks read; context), `RESEARCH` (data-only
-  checks with no weight). **Issues**: keys that were absent, errored or malformed (they keep their absent or
-  malformed weights in the reference policy, so dropping a field stays costly).
+  checks with no weight). **Issues** arise only from (a) a key that has an absent weight in the reference
+  policy and is not present (absent, errored or missing from the report; charged its absent weight, so
+  dropping a field stays costly), (b) a key the family reads whose value is present but null or of the
+  wrong type (malformed; charged the family's malformed weight once per key), and (c) a rule of the family
+  that raised (failed; charged the malformed weight). Any other key the family reads that is absent or
+  errored is an OBSERVATION with that status, not an issue: genuine phones lack optional properties, and an
+  empty read is `absent`, never a finding (`docs/notes/partition-rule-firmware-study.md`).
 - The **Raw Report** (what the app collects) and the **Reference Policy** (weights, caps, thresholds,
   `weights/v2.yaml`) stay separate; every output names the policy version.
 - **Presentation**: a summary with both axes (verdict, score against threshold, policy version), then one
