@@ -17,7 +17,6 @@ findings:
   fingerprint_unparseable:        {family: build_coherence, weight: 1.5, consistency: true}
   fingerprint_incoherent:         {family: build_coherence, weight: 2.5, consistency: true}
   first_api_after_sdk:            {family: build_coherence, weight: 3.0, consistency: true}
-  partition_fingerprint_mismatch: {family: build_coherence, weight: 1.5, consistency: true}
   partition_identity_mismatch:    {family: build_coherence, weight: 1.5, consistency: true}
   partition_build_mismatch:       {family: build_coherence, weight: 2.0, consistency: true}
   vendor_build_newer_than_system: {family: build_coherence, weight: 1.5, consistency: true}

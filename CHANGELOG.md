@@ -63,6 +63,36 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   virtual `review` 4.0 / identity `consistent` 0.0, the stock `armOnly` AVD `likely_virtual` 4.0 /
   `consistent` 0.0, and the four real-phone runs `likely_real` 0.0 / `consistent` 1.5
   (`partition_fingerprint_mismatch`, `OBSERVED · WEAK`).
+- **What (task 4):** build coherence v2. `partition_fingerprint_mismatch` is removed (rule, `v2.yaml`,
+  tests) and replaced by the five rules of the firmware study: `partition_identity_mismatch`,
+  `partition_build_mismatch`, `vendor_build_newer_than_system`, `partition_props_incoherent`,
+  `release_sdk_mismatch`, ported from `tools/firmware/evaluate.py` (where the plan's wording differed, the
+  script was followed: an id is AOSP-format only when every `-`-separated part is, and a codename release
+  maps to its platform level, with SDK or SDK+1 accepted for `release_sdk_mismatch`). New helpers
+  `fingerprint.release_api_levels` and `fingerprint.is_aosp_build_id`. `KEYS` lists every property the
+  rules read (the new fingerprints, device props, split ids, vendor release, `release_or_codename`).
+  `fingerprint_incoherent` changed (coordinator ruling D): it no longer compares `build.release` when the
+  fingerprint's release is a codename (a preview build: the OnePlus `Baklava` row reports `15` there),
+  and a present `ro.build.version.release_or_codename` must equal the fingerprint's release.
+  Cleanups from the task 3 review: the design names `weights/v2.yaml` instead of `v1.yaml`, the KEYS
+  comments describe the v2 `malformed` issue, and an unused test fixture parameter is gone.
+- **Why (task 4):** the v1 rule fired on 58 of 96 genuine builds and on every real-phone report; the new
+  set fires on none (design section 8.5).
+- **Where (task 4):** `scorer/src/droidtells_score/fingerprint.py`, `rules/build_coherence.py`,
+  `rules/abi_translation.py` (comment), `weights/v2.yaml`, `scorer/tests/test_build_coherence_v2.py` (new),
+  `test_fingerprint.py`, `test_rules.py`, `test_engine.py`; `docs/notes/partition-rule-firmware-study.md`
+  ("Rules (implemented in M2a)", the preview case, the dataset now committed); design sections 5.1 and 5.3
+  (`weights/v2.yaml`). README's results paragraph and the committed `score.json` files still describe the
+  v1 rule until task 7 re-scores them.
+- **Verified (task 4):** `pytest -q` 256 passed, including the gate that no genuine firmware row and no
+  committed report produces a `build_coherence` finding; `droidtells_score.cli validate
+  results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean;
+  `python -I tools/firmware/evaluate.py --repo . --out-dir <tmp>` reports the proposed set on 0 genuine
+  rows; the scorer's rules and `evaluate.py`'s `PROPOSED` rules give identical findings on all 5592 inputs
+  of that script (genuine rows, observed phones, stock images, every spoof scenario over every base).
+  Re-scored (not committed): all six reports are identity `consistent` 0.0 with `build_coherence`
+  `NOT_OBSERVED` (the four real-phone runs were `consistent` 1.5); virtual unchanged (stock `universal`
+  `review` 4.0, stock `armOnly` `likely_virtual` 4.0, phones `likely_real` 0.0).
 
 ### Milestone 2 decisions and the M2a plan
 

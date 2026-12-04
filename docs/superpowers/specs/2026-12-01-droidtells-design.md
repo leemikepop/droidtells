@@ -96,7 +96,7 @@ droidtells/
   app/                 Android app (Kotlin, Compose) + src/main/cpp (C++17, CMake)
                        flavors: universal (arm64-v8a + x86_64), armOnly (arm64-v8a only)
   scorer/              Python package droidtells_score: schema validation, scoring, ADT adapter, CLI
-    src/droidtells_score/weights/v1.yaml   weights and family caps (versioned, package data)
+    src/droidtells_score/weights/v2.yaml   reference policy: weights, family caps, axes (versioned, package data)
   third_party/adt/     risk.py, fields.py, features.py and what they import (pinned commit, LICENSE)
   lab/
     methods/<id>/      method.yaml + apply.sh + revert.sh (+ config files)
@@ -147,8 +147,8 @@ page in `docs/`):
   1.2–1.5× the family's largest single weight); `absent` has its own weight, so dropping fields is not
   a free bypass; corroboration: the top verdict needs at least two families, or one family plus one
   consistency check; negative signals can cancel.
-- Weights live in `weights/v1.yaml`; reports and scores record the weights version, so old reports can
-  be rescored.
+- Weights live in `weights/v2.yaml` (the reference policy); reports and scores record the weights
+  version, so old reports can be rescored.
 - Calibration: weights are tuned so that every real-device report scores `likely_real` and the stock AVD
   scores `likely_virtual`; the real-device reports are regression fixtures.
 - `--adt`: an adapter turns the report into the flat dict and `FeatureSnapshot` that ADT's

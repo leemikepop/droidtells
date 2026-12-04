@@ -164,7 +164,7 @@ def test_identity_axis_corroborates_with_two_signals_and_a_consistency_check():
     assert r["axes"]["virtual"]["verdict"] == "likely_real"
 
 
-def test_observations_list_every_key_the_family_reads(stock_universal):
+def test_observations_list_every_key_the_family_reads():
     data = fixture("stock-avd36-universal")
     del data["signals"]["prop.ro.odm.build.fingerprint"]
     r = _score(data)
@@ -220,7 +220,7 @@ def test_policy_v2_values():
         spec = w.findings[code]
         assert (spec.family, spec.weight, spec.consistency) == ("build_coherence", weight, True)
     assert w.findings["fingerprint_incoherent"].weight == 2.5
-    assert w.findings["partition_fingerprint_mismatch"].weight == 1.5  # removed in Task 4
+    assert "partition_fingerprint_mismatch" not in w.findings  # replaced by build coherence v2
     assert w.absent["build.fingerprint"].weight == 1.0 and w.absent["native.compiled_abi"].weight == 0.5
     assert all(s.weight == 2.0 for s in w.malformed.values())
 

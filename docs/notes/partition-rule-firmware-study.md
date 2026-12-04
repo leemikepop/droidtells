@@ -15,7 +15,9 @@ Study of 2026-12-04 to replace `partition_fingerprint_mismatch`, which fires on 
   fingerprints were reconstructed and are unverified.
 - Also checked: the six committed reports, the values read over adb on both phones, and the stock
   API 33–37.0 `google_apis_playstore` AVD images.
-- The dataset is not committed yet (the dumps state no licence; see the open decision in the changelog).
+- The dataset (property values only, no firmware files) is committed under `data/firmware/` with its tooling
+  in `tools/firmware/`; `scorer/tests/test_build_coherence_v2.py` requires that no row produces a
+  `build_coherence` finding.
 
 ## What genuine devices look like
 
@@ -41,15 +43,31 @@ Study of 2026-12-04 to replace `partition_fingerprint_mismatch`, which fires on 
 - 14 builds use non-AOSP build ids (Sony software versions, Motorola, Fairphone).
 - Since SDK 35, `ro.board.api_level` uses `YYYYMM` (202404 = 35, 202504 = 36, 202604 = 37).
 
-## Proposed rules (replace the v1 rule)
+## Rules (implemented in M2a)
 
-| Rule | Logic | Suggested weight |
+These replace the v1 rule in `scorer/src/droidtells_score/rules/build_coherence.py` (weights in
+`weights/v2.yaml`); `tools/firmware/evaluate.py` is the reference implementation, and the scorer's rules
+give the same findings on all its inputs (genuine rows, observed phones, stock images, synthetic spoofs).
+"Claimed" means the parsed `build.fingerprint`; device and brand comparisons ignore case; a partition
+fingerprint that does not parse is skipped; an absent property is never a finding.
+
+| Rule | Logic | Weight |
 | :--- | :--- | :--- |
-| `partition_identity_mismatch` | the claimed device must match the device of a vendor/odm/vendor_dlkm fingerprint, or `ro.product.{vendor,odm}.device` with the same brand | 1.5 |
+| `partition_identity_mismatch` | the claimed device must match the device of a vendor/odm/vendor_dlkm fingerprint, or `ro.product.{vendor,odm}.device` while every such fingerprint has the claimed brand (Sony); silent when none is present | 1.5 |
 | `partition_build_mismatch` | system/system_ext/product fingerprint release must equal the claimed release, and their id must equal it when the id is AOSP-format | 2.0 |
-| `vendor_build_newer_than_system` | no vendor-side release may be newer than the claimed release (older is normal) | 1.5 |
-| `partition_props_incoherent` | `ro.{system,system_ext,product}.build.id` equal the claimed id when it is AOSP-format (needs new properties) | 1.5 |
-| `release_sdk_mismatch` | the fingerprint's release must map to `SDK_INT` (12 → 31/32; codenames → SDK or SDK+1) | 2.5 |
+| `vendor_build_newer_than_system` | no vendor/odm/vendor_dlkm/odm_dlkm/system_dlkm fingerprint release and no `ro.vendor.build.version.release` may be newer than the claimed release (older is normal) | 1.5 |
+| `partition_props_incoherent` | `ro.{system,system_ext,product}.build.id` equal the claimed id when it is AOSP-format | 1.5 |
+| `release_sdk_mismatch` | the fingerprint's release must map to `SDK_INT` (10 → 29, 11 → 30, 12 → 31/32, n ≥ 13 → n + 20; codenames → SDK or SDK+1) | 2.5 |
+
+An AOSP-format id is one whose every `-`-separated part matches `^[A-Z][A-Z0-9]{3}\.\d{6}\.\d{3}(\.[A-Z0-9]+)?$`
+(Sony vendor ids join two). Release strings below 10 map to nothing and are not checked.
+
+**Preview builds.** An Android preview (the OnePlus `Baklava` row in the dataset) puts the platform codename
+in the fingerprint's release and the last stable release in `ro.build.version.release` (`15`), and still
+reports the previous `SDK_INT` (35) until the SDK is final. So `release_sdk_mismatch` accepts the codename's
+level or the one before it, and `fingerprint_incoherent` does not compare `build.release` with a codename
+release; instead, when `ro.build.version.release_or_codename` is present, it must equal the fingerprint's
+release (a mismatch is part of the `fingerprint_incoherent` evidence).
 
 `ro.vendor.api_level` greater than what `ro.product.first_api_level` implies never happens on firmware but
 does on the rooted Pixel 7: evidence of tampering, so it belongs to `spoof_traces` if anywhere.
@@ -59,21 +77,25 @@ does on the rooted Pixel 7: evidence of tampering, so it belongs to `spoof_trace
 | | Genuine firmware (96) | Real phones and stock AVDs |
 | :--- | :--- | :--- |
 | v1 `partition_fingerprint_mismatch` | 58 false positives | fires on all four real-phone reports |
-| proposed set | **0** | **0** |
+| M2a rules (above) | **0** | **0** |
+
+Re-run with `python -I tools/firmware/evaluate.py --repo . --out-dir <dir>` (its `PROPOSED SET` line); the
+scorer's own gate is `scorer/tests/test_build_coherence_v2.py`, which also covers `fingerprint_incoherent`.
 
 Synthetic spoofs (98 targets over 6 AVD bases, 588 cases): rewriting only `ro.build.*`/`ro.product.*` is
 caught in 588/588; also rewriting the partition fingerprints, about 97% with the new properties (v1: 68%).
 A fully consistent rewrite onto an AVD of the same Android release is not caught by `build_coherence`
 (about 21% missed); that case is left to `spoof_traces` and the hardware families.
 
-## Properties to collect
+## Properties collected for these rules (M2a)
 
 `ro.system_ext.build.fingerprint`, `ro.vendor_dlkm.build.fingerprint`, `ro.odm_dlkm.build.fingerprint`,
 `ro.system_dlkm.build.fingerprint`, `ro.product.vendor.device`, `ro.product.odm.device`,
 `ro.system.build.id`, `ro.system_ext.build.id`, `ro.product.build.id`, `ro.vendor.build.version.release`,
 `ro.vendor.build.id`, `ro.board.api_level`, `ro.board.first_api_level`, `ro.vendor.api_level`,
 `ro.build.version.release_or_codename`. Not app-readable: `ro.bootimage.*`, `ro.odm.build.id` and most other
-`ro.odm.build.*`. An empty read is `absent`, never a finding.
+`ro.odm.build.*`. An empty read is `absent`, never a finding. The rules do not read `ro.vendor.build.id`
+or the board and vendor API levels yet; reports carry them for later rules.
 
 ## Limitations
 
