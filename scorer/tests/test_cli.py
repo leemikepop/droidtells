@@ -72,3 +72,15 @@ def test_cli_render_error_is_one_line_exit_2(capsys, monkeypatch):
     assert main([str(FIX / "stock-avd36-armonly.json")]) == 2
     err = capsys.readouterr().err
     assert err.startswith("error:") and "policy" in err and "Traceback" not in err
+
+
+def test_cli_deeply_nested_evidence_is_one_line_exit_2(capsys, monkeypatch):
+    import droidtells_score.cli as cli
+    from test_render import _nested, score_with_evidence
+
+    score = score_with_evidence({"a": _nested()})
+    monkeypatch.setattr(cli, "score_report", lambda r: type("R", (), {"to_dict": lambda self: score})())
+    for flag in ([], ["--markdown"]):
+        assert main([str(FIX / "stock-avd36-armonly.json"), *flag]) == 2
+        err = capsys.readouterr().err
+        assert err.startswith("error:") and err.count("\n") == 1 and "Traceback" not in err

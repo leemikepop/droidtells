@@ -14,6 +14,9 @@ import json
 import unicodedata
 
 
+MAX_VALUE = 500  # characters of one rendered value
+
+
 class RenderError(ValueError):
     """The input is not a v2 score dict (no policy version, axes and families)."""
 
@@ -21,7 +24,10 @@ class RenderError(ValueError):
 def _flat(value: object) -> str:
     """One line of text for any value: strings as they are, nested values as compact JSON-ish text."""
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
-    return " ".join("".join(" " if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text).split())
+    text = "".join(" " if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c
+                   for c in text if unicodedata.category(c) != "Cf")  # Cf: bidi overrides, zero-width
+    text = " ".join(text.split())
+    return text if len(text) <= MAX_VALUE else text[:MAX_VALUE] + "…"
 
 
 def _cell(value: object) -> str:
@@ -93,8 +99,10 @@ def render_text(score: dict, adt: dict | None = None) -> str:
                 lines.append(f"  observations: {len(fam['observations'])}")
                 if fam.get("research"):
                     lines.append(f"  research: {len(fam['research'])}")
-    except (KeyError, TypeError, AttributeError) as e:
-        raise RenderError(f"malformed policy v2 score: {_flat(e)}") from None
+    except RenderError:
+        raise
+    except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as e:
+        raise RenderError(f"malformed policy v2 score: {type(e).__name__}") from None
     return "\n".join(lines)
 
 
@@ -108,7 +116,7 @@ def render_markdown(score: dict, *, run_id: str | None = None, adt: dict | None 
     try:
         out = [f"# droidtells: {_cell(run_id)}" if run_id is not None else "# droidtells score", ""]
         out += _table(["axis", "verdict", "score / likely"],
-                      [[_cell(n), _code(a["verdict"]), _versus(a)] for n, a in score["axes"].items()])
+                      [[_cell(n), _code(a["verdict"]), _cell(_versus(a))] for n, a in score["axes"].items()])
         out += [f"Reference policy {_cell(score['policy_version'])}", ""]
         for line in _adt_lines(adt):
             out += [_cell(line), ""]
@@ -116,24 +124,29 @@ def render_markdown(score: dict, *, run_id: str | None = None, adt: dict | None 
             out += [f"## {_cell(name)}", ""]
             for fam in _families(score, axis):
                 out += [f"### {_cell(fam['family'])}  {_cell(fam['outcome'])} · {_cell(fam['strength'])}  "
-                        f"{_num(fam['score'])} / {_num(fam['cap'])}", ""]
+                        f"{_cell(_num(fam['score']))} / {_cell(_num(fam['cap']))}", ""]
                 if fam["signals"]:
                     out += _table(["signal", "strength", "weight", "evidence"],
-                                  [[_cell(s["code"]), _cell(s["strength"]), _num(s["weight"]), _cell(s["evidence"])]
+                                  [[_cell(s["code"]), _cell(s["strength"]), _cell(_num(s["weight"])), _cell(s["evidence"])]
                                    for s in fam["signals"]])
                 if fam["issues"]:
                     out += _table(["issue", "status", "weight", "detail"],
-                                  [[_cell(i["key"]), _cell(i["status"]), _num(i["weight"]), _cell(i["detail"])]
+                                  [[_cell(i["key"]), _cell(i["status"]), _cell(_num(i["weight"])), _cell(i["detail"])]
                                    for i in fam["issues"]])
                 if not fam["signals"] and not fam["issues"]:
                     out += ["No signals or issues.", ""]
-                if fam.get("research"):
-                    out += [f"Research records: {len(fam['research'])}", ""]
                 obs = fam["observations"]
                 out += [f"<details><summary>Observations ({len(obs)})</summary>", ""]
                 out += _table(["key", "status", "value"],
                               [[_cell(o["key"]), _cell(o["status"]), _cell(o["value"])] for o in obs])
                 out += ["</details>", ""]
-    except (KeyError, TypeError, AttributeError) as e:
-        raise RenderError(f"malformed policy v2 score: {_flat(e)}") from None
+                research = fam.get("research") or []
+                if research:
+                    out += [f"<details><summary>Research ({len(research)})</summary>", ""]
+                    out += _table(["record"], [[_cell(r)] for r in research])
+                    out += ["</details>", ""]
+    except RenderError:
+        raise
+    except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as e:
+        raise RenderError(f"malformed policy v2 score: {type(e).__name__}") from None
     return "\n".join(out)

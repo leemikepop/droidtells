@@ -120,6 +120,10 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
 - **Verified (task 5):** `pytest -q` 280 passed; `droidtells_score.cli validate results/*/report.json` all six
   ok; `droidtells_lab.redact --check results` clean; the CLI's text and Markdown output for the stock
   `armOnly` run were read by eye (see the task report).
+  Hardening after review: Markdown shows RESEARCH records in a collapsed `Research (N)` table; every
+  rendered value is capped at 500 characters, Unicode format characters (bidi overrides, zero-width) are
+  dropped, score and weight cells are escaped, and a value that cannot be rendered (for example nested
+  too deeply) is a `RenderError`, one `error:` line and exit 2. Verified: `pytest -q` 287 passed.
 
 ### Milestone 2 decisions and the M2a plan
 

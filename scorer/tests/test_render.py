@@ -72,3 +72,53 @@ def test_v1_score_is_rejected():
         render_text({"verdict": "review", "score": 4.0})
     with pytest.raises(RenderError, match="policy"):
         render_text("nope")
+
+
+def test_markdown_neutralises_links_and_images():
+    md = render_markdown(score_with_evidence({"a": "[x](javascript:alert(1))", "b": "![](http://e.test/p.png)"}))
+    assert "](" not in md.replace("\\](", "") and "\\[x\\]" in md and "!\\[\\]" in md
+
+
+def test_bidi_and_zero_width_characters_are_dropped():
+    score = score_with_evidence({"a": "ab‮cd​ef"})
+    assert "abcdef" in render_markdown(score) and "abcdef" in render_text(score)
+
+
+def test_long_values_are_capped():
+    score = score_with_evidence({"a": "x" * 600})
+    for out in (render_markdown(score), render_text(score)):
+        assert "x" * 600 not in out and "…" in out
+
+
+def test_non_numeric_score_cells_are_escaped():
+    score = score_with_evidence({"a": 1})
+    score["families"]["build_coherence"]["score"] = "<b>|"
+    md = render_markdown(score)
+    assert "<b>" not in md and "&lt;b&gt;\\|" in md
+
+
+def _nested(n: int = 5000) -> object:
+    deep: object = "x"
+    for _ in range(n):
+        deep = [deep]
+    return deep
+
+
+def test_deeply_nested_evidence_is_a_render_error():
+    for render in (render_markdown, render_text):
+        with pytest.raises(RenderError, match="policy"):
+            render(score_with_evidence({"a": _nested()}))
+
+
+def _research_score() -> dict:
+    score = score_with_evidence({"a": 1})
+    score["families"]["build_coherence"]["research"] = [{"note": "r|<i>"}]
+    return score
+
+
+def test_markdown_renders_research_records_collapsed():
+    md = render_markdown(_research_score())
+    assert "<details><summary>Research (1)</summary>" in md and md.count("<details>") == 2
+    assert "<i>" not in md and "r\\|&lt;i&gt;" in md
+    assert "Research (" not in render_markdown(score_with_evidence({"a": 1}))
+    assert "research: 1" in render_text(_research_score())
