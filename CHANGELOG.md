@@ -25,7 +25,9 @@ are at the end of the entry (task 7).
   `scorer/tests/firmware.py`, `scorer/tests/test_firmware_dataset.py`, `.gitignore` (`firmware-work/`).
   The scripts keep their logic; hard-coded paths became `--work-dir`, `--repo`, `--data-dir`, `--out-dir`.
 - **Verified:** `python -I tools/firmware/evaluate.py --repo .` reproduces the study's `eval_summary.txt` and
-  `eval_genuine.csv` byte for byte; the dataset test passes (see the commands in the task report).
+  `eval_genuine.csv` byte for byte (the proposed rules fire on 0 of 96 genuine builds, the v1 rule on 58);
+  `pytest` passed including the 4 dataset tests; `droidtells_score.cli validate results/*/report.json` all
+  ok; `droidtells_lab.redact --check results` clean.
 - **Follow-ups:** later tasks type the new properties in the schema and collector, port `evaluate.py`'s rules
   into the scorer, and add their lines here.
 - **What (task 2):** the collector reads the 15 properties build coherence v2 needs (system_ext, vendor_dlkm,
@@ -160,6 +162,11 @@ are at the end of the entry (task 7).
   AGENTS.md "Build and test": adds the `rescore --check` step; the results rule changes from "never edit a
   report or score by hand" to "scores and summaries are regenerated only with `droidtells-score rescore` when
   the policy changes (design 8.4); reports and manifests are never edited" (maintainer decision, 2026-12-04).
+  Hardening: `rescore` refuses (one `<run>: refusing symlink ...` line, exit 2, other runs still processed,
+  also under `--check`) a run directory that is a symlink or resolves outside the results directory, and a
+  `report.json`, `manifest.json`, `score.json` or `summary.md` that is a symlink, so a contributed
+  `results/` cannot redirect a write. `.gitattributes` sets `results/** text eol=lf` so `rescore --check`
+  compares equal on Windows checkouts with autocrlf.
 - **Why (task 7):** the results policy of design section 8.4: committed scores must be reproducible from the
   reports and current under the policy, and CI must fail when they are not.
 - **Where (task 7):** `scorer/src/droidtells_score/{rescore,cli}.py`, `scorer/tests/test_rescore.py`,

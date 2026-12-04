@@ -2,6 +2,8 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 from droidtells_score.cli import main
 from droidtells_score.rescore import rescore_run
 
@@ -81,3 +83,52 @@ def test_serialisation_matches_lab_dump(tmp_path):
     assert b"\r" not in raw and b"\r" not in (root / RUN / "summary.md").read_bytes()
     assert (root / RUN / "summary.md").read_bytes() == summary.encode("utf-8")
     assert set(score) == {"droidtells", "adt"}
+
+
+# --- symlink refusal -------------------------------------------------------------------------------
+
+OTHER = "20261201T120147Z-baseline-stock-armOnly-api36.0"
+
+
+def _symlink(link, target, is_dir=False):
+    try:
+        link.symlink_to(target, target_is_directory=is_dir)
+    except (OSError, NotImplementedError):
+        pytest.skip("cannot create symlinks here")
+
+
+def _two_runs(base):
+    root = _copy(base)
+    shutil.copytree(RESULTS / OTHER, root / OTHER)
+    return root
+
+
+@pytest.mark.parametrize("check", [False, True])
+@pytest.mark.parametrize("name", ["score.json", "summary.md", "report.json"])
+def test_symlinked_file_is_refused(tmp_path, capsys, name, check):
+    root = _two_runs(tmp_path)
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    link = root / RUN / name
+    link.unlink(missing_ok=True)
+    _symlink(link, victim)
+    args = ["rescore", str(root)] + (["--check"] if check else [])
+    assert main(args) == 2
+    err = capsys.readouterr().err
+    assert f"{RUN}: " in err and "symlink" in err and "Traceback" not in err
+    assert victim.read_text(encoding="utf-8") == "keep"
+    if not check:
+        assert (root / OTHER / "summary.md").exists()
+
+
+def test_symlinked_run_dir_is_refused(tmp_path, capsys):
+    root = _two_runs(tmp_path)
+    outside = tmp_path / "outside"
+    shutil.copytree(RESULTS / RUN, outside)
+    shutil.rmtree(root / RUN)
+    _symlink(root / RUN, outside, is_dir=True)
+    before = {p.name: p.read_bytes() for p in outside.iterdir()}
+    assert main(["rescore", str(root)]) == 2
+    assert f"{RUN}: " in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in outside.iterdir()} == before
+    assert (root / OTHER / "summary.md").exists()

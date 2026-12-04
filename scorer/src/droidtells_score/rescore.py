@@ -32,6 +32,19 @@ def rescore_run(run_dir: Path) -> tuple[dict, str]:
     return {"droidtells": result, "adt": adt}, render_markdown(result, run_id=run_id, adt=adt)
 
 
+class SymlinkRefused(Exception):
+    pass
+
+
+def _refuse_symlinks(run_dir: Path, root: Path) -> None:
+    """Never read or write through a symlink: a contributed results/ must not redirect a write."""
+    if run_dir.is_symlink() or not run_dir.resolve().is_relative_to(root):
+        raise SymlinkRefused(f"refusing symlink or path outside the results directory: {run_dir.name}")
+    for name in ("report.json", "manifest.json", "score.json", "summary.md"):
+        if (run_dir / name).is_symlink():
+            raise SymlinkRefused(f"refusing symlink {name}")
+
+
 def _read(path: Path) -> bytes | None:
     try:
         return path.read_bytes()
@@ -43,11 +56,14 @@ def rescore_all(results_dir: Path, check: bool, err) -> int:
     """Rescore every run under `results_dir`. Exit code: 0 ok, 1 stale (check), 2 unreadable run."""
     status = 0
     stale: list[str] = []
-    for run_dir in sorted(p for p in Path(results_dir).iterdir() if p.is_dir()):
+    results_dir = Path(results_dir)
+    root = results_dir.resolve()
+    for run_dir in sorted(p for p in results_dir.iterdir() if p.is_dir()):
         try:
+            _refuse_symlinks(run_dir, root)
             score, summary = rescore_run(run_dir)
         except Exception as e:  # one line per bad run, keep going
-            text = " ".join((str(e) if isinstance(e, OSError) else f"{type(e).__name__}: {e}").split())
+            text = " ".join((str(e) if isinstance(e, (OSError, SymlinkRefused)) else f"{type(e).__name__}: {e}").split())
             print(f"{run_dir.name}: {text[:300]}", file=err)
             status = 2
             continue
