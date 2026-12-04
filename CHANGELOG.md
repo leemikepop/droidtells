@@ -6,7 +6,11 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 ### Milestone 2a: evidence model, two axes, build coherence v2
 
-Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their lines here.
+Branch `feat/m2a-evidence-model`. One entry for the milestone; the bullets are grouped by implementation
+task (1 to 7, in order). Overall: **What** is the evidence model, the two axes (`virtual`, `identity`),
+build coherence v2 and the rescore command; **Why** is that the v1 partition rule gave every real phone a
+false 1.5 and one verdict mixed two questions; **Where** and **Verified** are per task below; **Follow-ups**
+are at the end of the entry (task 7).
 
 - **What (task 1):** the genuine-firmware property dataset (96 builds, 89 devices) and the study tooling are
   committed. `scorer/tests/firmware.py` loads the rows and turns each into a schema-valid report
@@ -30,7 +34,9 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   type and schema. `ro.bootimage.*` and `ro.odm.build.*` ids are not read: apps cannot read them.
 - **Where (task 2):** `app/src/main/cpp/probes/props.cpp`, `NativeCollector.kt` (`KEYS`),
   `scorer/src/droidtells_score/report.py`, `schema/report-v1.schema.json`, `scorer/tests/test_report.py`.
-- **Verified (task 2):** see the task report for the pytest, validate, redact and Gradle runs.
+- **Verified (task 2):** `pytest` passed, `droidtells_score.cli validate results/*/report.json` all ok,
+  `droidtells_lab.redact --check results` clean, and `./gradlew testUniversalDebugUnitTest
+  testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD SUCCESSFUL.
 - **What (task 3):** reference policy v2 and the evidence model. `weights/v2.yaml` replaces `v1.yaml`
   (default `load_weights("v2")`): axes `virtual` (`abi_translation`) and `identity` (`build_coherence`),
   each with thresholds likely 4.0 / review 2.0 and its three verdicts; strength bands moderate 2.0 /
@@ -93,8 +99,8 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   `test_fingerprint.py`, `test_rules.py`, `test_engine.py`, `test_firmware_dataset.py`,
   `scorer/tests/firmware.py`; `docs/notes/partition-rule-firmware-study.md` ("Rules (implemented in M2a)",
   the preview case, the dataset now committed, known gaps under Limitations); design sections 5.1 and 5.3
-  (`weights/v2.yaml`). README's results paragraph and the committed `score.json` files still describe the
-  v1 rule until task 7 re-scores them.
+  (`weights/v2.yaml`). README's results paragraph and the committed `score.json` files described the
+  v1 rule until task 7 re-scored them.
 - **Verified (task 4):** `pytest -q` 268 passed, including the gate that no genuine firmware row and no
   committed stock-AVD or real-phone report produces a `build_coherence` finding; `droidtells_score.cli validate
   results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean;
@@ -137,6 +143,39 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   Committed `results/` are untouched (task 7 re-scores them).
 - **Verified (task 6):** `pytest -q` 294 passed; `droidtells_score.cli validate results/*/report.json` all
   six ok; `droidtells_lab.redact --check results` clean.
+- **What (task 7):** `droidtells-score rescore <results-dir> [--check]` (new `rescore.py`) regenerates each
+  run's `score.json` (`{"droidtells": <v2 result>, "adt": <ADT>}`) and `summary.md` (Markdown rendering,
+  heading names the run id from `manifest.json`) from its `report.json`, with the same serialisation as the
+  lab (the lab's `_dump` and summary writer now call the shared `dump_json_text` / `write_text`, so the two
+  cannot drift). `--check` writes nothing and exits 1 naming every run whose files differ or are missing;
+  an unreadable run is one `<run_id>: <error>` line and exit 2 while the other runs are still processed.
+  The six committed runs were re-scored with it: `score.json` rewritten, `summary.md` added; `report.json`
+  and `manifest.json` byte-unchanged (the manifests keep `weights_version: v1`, which records what scored
+  them at the time). Verdict pairs now: stock AVD `universal` virtual `review` 4.0 / identity `consistent`
+  0.0; stock AVD `armOnly` `likely_virtual` 4.0 / `consistent` 0.0; all four real-phone runs `likely_real`
+  0.0 / `consistent` 0.0 with `build_coherence` `NOT_OBSERVED` (they were 1.5 under v1). CI runs
+  `droidtells-score rescore results --check` after the report validation. README: two-axis scorer, family
+  assessment, policy v2, rescore, results table with `virtual` and `identity` columns linking each
+  `summary.md`, and the "1.5 is a false positive" paragraph replaced by a pointer to the firmware note.
+  AGENTS.md "Build and test": adds the `rescore --check` step; the results rule changes from "never edit a
+  report or score by hand" to "scores and summaries are regenerated only with `droidtells-score rescore` when
+  the policy changes (design 8.4); reports and manifests are never edited" (maintainer decision, 2026-12-04).
+- **Why (task 7):** the results policy of design section 8.4: committed scores must be reproducible from the
+  reports and current under the policy, and CI must fail when they are not.
+- **Where (task 7):** `scorer/src/droidtells_score/{rescore,cli}.py`, `scorer/tests/test_rescore.py`,
+  `lab/src/droidtells_lab/results.py`, `.github/workflows/ci.yml`, `results/*/score.json` and new
+  `results/*/summary.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`.
+- **Verified (task 7, whole branch):** `python -m pytest -q` 300 passed (the new tests for rescore:
+  idempotent, `--check` names a stale run and writes nothing, missing `summary.md` is stale, a bad run exits 2
+  and the others are still written, LF and the lab's JSON serialisation); `droidtells_score.cli validate
+  results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean (now includes the six
+  `summary.md`); `droidtells_score.cli rescore results --check` exit 0 after the refresh; `git diff --stat`
+  of the results commit touches only `results/*/score.json` and adds `results/*/summary.md`; `./gradlew
+  testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD
+  SUCCESSFUL.
+- **Follow-ups:** M2b (GPU, sensors, hardware), M2c (spoof traces, negative signals) and M2d (calibration)
+  per design section 8.6. Re-running the Xiaomi 12 baseline after milestone 2 needs the maintainer's
+  approval first (AGENTS.md: nothing on a real phone without it).
 
 ### Milestone 2 decisions and the M2a plan
 

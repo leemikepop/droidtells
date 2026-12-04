@@ -53,6 +53,7 @@ def test_check_names_stale_run_and_writes_nothing(tmp_path, capsys):
 
 def test_check_flags_missing_summary(tmp_path, capsys):
     root = _copy(tmp_path)
+    (root / RUN / "summary.md").unlink(missing_ok=True)
     assert main(["rescore", str(root), "--check"]) == 1
     assert RUN in capsys.readouterr().err
     assert not (root / RUN / "summary.md").exists()

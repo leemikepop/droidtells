@@ -8,50 +8,48 @@ is a work in progress.
 
 ## Status
 
-Milestone 1 (skeleton). Done: the collector app (Java and native probes, two flavors), the host-side
+Milestone 1 (skeleton) and milestone 2a (evidence model, two axes, build coherence v2). Done: the collector app (Java and native probes, two flavors), the host-side
 scorer with an offline port of the ADT reference scoring for comparison, and the lab that runs a method on
 a throwaway AVD or a real device and records `results/<run-id>/`. Only the `baseline-stock` (AVD, no root)
 and `baseline-real` (unmodified real device) methods run so far, plus `real-rooted`, which only labels a
 real device its owner has rooted; the root and spoofing methods, and the method-by-detection-family
 matrix, are later milestones.
 
-## Milestone 1 results
+## Results
 
 Six committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
 `google_apis_playstore` x86_64 AVD, `baseline-real` on a stock, bootloader-locked Xiaomi 12 (HyperOS
 `OS3.0.3.0.VLCTWXM`, Android 15), and `real-rooted` on a Pixel 7 (Android 17, `CP3A.261005.002.A1`) whose
-owner runs a custom kernel with KernelSU, SUSFS and hiding/spoofing modules:
+owner runs a custom kernel with KernelSU, SUSFS and hiding/spoofing modules. Scores are under reference
+policy v2 (two axes, verdict and score each); each run's `summary.md` has the full family assessment.
 
-| Target | Method | Flavor | droidtells | ADT offline | Results |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| AVD API 36.0 | `baseline-stock` | `universal` | `review`, 4.0 | `review`, 4.0 | [`results/20261201T120143Z-baseline-stock-universal-api36.0`](results/20261201T120143Z-baseline-stock-universal-api36.0) |
-| AVD API 36.0 | `baseline-stock` | `armOnly` | `likely_virtual`, 4.0 | `review`, 4.0 | [`results/20261201T120147Z-baseline-stock-armOnly-api36.0`](results/20261201T120147Z-baseline-stock-armOnly-api36.0) |
-| Xiaomi 12 | `baseline-real` | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261203T160926Z-baseline-real-universal-2201123g`](results/20261203T160926Z-baseline-real-universal-2201123g) |
-| Xiaomi 12 | `baseline-real` | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261203T160927Z-baseline-real-armOnly-2201123g`](results/20261203T160927Z-baseline-real-armOnly-2201123g) |
-| Pixel 7 | `real-rooted` | `universal` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155518Z-real-rooted-universal-pixel-7`](results/20261201T155518Z-real-rooted-universal-pixel-7) |
-| Pixel 7 | `real-rooted` | `armOnly` | `likely_real`, 1.5 | `low_risk`, 0 | [`results/20261201T155519Z-real-rooted-armOnly-pixel-7`](results/20261201T155519Z-real-rooted-armOnly-pixel-7) |
+| Target | Method | Flavor | virtual | identity | ADT offline | Results |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| AVD API 36.0 | `baseline-stock` | `universal` | `review`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120143Z-baseline-stock-universal-api36.0/summary.md`](results/20261201T120143Z-baseline-stock-universal-api36.0/summary.md) |
+| AVD API 36.0 | `baseline-stock` | `armOnly` | `likely_virtual`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md`](results/20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md) |
+| Xiaomi 12 | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160926Z-baseline-real-universal-2201123g/summary.md`](results/20261203T160926Z-baseline-real-universal-2201123g/summary.md) |
+| Xiaomi 12 | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160927Z-baseline-real-armOnly-2201123g/summary.md`](results/20261203T160927Z-baseline-real-armOnly-2201123g/summary.md) |
+| Pixel 7 | `real-rooted` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261201T155518Z-real-rooted-universal-pixel-7/summary.md`](results/20261201T155518Z-real-rooted-universal-pixel-7/summary.md) |
+| Pixel 7 | `real-rooted` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261201T155519Z-real-rooted-armOnly-pixel-7/summary.md`](results/20261201T155519Z-real-rooted-armOnly-pixel-7/summary.md) |
 
 The Pixel 7 runs were first committed as `baseline-real` on a "stock" Pixel 7. That label was wrong: the
 phone was rooted at the time, and the runs were relabelled `real-rooted` on 2026-12-04 (only the run id
 and the manifest's `method` changed; report and score are as recorded).
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
-translator library) belongs to one signal family, so droidtells stays at `review`. On `armOnly` the native
-library is compiled for arm64-v8a and runs through the native bridge, and the `isa_kernel_mismatch`
-consistency check (arm64-v8a against an `x86_64` `uname`) adds a finding, and the
+translator library) belongs to one signal family, so the `virtual` axis stays at `review`. On `armOnly`
+the native library is compiled for arm64-v8a and runs through the native bridge, and the
+`isa_kernel_mismatch` consistency check (arm64-v8a against an `x86_64` `uname`) adds a finding, and the
 verdict is `likely_virtual`. ADT's offline view, which here only has its hardware-coherence family to work
 with, gives `review` for both. `libndk_translation.so` is also mapped in the `universal` process, which
 runs no translated code; see [docs/notes/ndk-translation-observations.md](docs/notes/ndk-translation-observations.md).
 
 On both phones the two flavors report identical signals, as a real arm64 device should, and both are
-`likely_real`. The 1.5 on each is a false positive from `partition_fingerprint_mismatch`, which compares
-the brand and device of every partition fingerprint with `ro.build.fingerprint`. Vendors build the system
-image once for many devices: the Pixel 7's `/system/build.prop` itself reads
-`google/generic_system_google/generic`, and the Xiaomi 12's system and product partitions read
-`qti/missi/missi` and `Xiaomi/cupid/missi`. The rule has to be redesigned in milestone 2, with these runs
-as regression fixtures; see [docs/notes/real-device-observations.md](docs/notes/real-device-observations.md).
-The rooted Pixel 7 also shows what milestone 1 does not see yet: its kernel release is spoofed and a
-module lowers `ro.product.first_api_level` (details in the same note).
+`likely_real` and `consistent`. Milestone 1 scored these runs 1.5 from a false positive of its partition
+rule; milestone 2a replaced that rule (see
+[docs/notes/partition-rule-firmware-study.md](docs/notes/partition-rule-firmware-study.md)). The rooted
+Pixel 7 also shows what the scorer does not see yet: its kernel release is spoofed and a module lowers
+`ro.product.first_api_level` (details in [docs/notes/real-device-observations.md](docs/notes/real-device-observations.md)).
 
 ## Build
 
@@ -74,9 +72,15 @@ pip install -e ".[dev]"
 pytest
 droidtells-score validate results/*/report.json
 droidtells-score --adt path/to/report.json
+droidtells-score --adt --markdown path/to/report.json
+droidtells-score rescore results --check
 ```
 
-Scoring rules, in short (reference policy in `scorer/src/droidtells_score/weights/v2.yaml`):
+`rescore <results-dir>` regenerates every run's `score.json` and `summary.md` from its `report.json`
+under the current policy (reports and manifests are never touched); with `--check` it writes nothing and
+exits 1 listing the runs that are out of date, which CI enforces.
+
+Scoring rules, in short (reference policy v2 in `scorer/src/droidtells_score/weights/v2.yaml`):
 
 - Two axes, each scored from its own families only: `virtual` (`abi_translation`; `likely_virtual` /
   `review` / `likely_real`) and `identity` (`build_coherence`; `likely_spoofed` / `review` /
@@ -106,7 +110,7 @@ installed. The API 33 image has no arm64 support, so `--image 33` runs only the 
 default) and rejects `armOnly`. Ports 5600 and 5601 (`--port` and the next one) must be free.
 `--device` runs on a connected real device with USB debugging and starts no emulator; it refuses
 `emulator-*` serials. Use `--method baseline-real` only for an unmodified device (no root, nothing
-loaded at run time) and `--method real-rooted` for a device its owner has rooted. Each run writes `report.json`, `score.json` and `manifest.json` to
+loaded at run time) and `--method real-rooted` for a device its owner has rooted. Each run writes `report.json`, `score.json`, `summary.md` and `manifest.json` to
 `results/<run-id>/`; the manifest records the file name and SHA-256 of the APK that ran.
 
 `--device` leaves the debug APKs it installed on the phone. To remove them:
@@ -125,7 +129,7 @@ value or of the `error` message that looks like an IMEI, a MAC address or an e-m
 too. The touched signal keys are listed in the report's `redactions` field. The adb serial is used only
 to talk to the device and appears in no result file or run id. CI runs
 `python -m droidtells_lab.redact --check results` on the committed results: it scans every `*.json`
-under the given directories (`report.json`, `score.json`, `manifest.json`), checks identifier signals
+under the given directories (`report.json`, `score.json`, `manifest.json`) and `summary.md`, checks identifier signals
 in reports and every string for the patterns above, and exits 1 on a finding and 2 when a directory is
 missing or holds no `report.json`.
 
