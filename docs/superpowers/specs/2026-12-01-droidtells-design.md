@@ -272,3 +272,76 @@ No deadline; the full scope is built in order.
 - Method upstreams: Enginex0/resetprop-rs, Seyud/device_faker, osm0sis/PlayIntegrityFork,
   eltavine/Duck-ToolBox, Dr-TSNG/ZygiskNext, PerformanC/ReZygisk, JingMatrix/NeoZygisk,
   snake-4/Zygisk-Assistant
+
+## 8. Milestone 2 amendments (2026-12-04)
+
+Decided by the maintainer after the milestone 2 research (`docs/notes/avd-gpu-sensors-hardware.md`,
+`docs/notes/property-area-spoof-traces.md`, `docs/notes/partition-rule-firmware-study.md`). Where this
+section and sections 1–6 disagree, this section wins.
+
+### 8.1 Catalog
+
+- `device-faker` is removed from the v1 matrix: its releases are arm64-only and cannot load into an x86_64
+  AVD's zygote. The README says why. droidtells does not build x86_64 ports of spoofing tools (anti-goal).
+- `pif-custom-props` becomes `pif-scripts`: only PlayIntegrityFork's boot scripts (resetprop of boot-state
+  properties, delete and compact) run on the AVD; its Zygisk part acts only in GMS/Play Store processes and
+  is ARM-only.
+
+### 8.2 Two questions, two assessments
+
+The scorer answers the two questions of section 1 separately; there is no single overall verdict.
+
+| Axis | Question | Families | Verdicts |
+| :--- | :--- | :--- | :--- |
+| `virtual` | Does the app run on an emulator? | `abi_translation`, `gpu`, `sensors`, `hardware_specs`, `negative` | `likely_virtual` / `review` / `likely_real` |
+| `identity` | Was the device identity spoofed? | `build_coherence`, `spoof_traces` | `likely_spoofed` / `review` / `consistent` |
+
+Each axis keeps the v1 scoring model (per-family caps, absent weights, corroboration, thresholds), counting
+only its own families. A real phone with a spoofed identity is therefore `likely_real` + `likely_spoofed`,
+and a spoofed AVD is `likely_virtual` (or `review`) + `likely_spoofed`.
+
+### 8.3 Evidence model (after the maintainer's TamperProbe)
+
+- **Family** (a TamperProbe "Detector"): the unit that gets one **Family Assessment** = outcome + strength.
+  - outcome `OBSERVED` (at least one SIGNAL), `NOT_OBSERVED` (the family's checks ran and found nothing),
+    `INCONCLUSIVE` (no SIGNAL, and a key the family reads is absent, errored or malformed), `FAILED` (a rule
+    of the family raised).
+  - strength `NONE` / `WEAK` / `MODERATE` / `STRONG` from the family's capped score and the bands in the
+    weights file; `NONE` unless `OBSERVED`.
+- **Records** inside a family: `SIGNAL` (a finding; carries its weight and strength; the only kind that
+  moves the assessment), `OBSERVATION` (the values the family's checks read; context), `RESEARCH` (data-only
+  checks with no weight). **Issues**: keys that were absent, errored or malformed (they keep their absent or
+  malformed weights in the reference policy, so dropping a field stays costly).
+- The **Raw Report** (what the app collects) and the **Reference Policy** (weights, caps, thresholds,
+  `weights/v2.yaml`) stay separate; every output names the policy version.
+- **Presentation**: a summary with both axes (verdict, score against threshold, policy version), then one
+  card per family grouped by axis, showing `OUTCOME · STRENGTH`; SIGNALs and issues are shown in full,
+  OBSERVATION and RESEARCH records collapsed (`<details>` in Markdown). The same structure is printed by the
+  CLI, written to `results/<run-id>/summary.md`, and summarised in the README results table. The app keeps
+  scoring off the device; an in-app view of the raw evidence grouped by family is milestone 2b.
+
+### 8.4 Results policy
+
+`score.json` holds the score under the current default reference policy. When the policy version changes,
+every committed report is re-scored by `droidtells-score rescore` in the same change (reports are the
+record; scores are derived and reproducible; old scores stay in git history). CI checks that every committed
+`score.json` and `summary.md` match a fresh re-score.
+
+### 8.5 Build coherence v2
+
+`partition_fingerprint_mismatch` is replaced by the five rules of
+`docs/notes/partition-rule-firmware-study.md` (`partition_identity_mismatch`, `partition_build_mismatch`,
+`vendor_build_newer_than_system`, `partition_props_incoherent`, `release_sdk_mismatch`), and the collector
+reads the properties that note lists. The 96-build firmware dataset is committed under `data/firmware/` with
+its tooling (not the downloaded firmware files) and is a regression fixture: no genuine build may produce a
+`build_coherence` finding.
+
+### 8.6 Milestone 2 split
+
+- **M2a**: evidence model, two axes, reference policy v2, presentation, rescore tool; build coherence v2
+  with the new properties and the firmware fixture.
+- **M2b**: collectors and rules for `gpu`, `sensors`, `hardware_specs` (with `devices/` entries for the
+  Pixel 7 and Xiaomi 12), and the in-app evidence view.
+- **M2c**: `spoof_traces` (property-area reader and the checks ranked in the research note) and `negative`.
+- **M2d**: calibration against the stock AVD and the real phones, Xiaomi 12 baseline re-run on a verified
+  clean boot.
