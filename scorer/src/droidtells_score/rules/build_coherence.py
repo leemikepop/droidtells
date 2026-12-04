@@ -63,7 +63,8 @@ def _int(report: Report, key: str) -> int | None:
 
 
 def _is_codename(release: str) -> bool:
-    return not release[:1].isdigit()
+    """A known platform codename (exact, case-sensitive); any other non-numeric release is not one."""
+    return release in CODENAMES
 
 
 def _levels(release: str) -> frozenset[int] | None:
@@ -87,11 +88,18 @@ def _partition_fps(report: Report, parts: tuple[str, ...]) -> dict[str, tuple[st
 def _fingerprint_incoherent(report: Report, parsed: dict[str, str]) -> dict:
     diff = {}
     for field, key in _FIELDS.items():
-        # A preview build puts the codename in the fingerprint and the last stable release in
-        # Build.VERSION.RELEASE; release_or_codename carries the codename then.
-        if field == "release" and _is_codename(parsed["release"]):
-            continue
         b = _str(report, key)
+        if field == "release":
+            release = parsed["release"]
+            # A preview build puts a known codename in the fingerprint and the last stable release in
+            # Build.VERSION.RELEASE; release_or_codename carries the codename then.
+            if _is_codename(release):
+                continue
+            # Any other release must be one that maps to an SDK level; arbitrary text would otherwise
+            # silence the release and SDK checks.
+            if release_api_levels(release) is None:
+                diff[field] = {"fingerprint": release, "build": b, "reason": "unrecognised release"}
+                continue
         if b is not None and b != parsed[field]:
             diff[field] = {"fingerprint": parsed[field], "build": b}
     roc = _str(report, _RELEASE_OR_CODENAME)

@@ -60,14 +60,18 @@ fingerprint that does not parse is skipped; an absent property is never a findin
 | `release_sdk_mismatch` | the fingerprint's release must map to `SDK_INT` (10 → 29, 11 → 30, 12 → 31/32, n ≥ 13 → n + 20; codenames → SDK or SDK+1) | 2.5 |
 
 An AOSP-format id is one whose every `-`-separated part matches `^[A-Z][A-Z0-9]{3}\.\d{6}\.\d{3}(\.[A-Z0-9]+)?$`
-(Sony vendor ids join two). Release strings below 10 map to nothing and are not checked.
+(Sony vendor ids join two). Release strings below 10 map to no SDK level, so the release rules skip them
+(and a claimed release below 10 is an unrecognised release, see below).
 
 **Preview builds.** An Android preview (the OnePlus `Baklava` row in the dataset) puts the platform codename
 in the fingerprint's release and the last stable release in `ro.build.version.release` (`15`), and still
 reports the previous `SDK_INT` (35) until the SDK is final. So `release_sdk_mismatch` accepts the codename's
 level or the one before it, and `fingerprint_incoherent` does not compare `build.release` with a codename
-release; instead, when `ro.build.version.release_or_codename` is present, it must equal the fingerprint's
-release (a mismatch is part of the `fingerprint_incoherent` evidence).
+release; instead, when `ro.build.version.release_or_codename` is present (it is optional), it must equal the
+fingerprint's release (a mismatch is part of the `fingerprint_incoherent` evidence). Only the known platform
+codenames count (exact spelling: `Q` … `Baklava`, `CinnamonBun`); a fingerprint release that is neither one of
+them nor a numeric release that maps to an SDK level (`foo`, `baklava`, `9`) is itself `fingerprint_incoherent`
+(`reason: unrecognised release`), so arbitrary text there cannot switch the release and SDK checks off.
 
 `ro.vendor.api_level` greater than what `ro.product.first_api_level` implies never happens on firmware but
 does on the rooted Pixel 7: evidence of tampering, so it belongs to `spoof_traces` if anywhere.

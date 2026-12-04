@@ -71,9 +71,13 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   maps to its platform level, with SDK or SDK+1 accepted for `release_sdk_mismatch`). New helpers
   `fingerprint.release_api_levels` and `fingerprint.is_aosp_build_id`. `KEYS` lists every property the
   rules read (the new fingerprints, device props, split ids, vendor release, `release_or_codename`).
-  `fingerprint_incoherent` changed (coordinator ruling D): it no longer compares `build.release` when the
-  fingerprint's release is a codename (a preview build: the OnePlus `Baklava` row reports `15` there),
-  and a present `ro.build.version.release_or_codename` must equal the fingerprint's release.
+  `fingerprint_incoherent` changed (coordinator rulings D and D2): it no longer compares `build.release`
+  when the fingerprint's release is a known platform codename (an exact key of `fingerprint.CODENAMES`,
+  e.g. `Baklava`; a preview build such as the OnePlus `Baklava` row reports `15` there); a fingerprint
+  release that is neither a known codename nor a numeric release that maps to an SDK level (`foo`,
+  `baklava`) is itself a finding (`reason: unrecognised release`), so arbitrary text cannot silence the
+  release and SDK checks; a present `ro.build.version.release_or_codename` (optional) must equal the
+  fingerprint's release.
   Cleanups from the task 3 review: the design names `weights/v2.yaml` instead of `v1.yaml`, the KEYS
   comments describe the v2 `malformed` issue, and an unused test fixture parameter is gone.
 - **Why (task 4):** the v1 rule fired on 58 of 96 genuine builds and on every real-phone report; the new
@@ -84,7 +88,7 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   ("Rules (implemented in M2a)", the preview case, the dataset now committed); design sections 5.1 and 5.3
   (`weights/v2.yaml`). README's results paragraph and the committed `score.json` files still describe the
   v1 rule until task 7 re-scores them.
-- **Verified (task 4):** `pytest -q` 256 passed, including the gate that no genuine firmware row and no
+- **Verified (task 4):** `pytest -q` 260 passed (256 before the ruling D2 fix), including the gate that no genuine firmware row and no
   committed report produces a `build_coherence` finding; `droidtells_score.cli validate
   results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean;
   `python -I tools/firmware/evaluate.py --repo . --out-dir <tmp>` reports the proposed set on 0 genuine

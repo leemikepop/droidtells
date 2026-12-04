@@ -154,6 +154,39 @@ def test_release_or_codename_must_match_the_fingerprint_release():
                       {"release_or_codename": {"fingerprint": "Baklava", "prop": "16"}})]
 
 
+def _with_release(fp_release: str, build_release: str) -> list:
+    row = _row(XIAOMI12)
+    row["ro.build.fingerprint"] = row["ro.build.fingerprint"].replace(":15/", f":{fp_release}/")
+    row["ro.build.version.release"] = build_release
+    return evaluate(row_to_report(row))
+
+
+@pytest.mark.parametrize("build_release", ["foo", "15"])
+def test_unrecognised_fingerprint_release_is_incoherent(build_release):
+    found = dict(_with_release("foo", build_release))
+    assert found["fingerprint_incoherent"] == {
+        "release": {"fingerprint": "foo", "build": build_release, "reason": "unrecognised release"}}
+
+
+def test_unrecognised_release_without_build_release_is_incoherent():
+    row = _row(XIAOMI12)
+    row["ro.build.fingerprint"] = row["ro.build.fingerprint"].replace(":15/", ":foo/")
+    row["ro.build.version.release"] = ""
+    found = dict(evaluate(row_to_report(row)))
+    assert found["fingerprint_incoherent"] == {
+        "release": {"fingerprint": "foo", "build": None, "reason": "unrecognised release"}}
+
+
+def test_only_known_codenames_skip_the_release_comparison():
+    row = _row(PREVIEW)
+    assert row["ro.build.version.release"] == "15"
+    assert evaluate(row_to_report(row)) == []
+    row["ro.build.fingerprint"] = row["ro.build.fingerprint"].replace(":Baklava/", ":baklava/")
+    found = dict(evaluate(row_to_report(row)))
+    assert found["fingerprint_incoherent"] == {
+        "release": {"fingerprint": "baklava", "build": "15", "reason": "unrecognised release"}}
+
+
 def test_numeric_release_is_still_compared():
     row = _row(XIAOMI12)
     row["ro.build.version.release"] = "14"
