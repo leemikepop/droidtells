@@ -79,6 +79,31 @@ def test_unknown_source_is_rejected():
         parse_report(data)
 
 
+NEW_BUILD_PROPS = [
+    "ro.system_ext.build.fingerprint", "ro.vendor_dlkm.build.fingerprint",
+    "ro.odm_dlkm.build.fingerprint", "ro.system_dlkm.build.fingerprint",
+    "ro.product.vendor.device", "ro.product.odm.device",
+    "ro.system.build.id", "ro.system_ext.build.id", "ro.product.build.id",
+    "ro.vendor.build.version.release", "ro.vendor.build.id",
+    "ro.board.api_level", "ro.board.first_api_level", "ro.vendor.api_level",
+    "ro.build.version.release_or_codename",
+]
+
+
+@pytest.mark.parametrize("name", NEW_BUILD_PROPS)
+def test_new_build_props_are_typed_strings(name):
+    from droidtells_score.report import VALUE_TYPES
+
+    key = f"prop.{name}"
+    assert VALUE_TYPES[key] == "string"
+    data = fixture("stock-avd36-universal")
+    data["signals"][key] = {"status": "present", "value": 34, "source": "native"}
+    with pytest.raises(ReportError, match=key):
+        parse_report(data)
+    data["signals"][key] = {"status": "present", "value": "34", "source": "native"}
+    assert parse_report(data).value(key) == "34"
+
+
 def test_present_empty_string_is_rejected():
     data = fixture("stock-avd36-universal")
     data["signals"]["build.brand"] = {"status": "present", "value": "", "source": "java"}

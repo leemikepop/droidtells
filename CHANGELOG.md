@@ -24,6 +24,13 @@ Branch `feat/m2a-evidence-model`. Later tasks of the milestone append their line
   `eval_genuine.csv` byte for byte; the dataset test passes (see the commands in the task report).
 - **Follow-ups:** later tasks type the new properties in the schema and collector, port `evaluate.py`'s rules
   into the scorer, and add their lines here.
+- **What (task 2):** the collector reads the 15 properties build coherence v2 needs (system_ext, vendor_dlkm,
+  odm_dlkm, system_dlkm fingerprints; vendor/odm device; system, system_ext, product, vendor build ids;
+  vendor release; board and vendor API levels; `release_or_codename`). They are typed strings in the report
+  type and schema. `ro.bootimage.*` and `ro.odm.build.*` ids are not read: apps cannot read them.
+- **Where (task 2):** `app/src/main/cpp/probes/props.cpp`, `NativeCollector.kt` (`KEYS`),
+  `scorer/src/droidtells_score/report.py`, `schema/report-v1.schema.json`, `scorer/tests/test_report.py`.
+- **Verified (task 2):** see the task report for the pytest, validate, redact and Gradle runs.
 
 ### Milestone 2 decisions and the M2a plan
 
