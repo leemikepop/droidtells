@@ -178,7 +178,7 @@ are at the end of the entry (task 7).
 - **Where (task 7):** `scorer/src/droidtells_score/{rescore,cli}.py`, `scorer/tests/test_rescore.py`,
   `lab/src/droidtells_lab/results.py`, `.github/workflows/ci.yml`, `results/*/score.json` and new
   `results/*/summary.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`.
-- **Verified (task 7, whole branch):** `python -m pytest -q` 310 passed (the new tests for rescore:
+- **Verified (task 7, whole branch):** `python -m pytest -q` 311 passed (the new tests for rescore:
   idempotent, `--check` names a stale run and writes nothing, missing `summary.md` is stale, a bad run exits 2
   and the others are still written, LF and the lab's JSON serialisation); `droidtells_score.cli validate
   results/*/report.json` all six ok; `droidtells_lab.redact --check results` clean (now includes the six
@@ -201,7 +201,7 @@ are at the end of the entry (task 7).
   and `docs/notes/partition-rule-firmware-study.md` say the table must be extended when a new Android
   preview ships (a genuine beta phone on an unlisted codename scores `fingerprint_incoherent` 2.5).
   Where: `scorer/src/droidtells_score/{rescore,render,fingerprint}.py`, `scorer/tests/test_rescore.py`,
-  `README.md`, `docs/notes/partition-rule-firmware-study.md`. Verified: `pytest -q` 310 passed.
+  `README.md`, `docs/notes/partition-rule-firmware-study.md`. Verified: `pytest -q` 311 passed.
 - **Follow-ups:** M2b (GPU, sensors, hardware), M2c (spoof traces, negative signals) and M2d (calibration)
   per design section 8.6. Re-running the Xiaomi 12 baseline after milestone 2 needs the maintainer's
   approval first (AGENTS.md: nothing on a real phone without it).
