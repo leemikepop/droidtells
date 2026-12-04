@@ -288,6 +288,79 @@ def test_preview_row_without_the_column_is_tolerated():
     assert evaluate(rep) == []
 
 
+# --- ruling J: a read release_or_codename that yields no usable string fires; a missing key is tolerated -----
+
+ROC = "prop.ro.build.version.release_or_codename"
+
+
+def _codename_report(stock_universal, signal):
+    rep = _s1(stock_universal, "Baklava")
+    data = copy.deepcopy(rep.raw)
+    data["signals"].pop(ROC, None)
+    if signal is not None:
+        data["signals"][ROC] = signal
+    return parse_report(data)
+
+
+@pytest.mark.parametrize("signal", [
+    {"status": "error", "error": "read failed", "source": "native"},
+    {"status": "absent", "source": "native"},
+])
+def test_codename_with_unusable_release_or_codename_fires(stock_universal, signal):
+    found = dict(evaluate(_codename_report(stock_universal, signal)))
+    assert found["fingerprint_incoherent"] == {"release_or_codename": {
+        "fingerprint": "Baklava", "prop": None, "reason": "codename without release_or_codename"}}
+
+
+def test_codename_with_missing_release_or_codename_key_is_tolerated(stock_universal):
+    assert "fingerprint_incoherent" not in dict(evaluate(_codename_report(stock_universal, None)))
+
+
+def test_codename_with_matching_release_or_codename_has_no_roc_finding(stock_universal):
+    found = dict(evaluate(_codename_report(stock_universal, _present("Baklava"))))
+    assert "fingerprint_incoherent" not in found
+
+
+# --- ruling K: the device-prop exemption needs both props equal to the claimed device ----------------------
+
+def _pixel_over_stock_avd(stock_universal, *props):
+    """S1-style spoof: a Pixel identity (brand google, as the AVD) over the stock AVD, device props set to the
+    claimed device for the named props only."""
+    data = copy.deepcopy(stock_universal.raw)
+    avd_fp = stock_universal.value("prop.ro.vendor.build.fingerprint")
+    brand, rest = avd_fp.split("/", 1)
+    fp = f"{brand}/tokay/tokay:{avd_fp.split(':', 1)[1]}"
+    for key in ("build.fingerprint", "prop.ro.build.fingerprint"):
+        data["signals"][key] = _present(fp)
+    data["signals"]["build.device"] = _present("tokay")
+    for prop in props:
+        data["signals"][f"prop.ro.product.{prop}.device"] = _present("tokay")
+    return parse_report(data)
+
+
+def test_one_rewritten_device_prop_does_not_silence_identity_mismatch(stock_universal):
+    for prop in ("vendor", "odm"):
+        codes = {c for c, _ in evaluate(_pixel_over_stock_avd(stock_universal, prop))}
+        assert "partition_identity_mismatch" in codes, prop
+
+
+def test_both_rewritten_device_props_are_a_known_gap(stock_universal):
+    # Known gap (docs/notes/partition-rule-firmware-study.md): the vendor fingerprints still name the AVD, but
+    # the brand matches and both props carry the claimed device, so the exemption applies.
+    codes = {c for c, _ in evaluate(_pixel_over_stock_avd(stock_universal, "vendor", "odm"))}
+    assert "partition_identity_mismatch" not in codes
+
+
+def test_lenovo_row_without_vendor_fingerprints_is_silent():
+    rows = [r for r in load_rows() if r["ro.product.brand"].lower() in ("motorola", "lenovo")
+            and not any(r.get(f"ro.{p}.build.fingerprint") for p in ("vendor", "odm", "vendor_dlkm"))]
+    assert rows
+    for row in rows:
+        rep = row_to_report(row)
+        assert rep.value("prop.ro.product.vendor.device") and rep.value("prop.ro.product.odm.device")
+        assert evaluate(rep) == []
+
+
 def test_vendor_older_than_system_is_normal():
     # GRF: the vendor image is frozen at an older release; same device
     data = fixture("real-pixel-synthetic")

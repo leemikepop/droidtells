@@ -113,17 +113,21 @@ def _fingerprint_incoherent(report: Report, parsed: dict[str, str]) -> dict:
 
 def _codename_unconfirmed(report: Report) -> bool:
     """A preview build sets release_or_codename to its codename (SDK 30 and later). A collector that read the
-    property and found it empty contradicts a codename fingerprint; a report without the key at all (an older
+    property (the key is in the report) and got no usable string (absent, error, or a value that is not a
+    non-empty string) contradicts a codename fingerprint; a report without the key at all (an older
     collector) is tolerated."""
-    sig = report.signal(_RELEASE_OR_CODENAME)
+    if report.signal(_RELEASE_OR_CODENAME) is None:
+        return False
     sdk = _int(report, "build.sdk_int")
-    return sig is not None and sig.status == "absent" and sdk is not None and sdk >= 30
+    return sdk is not None and sdk >= 30 and _str(report, _RELEASE_OR_CODENAME) is None
 
 
 def _identity_mismatch(report: Report, claimed: dict[str, str]) -> dict | None:
     """The claimed device must be carried by the vendor side: some vendor/odm/vendor_dlkm fingerprint has it,
-    or ro.product.{vendor,odm}.device has it and every such fingerprint has the claimed brand (Sony puts the
-    model code in the device props and the codename in the fingerprints)."""
+    or BOTH ro.product.vendor.device and ro.product.odm.device are present and equal it and every such
+    fingerprint has the claimed brand (Sony puts the model code in the device props and the codename in the
+    fingerprints; some Motorola/Lenovo builds have no vendor-side fingerprint). One prop alone is not enough:
+    rewriting a single prop would silence the rule."""
     vf = _partition_fps(report, _IDENTITY_PARTS)
     props = {key: v for key in _IDENTITY_PROPS if (v := _str(report, f"prop.{key}")) is not None}
     if not vf and not props:
@@ -131,7 +135,8 @@ def _identity_mismatch(report: Report, claimed: dict[str, str]) -> dict | None:
     device, brand = claimed["device"].lower(), claimed["brand"].lower()
     if any(p["device"].lower() == device for _, p in vf.values()):
         return None
-    if any(v.lower() == device for v in props.values()) and all(p["brand"].lower() == brand for _, p in vf.values()):
+    if (len(props) == len(_IDENTITY_PROPS) and all(v.lower() == device for v in props.values())
+            and all(p["brand"].lower() == brand for _, p in vf.values())):
         return None
     return {**{part: v for part, (v, _) in vf.items()}, **props}
 

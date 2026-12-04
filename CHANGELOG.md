@@ -4,6 +4,34 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 ## 2026-12-04
 
+### M2a follow-up: platform-independent nesting bound and two rule fixes
+
+Branch `fix/m2a-hardening`.
+
+- **What:** (1) The renderers refuse a value nested deeper than 64 levels with a `RenderError`
+  ("malformed policy v2 score: nesting deeper than 64"), checked by an iterative walk before serialising;
+  the `RecursionError` catch stays as a second line of defence. (2) `build_coherence`: a codename
+  fingerprint (SDK 30 and later) whose `release_or_codename` key is in the report but is `absent` or
+  `error` now fires `fingerprint_incoherent`; only a report without the key is tolerated. (3)
+  `partition_identity_mismatch`: the device-prop exemption now needs both `ro.product.vendor.device` and
+  `ro.product.odm.device` present and equal to the claimed device (and the brand check as before).
+- **Why:** CI on `main` failed after the M2a merge: `test_deeply_nested_evidence_is_a_render_error` and
+  `test_cli_deeply_nested_evidence_is_one_line_exit_2` relied on `json.dumps` raising `RecursionError` for
+  5000-deep input, which Python 3.13 on Linux does not (it passed on Windows). Rulings I, J and K close
+  two detection bypasses: an `error` read of `release_or_codename` was tolerated like a missing key, and
+  rewriting only `ro.product.vendor.device` silenced the partition identity rule.
+- **Where:** `scorer/src/droidtells_score/render.py`, `scorer/src/droidtells_score/rules/build_coherence.py`,
+  `scorer/tests/test_render.py`, `scorer/tests/test_build_coherence_v2.py`,
+  `docs/notes/partition-rule-firmware-study.md` (known gaps; the scorer rule is now stricter than
+  `tools/firmware/evaluate.py` A3, which is unchanged).
+- **Verified:** `python -m pytest -q`: 319 passed, including the genuine-firmware gate
+  (`test_no_genuine_firmware_build_produces_a_signal`); `droidtells_score.cli validate results/*/report.json`
+  all ok; `droidtells_score.cli rescore results --check` exit 0 (the six committed scores unchanged);
+  `droidtells_lab.redact --check results` exit 0. The new tests fail on the previous code (nesting bound, `error`
+  read, single-prop rewrite) and pass now. The CI run on Linux is to be checked after merging.
+- **Follow-ups:** a spoof that rewrites both device props to the claimed device and keeps the brand still
+  passes `partition_identity_mismatch` while the vendor fingerprints name the AVD (known gap, study note).
+
 ### Milestone 2a: evidence model, two axes, build coherence v2
 
 Branch `feat/m2a-evidence-model`. One entry for the milestone; the bullets are grouped by implementation
