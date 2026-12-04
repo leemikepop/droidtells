@@ -29,7 +29,11 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 - **Verified:** documentation only. The plan's expected verdicts were checked against the committed
   `score.json` files (stock AVD `review`/`likely_virtual` at 4.0 from `abi_translation`; all four real-phone
   runs at 1.5 from the replaced partition rule only).
-- **Follow-ups:** M2a implementation after the maintainer reviews the plan.
+- **Decisions (maintainer, 2026-12-04):** plan approved; the `AGENTS.md` results rule changes from "never edit
+  a report or score by hand" to "scores and summaries are regenerated only with `droidtells-score rescore`"
+  (applied in the M2a branch); M2a runs subagent-driven (one implementer and one reviewer per task). Branch
+  `m1-skeleton` deleted locally and on GitHub (fully merged into `main`).
+- **Follow-ups:** M2a implementation on branch `feat/m2a-evidence-model`.
 
 ### Milestone 2 research notes
 
