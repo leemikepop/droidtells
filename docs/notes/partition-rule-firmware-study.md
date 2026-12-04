@@ -72,6 +72,10 @@ fingerprint's release (a mismatch is part of the `fingerprint_incoherent` eviden
 codenames count (exact spelling: `Q` … `Baklava`, `CinnamonBun`); a fingerprint release that is neither one of
 them nor a numeric release that maps to an SDK level (`foo`, `baklava`, `9`) is itself `fingerprint_incoherent`
 (`reason: unrecognised release`), so arbitrary text there cannot switch the release and SDK checks off.
+A preview build sets `ro.build.version.release_or_codename` to its codename (SDK 30 and later), so on a report
+whose collector read that property and found it empty, a codename fingerprint is also
+`fingerprint_incoherent` (`reason: codename without release_or_codename`). A report without the key at all
+(an older collector, or the dataset, which has no column for it) is tolerated.
 
 `ro.vendor.api_level` greater than what `ro.product.first_api_level` implies never happens on firmware but
 does on the rooted Pixel 7: evidence of tampering, so it belongs to `spoof_traces` if anywhere.
@@ -106,3 +110,13 @@ or the board and vendor API levels yet; reports carry them for later rules.
 Runtime values are simulated; Motorola fingerprints are reconstructed; readability claims come from AOSP
 sepolicy and must be confirmed with the collector on real devices; the spoof scenarios are synthetic until
 the lab captures what each method actually rewrites.
+
+Known gaps in the rules:
+- A consistent codename rewrite (the fingerprint release and `ro.build.version.release_or_codename` both set
+  to a known codename, `build.release` left at the old release) silences `fingerprint_incoherent`,
+  `release_sdk_mismatch` (the preview convention accepts SDK or SDK+1) and `vendor_build_newer_than_system`.
+  It is then caught only by the partition rules: on the Xiaomi 12 over API 36 probe that is
+  `partition_build_mismatch` and `partition_identity_mismatch`, identity `review` 3.5, not `likely_spoofed`.
+- `partition_identity_mismatch` accepts any one of vendor, odm or vendor_dlkm carrying the claimed device,
+  because genuine devices ship shared odm images; so adding a `vendor_dlkm` fingerprint with the claimed
+  device satisfies it.

@@ -1,5 +1,6 @@
 """Test helper: the genuine-firmware dataset (data/firmware/) as droidtells reports."""
 import json
+from functools import lru_cache
 from pathlib import Path
 
 from droidtells_score.report import Report, parse_report
@@ -39,6 +40,12 @@ def load_rows() -> list[dict]:
         return json.load(f)
 
 
+@lru_cache(maxsize=1)
+def dataset_columns() -> frozenset[str]:
+    """Properties the dataset has a column for (every row has the same keys)."""
+    return frozenset().union(*load_rows())
+
+
 def _signal(value, source: str) -> dict:
     if value in (None, ""):
         return {"status": "absent", "source": source}
@@ -54,8 +61,11 @@ def row_to_report(row: dict) -> Report:
     signals["build.tags"] = _signal(tail[1] if len(tail) == 2 else "", "java")
     sdk = row.get("ro.build.version.sdk")
     signals["build.sdk_int"] = _signal(int(sdk) if sdk else None, "java")
+    # A property the dataset has no column for was not collected: the key is left out of the report (as an
+    # older collector would). A column that exists but is empty for this row is an `absent` read.
     for name in PROP_NAMES:
-        signals["prop." + name] = _signal(row.get(name), "native")
+        if name in row or name in dataset_columns():
+            signals["prop." + name] = _signal(row.get(name), "native")
     return parse_report({
         "schema_version": 1,
         "app": {"package": "io.leemikepop.droidtells", "version_name": "0.1.0", "version_code": 1,

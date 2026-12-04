@@ -35,13 +35,20 @@ def _present(value) -> dict:
     return {"status": "present", "value": value, "source": "native"}
 
 
+# Committed runs that must stay free of build_coherence findings: stock AVDs and real phones.
+CLEAN_METHODS = {"baseline-stock", "baseline-real", "real-rooted"}
+
+
 @pytest.fixture
 def committed_reports() -> dict:
     out = {}
     for path in sorted(RESULTS.glob("*/report.json")):
+        with open(path.parent / "manifest.json", encoding="utf-8") as f:
+            if json.load(f)["method"]["id"] not in CLEAN_METHODS:
+                continue
         with open(path, encoding="utf-8") as f:
             out[path.parent.name] = parse_report(json.load(f))
-    assert len(out) == 6
+    assert out
     return out
 
 
@@ -51,7 +58,8 @@ def test_no_genuine_firmware_build_produces_a_signal():
 
 
 def test_committed_reports_produce_no_build_coherence_signal(committed_reports):
-    assert {name: evaluate(rep) for name, rep in committed_reports.items() if evaluate(rep)} == {}
+    hits = {name: evaluate(rep) for name, rep in committed_reports.items()}
+    assert {k: v for k, v in hits.items() if v} == {}
 
 
 def test_xiaomi_identity_over_stock_avd_is_likely_spoofed(stock_universal):
@@ -212,3 +220,88 @@ def test_reports_without_new_props_are_silent_and_not_observed(stock_universal):
 
 def test_keys_list_every_property_the_rules_read():
     assert set(NEW_PROPS) <= set(KEYS)
+
+
+# --- ruling D3: a codename fingerprint must be confirmed by release_or_codename when it was read -----------
+
+def _s1(stock_universal, fp_release: str, roc=None):
+    """S1 Xiaomi 12 identity over the stock AVD, fingerprint release replaced; roc: None leaves the key out
+    (an older collector), "absent" makes it an empty read, any other string a present value."""
+    row = _row(XIAOMI12)
+    data = copy.deepcopy(stock_universal.raw)
+    for key, col in BUILD_COLUMNS.items():
+        data["signals"][key] = {"status": "present", "value": row[col], "source": "java"}
+    fp = row["ro.build.fingerprint"].replace(":15/", f":{fp_release}/")
+    data["signals"]["build.fingerprint"]["value"] = fp
+    data["signals"]["prop.ro.build.fingerprint"] = _present(fp)
+    key = "prop.ro.build.version.release_or_codename"
+    data["signals"].pop(key, None)
+    if roc == "absent":
+        data["signals"][key] = {"status": "absent", "source": "native"}
+    elif roc is not None:
+        data["signals"][key] = _present(roc)
+    return parse_report(data)
+
+
+def test_codename_spoof_without_release_or_codename_still_reaches_review(stock_universal):
+    rep = _s1(stock_universal, "Baklava")
+    codes = {c for c, _ in evaluate(rep)}
+    assert {"partition_build_mismatch", "partition_identity_mismatch"} <= codes
+    assert score_report(rep).to_dict()["axes"]["identity"]["verdict"] in {"review", "likely_spoofed"}
+
+
+def test_codename_spoof_with_the_avd_release_or_codename_is_likely_spoofed(stock_universal):
+    rep = _s1(stock_universal, "Baklava", roc="16")
+    found = dict(evaluate(rep))
+    assert found["fingerprint_incoherent"] == {"release_or_codename": {"fingerprint": "Baklava", "prop": "16"}}
+    assert score_report(rep).to_dict()["axes"]["identity"]["verdict"] == "likely_spoofed"
+
+
+def test_codename_spoof_with_release_or_codename_emptied_fires(stock_universal):
+    found = dict(evaluate(_s1(stock_universal, "Baklava", roc="absent")))
+    assert found["fingerprint_incoherent"] == {"release_or_codename": {
+        "fingerprint": "Baklava", "prop": None, "reason": "codename without release_or_codename"}}
+
+
+def test_genuine_shaped_preview_report_is_silent():
+    row = _row(PREVIEW)
+    row["ro.build.version.release_or_codename"] = "Baklava"
+    rep = row_to_report(row)
+    assert (rep.value("build.release"), rep.value("build.sdk_int")) == ("15", 35)
+    assert rep.value("prop.ro.build.version.release_or_codename") == "Baklava"
+    assert evaluate(rep) == []
+
+
+def test_empty_release_or_codename_is_tolerated_below_sdk_30():
+    row = _row(PREVIEW)
+    row["ro.build.fingerprint"] = row["ro.build.fingerprint"].replace(":Baklava/", ":Q/")
+    row["ro.build.version.sdk"] = "28"
+    row["ro.build.version.release_or_codename"] = ""
+    rep = row_to_report(row)
+    assert rep.signal("prop.ro.build.version.release_or_codename").status == "absent"
+    assert "fingerprint_incoherent" not in dict(evaluate(rep))
+
+
+def test_preview_row_without_the_column_is_tolerated():
+    rep = row_to_report(_row(PREVIEW))
+    assert rep.signal("prop.ro.build.version.release_or_codename") is None
+    assert evaluate(rep) == []
+
+
+def test_vendor_older_than_system_is_normal():
+    # GRF: the vendor image is frozen at an older release; same device
+    data = fixture("real-pixel-synthetic")
+    data["signals"]["prop.ro.vendor.build.fingerprint"] = _present(
+        "google/tokay/tokay:14/AP1A.240305.019/11463000:user/release-keys")
+    assert evaluate(parse_report(data)) == []
+
+
+def test_sony_brand_comparison_is_case_insensitive():
+    row = _row(SONY)
+    for part in ("vendor", "odm", "vendor_dlkm"):
+        key = f"ro.{part}.build.fingerprint"
+        if row.get(key):
+            row[key] = row[key].replace("Sony/", "sony/", 1)
+    rep = row_to_report(row)
+    assert rep.value("prop.ro.vendor.build.fingerprint").startswith("sony/pdx267/")
+    assert evaluate(rep) == []

@@ -33,6 +33,8 @@ def test_every_row_becomes_a_valid_report():
         assert rep.value("build.release")
         assert rep.value("build.type") == "user"
         assert rep.value("build.tags") == "release-keys"
-        assert not rep.present("prop.ro.build.version.release_or_codename")
+        # no dataset column: not collected, so the key is left out of the report
+        assert rep.signal("prop.ro.build.version.release_or_codename") is None
         for name in ("ro.system.build.id", "ro.vendor.api_level"):
-            assert rep.present("prop." + name) == bool(r.get(name))
+            # a column exists: an empty value is an `absent` read
+            assert rep.signal("prop." + name).status == ("present" if r.get(name) else "absent")

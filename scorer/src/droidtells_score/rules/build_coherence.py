@@ -105,7 +105,19 @@ def _fingerprint_incoherent(report: Report, parsed: dict[str, str]) -> dict:
     roc = _str(report, _RELEASE_OR_CODENAME)
     if roc is not None and roc != parsed["release"]:
         diff["release_or_codename"] = {"fingerprint": parsed["release"], "prop": roc}
+    elif _is_codename(parsed["release"]) and _codename_unconfirmed(report):
+        diff["release_or_codename"] = {"fingerprint": parsed["release"], "prop": None,
+                                       "reason": "codename without release_or_codename"}
     return diff
+
+
+def _codename_unconfirmed(report: Report) -> bool:
+    """A preview build sets release_or_codename to its codename (SDK 30 and later). A collector that read the
+    property and found it empty contradicts a codename fingerprint; a report without the key at all (an older
+    collector) is tolerated."""
+    sig = report.signal(_RELEASE_OR_CODENAME)
+    sdk = _int(report, "build.sdk_int")
+    return sig is not None and sig.status == "absent" and sdk is not None and sdk >= 30
 
 
 def _identity_mismatch(report: Report, claimed: dict[str, str]) -> dict | None:
