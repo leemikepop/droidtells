@@ -55,7 +55,9 @@ std::vector<std::string> collect_vulkan() {
 
     VkInstance instance = VK_NULL_HANDLE;
     VkResult r = create_instance(&info, nullptr, &instance);
-    if (r != VK_SUCCESS) return status("absent");  // no usable Vulkan driver
+    // Only an incompatible driver means "no Vulkan"; any other failure is an error.
+    if (r == VK_ERROR_INCOMPATIBLE_DRIVER) return status("absent");
+    if (r != VK_SUCCESS) return status("error", "vkCreateInstance failed: " + std::to_string(r));
 
     std::vector<std::string> out;
     try {
