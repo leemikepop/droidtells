@@ -2,6 +2,23 @@
 
 Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every-change)). Newest first.
 
+## 2026-12-06
+
+### Milestone 2b: GPU, sensors, hardware specs and the in-app evidence view
+
+Branch `feat/m2b-gpu-sensors-hardware`.
+
+- **What:** the M2b implementation plan
+  (`docs/superpowers/plans/2026-12-06-droidtells-m2b-gpu-sensors-hardware.md`): collectors and rules for
+  `gpu`, `sensors` and `hardware_specs`, policy v3, the first `devices/` entries and the in-app evidence view.
+  Task lines follow below as they land.
+- **Why:** design 8.6 (milestone 2 split).
+- **Where:** `docs/superpowers/plans/`.
+- **Verified:** plan only; no code yet.
+- **Follow-ups:** the maintainer approves the plan's five decisions (policy v3, no absent weights for the
+  new keys in M2b, GL strings and timing jitter as observations only, `devices/` as scorer package data,
+  checkpoint R on the real phones).
+
 ## 2026-12-04
 
 ### M2a follow-up: platform-independent nesting bound and two rule fixes
