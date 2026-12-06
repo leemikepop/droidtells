@@ -15,6 +15,11 @@ Branch `feat/m2b-gpu-sensors-hardware`.
 - **Task 1:** `GpuCollector` (Vulkan devices through a run-time `dlopen` of `libvulkan.so`, GL vendor, renderer
   and version from an EGL pbuffer), `build.soc_manufacturer` and `build.soc_model`, schema `vulkan_devices_signal`
   and the `vulkan_devices` value kind in `report.py`. Collected raw, no rule reads them yet.
+- **Task 2:** `SensorCollector` (`sensors.features`, `sensors.list`, `sensors.accel.stats` from 200 events or 5 s on a
+  dedicated `HandlerThread`, always unregistered), `HardwareCollector` (`hw.mem_total_kb`, `hw.display`, `hw.cpu.count`,
+  `hw.cpu.max_freq_khz`, `hw.camera.facing`), `RunningStats`; schema defs and the `sensor_list`, `accel_stats`,
+  `display`, `integer_array` value kinds in `report.py` (exact fields, `number` accepts int or float but not bool or
+  non-finite). Sensor names and vendors are collected raw; no new permissions; no rule reads them yet.
 - **Why:** design 8.6 (milestone 2 split).
 - **Where:** `docs/superpowers/plans/`.
 - **Verified:** plan only; no code yet.

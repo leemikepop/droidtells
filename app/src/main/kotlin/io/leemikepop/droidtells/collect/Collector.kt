@@ -18,6 +18,8 @@ object Collector {
         signals.putAll(JavaCollector.collect())
         signals.putAll(NativeCollector.collect())
         signals.putAll(GpuCollector.collect())
+        signals.putAll(SensorCollector.collect(context))
+        signals.putAll(HardwareCollector.collect(context))
         val elapsedMs = (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000
 
         return Report(

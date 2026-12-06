@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
@@ -25,6 +26,13 @@ def _is_integer(v: Any) -> bool:
     if isinstance(v, bool):
         return False
     return isinstance(v, int) or (isinstance(v, float) and v.is_integer())
+
+
+def _is_number(v: Any) -> bool:
+    # Schema "number": int or float, never bool; NaN and infinity are not JSON numbers.
+    if isinstance(v, bool):
+        return False
+    return isinstance(v, int) or (isinstance(v, float) and math.isfinite(v))
 
 
 def _is_string_array(v: Any) -> bool:
@@ -50,6 +58,50 @@ def _is_vulkan_devices(v: Any) -> bool:
         and all(check(d[k]) for k, check in _VULKAN_FIELDS.items())
         for d in v
     )
+
+
+def _exact_object(v: Any, fields: dict[str, Any]) -> bool:
+    return isinstance(v, dict) and v.keys() == fields.keys() and all(
+        check(v[k]) for k, check in fields.items()
+    )
+
+
+_SENSOR_FIELDS: dict[str, Any] = {
+    "type": _is_integer,
+    "string_type": lambda v: isinstance(v, str),
+    "name": lambda v: isinstance(v, str),
+    "vendor": lambda v: isinstance(v, str),
+    "version": _is_integer,
+    "max_range": _is_number,
+    "resolution": _is_number,
+    "min_delay_us": _is_integer,
+}
+_ACCEL_FIELDS: dict[str, Any] = {
+    "samples": _is_integer,
+    "distinct_x": _is_integer, "distinct_y": _is_integer, "distinct_z": _is_integer,
+    "var_x": _is_number, "var_y": _is_number, "var_z": _is_number,
+    "dt_mean_ms": _is_number, "dt_sd_ms": _is_number,
+}
+_DISPLAY_FIELDS: dict[str, Any] = {
+    "width_px": _is_integer, "height_px": _is_integer, "density_dpi": _is_integer,
+}
+
+
+def _is_sensor_list(v: Any) -> bool:
+    """A non-empty list of objects with exactly the sensor fields."""
+    return isinstance(v, list) and bool(v) and all(_exact_object(d, _SENSOR_FIELDS) for d in v)
+
+
+def _is_accel_stats(v: Any) -> bool:
+    return _exact_object(v, _ACCEL_FIELDS)
+
+
+def _is_display(v: Any) -> bool:
+    return _exact_object(v, _DISPLAY_FIELDS)
+
+
+def _is_integer_array(v: Any) -> bool:
+    return isinstance(v, list) and bool(v) and all(_is_integer(x) for x in v)
 
 
 # Value type of a present signal, per key. Mirrors the per-key types in report-v1.schema.json, so a
@@ -81,9 +133,18 @@ VALUE_TYPES: dict[str, str] = {
     "build.supported_abis": "string_array",
     "native.maps.translators": "string_array",
     "gpu.vulkan.devices": "vulkan_devices",
+    "sensors.features": "string_array",
+    "sensors.list": "sensor_list",
+    "sensors.accel.stats": "accel_stats",
+    "hw.mem_total_kb": "integer",
+    "hw.display": "display",
+    "hw.cpu.count": "integer",
+    "hw.cpu.max_freq_khz": "integer_array",
+    "hw.camera.facing": "string_array",
 }
 _CHECKS = {"string": _is_string, "integer": _is_integer, "string_array": _is_string_array,
-           "vulkan_devices": _is_vulkan_devices}
+           "vulkan_devices": _is_vulkan_devices, "sensor_list": _is_sensor_list,
+           "accel_stats": _is_accel_stats, "display": _is_display, "integer_array": _is_integer_array}
 
 
 @dataclass(frozen=True)

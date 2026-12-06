@@ -151,3 +151,95 @@ def test_vulkan_devices_extra_field_or_empty_list_is_malformed():
     from droidtells_score.report import Report
     assert Report(_with_vulkan([_vulkan_device(extra=1)])).malformed("gpu.vulkan.devices")
     assert Report(_with_vulkan([])).malformed("gpu.vulkan.devices")
+
+
+# --- Milestone 2b task 2: sensors and hardware -------------------------------------------------
+
+def _sensor(**over):
+    s = {"type": 1, "string_type": "android.sensor.accelerometer", "name": "Goldfish 3-axis Accelerometer",
+         "vendor": "The Android Open Source Project", "version": 1, "max_range": 39.3,
+         "resolution": 0.0, "min_delay_us": 10000}
+    s.update(over)
+    return s
+
+
+def _accel(**over):
+    s = {"samples": 200, "distinct_x": 3, "distinct_y": 4, "distinct_z": 5, "var_x": 0.01, "var_y": 0.0,
+         "var_z": 1, "dt_mean_ms": 10.0, "dt_sd_ms": 0.5}
+    s.update(over)
+    return s
+
+
+def _display(**over):
+    d = {"width_px": 1080, "height_px": 2400, "density_dpi": 420}
+    d.update(over)
+    return d
+
+
+def _with(key, value, source="java"):
+    data = fixture("stock-avd36-universal")
+    data["signals"][key] = {"status": "present", "value": value, "source": source}
+    return data
+
+
+def _assert_valid(key, value):
+    r = parse_report(_with(key, value))
+    assert r.present(key)
+    assert not r.malformed(key)
+
+
+def _assert_invalid(key, value):
+    from droidtells_score.report import Report
+    with pytest.raises(ReportError, match=key.replace(".", r"\.")):
+        parse_report(_with(key, value))
+    assert Report(_with(key, value)).malformed(key)
+
+
+def test_valid_sensor_hardware_values_validate():
+    _assert_valid("sensors.features", ["android.hardware.sensor.accelerometer"])
+    _assert_valid("sensors.list", [_sensor()])
+    _assert_valid("sensors.accel.stats", _accel())
+    _assert_valid("hw.mem_total_kb", 2531840)
+    _assert_valid("hw.display", _display())
+    _assert_valid("hw.cpu.count", 8)
+    _assert_valid("hw.cpu.max_freq_khz", [1800000, 2400000])
+    _assert_valid("hw.camera.facing", ["back", "front"])
+
+
+def test_sensor_name_and_vendor_may_be_empty_strings():
+    _assert_valid("sensors.list", [_sensor(name="", vendor="")])
+
+
+def test_sensor_list_field_errors_are_rejected_and_malformed():
+    bad_missing = _sensor()
+    del bad_missing["min_delay_us"]
+    for bad in (bad_missing, _sensor(type="1"), _sensor(max_range="39"), _sensor(version=True),
+                _sensor(extra=1), _sensor(name=None), _sensor(resolution=True)):
+        _assert_invalid("sensors.list", [bad])
+    _assert_invalid("sensors.list", "x")
+
+
+def test_accel_stats_field_errors_are_rejected_and_malformed():
+    bad_missing = _accel()
+    del bad_missing["dt_sd_ms"]
+    for bad in (bad_missing, _accel(samples=1.5), _accel(distinct_x="3"), _accel(var_x="0.1"),
+                _accel(var_y=True), _accel(dt_mean_ms=None), _accel(extra=0)):
+        _assert_invalid("sensors.accel.stats", bad)
+    _assert_invalid("sensors.accel.stats", [_accel()])
+
+
+def test_display_field_errors_are_rejected_and_malformed():
+    bad_missing = _display()
+    del bad_missing["density_dpi"]
+    for bad in (bad_missing, _display(width_px="1080"), _display(height_px=2400.5), _display(extra=1)):
+        _assert_invalid("hw.display", bad)
+
+
+def test_integer_array_and_scalar_hardware_errors():
+    _assert_invalid("hw.cpu.max_freq_khz", [1800000, "2400000"])
+    _assert_invalid("hw.cpu.max_freq_khz", [1800000, 2.5])
+    _assert_invalid("hw.cpu.max_freq_khz", 1800000)
+    _assert_invalid("hw.mem_total_kb", "2531840")
+    _assert_invalid("hw.cpu.count", 8.5)
+    _assert_invalid("hw.camera.facing", ["back", 1])
+    _assert_invalid("sensors.features", [1])
