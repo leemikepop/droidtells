@@ -31,13 +31,35 @@ def _is_string_array(v: Any) -> bool:
     return isinstance(v, list) and all(_is_string(x) for x in v)
 
 
+_VULKAN_FIELDS: dict[str, Any] = {
+    "name": lambda v: isinstance(v, str),
+    "type": lambda v: _is_integer(v),
+    "vendor_id": lambda v: _is_integer(v),
+    "device_id": lambda v: _is_integer(v),
+    "api_version": lambda v: isinstance(v, str),
+}
+
+
+def _is_vulkan_devices(v: Any) -> bool:
+    """A non-empty list of objects with exactly name, type, vendor_id, device_id, api_version."""
+    if not isinstance(v, list) or not v:
+        return False
+    return all(
+        isinstance(d, dict)
+        and d.keys() == _VULKAN_FIELDS.keys()
+        and all(check(d[k]) for k, check in _VULKAN_FIELDS.items())
+        for d in v
+    )
+
+
 # Value type of a present signal, per key. Mirrors the per-key types in report-v1.schema.json, so a
 # Report built without the schema (Report(...) directly) still gets them checked by the engine.
 VALUE_TYPES: dict[str, str] = {
     **{k: "string" for k in (
         "build.fingerprint", "build.brand", "build.product", "build.device", "build.model",
         "build.manufacturer", "build.board", "build.id", "build.incremental", "build.release",
-        "build.type", "build.tags",
+        "build.type", "build.tags", "build.soc_manufacturer", "build.soc_model",
+        "gpu.gl.vendor", "gpu.gl.renderer", "gpu.gl.version",
         "native.compiled_abi", "native.uname.sysname", "native.uname.release", "native.uname.machine",
         "native.hwcap",
         "prop.ro.product.first_api_level", "prop.ro.product.cpu.abilist",
@@ -58,8 +80,10 @@ VALUE_TYPES: dict[str, str] = {
     "native.device_api_level": "integer",
     "build.supported_abis": "string_array",
     "native.maps.translators": "string_array",
+    "gpu.vulkan.devices": "vulkan_devices",
 }
-_CHECKS = {"string": _is_string, "integer": _is_integer, "string_array": _is_string_array}
+_CHECKS = {"string": _is_string, "integer": _is_integer, "string_array": _is_string_array,
+           "vulkan_devices": _is_vulkan_devices}
 
 
 @dataclass(frozen=True)

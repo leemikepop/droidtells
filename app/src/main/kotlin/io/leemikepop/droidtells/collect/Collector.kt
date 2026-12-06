@@ -17,6 +17,7 @@ object Collector {
         val signals = linkedMapOf<String, Signal>()
         signals.putAll(JavaCollector.collect())
         signals.putAll(NativeCollector.collect())
+        signals.putAll(GpuCollector.collect())
         val elapsedMs = (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000
 
         return Report(

@@ -12,6 +12,9 @@ Branch `feat/m2b-gpu-sensors-hardware`.
   (`docs/superpowers/plans/2026-12-06-droidtells-m2b-gpu-sensors-hardware.md`): collectors and rules for
   `gpu`, `sensors` and `hardware_specs`, policy v3, the first `devices/` entries and the in-app evidence view.
   Task lines follow below as they land.
+- **Task 1:** `GpuCollector` (Vulkan devices through a run-time `dlopen` of `libvulkan.so`, GL vendor, renderer
+  and version from an EGL pbuffer), `build.soc_manufacturer` and `build.soc_model`, schema `vulkan_devices_signal`
+  and the `vulkan_devices` value kind in `report.py`. Collected raw, no rule reads them yet.
 - **Why:** design 8.6 (milestone 2 split).
 - **Where:** `docs/superpowers/plans/`.
 - **Verified:** plan only; no code yet.

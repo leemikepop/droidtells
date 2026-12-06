@@ -109,3 +109,45 @@ def test_present_empty_string_is_rejected():
     data["signals"]["build.brand"] = {"status": "present", "value": "", "source": "java"}
     with pytest.raises(ReportError, match="signals.build.brand"):
         parse_report(data)
+
+
+def _vulkan_device(**over):
+    d = {"name": "llvmpipe (LLVM 21.1.2, 256 bits)", "type": 4, "vendor_id": 65541, "device_id": 0,
+         "api_version": "1.3.255"}
+    d.update(over)
+    return d
+
+
+def _with_vulkan(devices):
+    data = fixture("stock-avd36-universal")
+    data["signals"]["gpu.vulkan.devices"] = {"status": "present", "value": devices, "source": "native"}
+    return data
+
+
+def test_valid_vulkan_devices_validate():
+    r = parse_report(_with_vulkan([_vulkan_device()]))
+    assert r.present("gpu.vulkan.devices")
+    assert not r.malformed("gpu.vulkan.devices")
+
+
+def test_vulkan_device_missing_vendor_id_is_rejected_and_malformed():
+    device = _vulkan_device()
+    del device["vendor_id"]
+    with pytest.raises(ReportError, match="gpu.vulkan.devices"):
+        parse_report(_with_vulkan([device]))
+    from droidtells_score.report import Report
+    assert Report(_with_vulkan([device])).malformed("gpu.vulkan.devices")
+
+
+def test_vulkan_device_with_string_type_is_rejected_and_malformed():
+    bad = _vulkan_device(type="4")
+    with pytest.raises(ReportError, match="gpu.vulkan.devices"):
+        parse_report(_with_vulkan([bad]))
+    from droidtells_score.report import Report
+    assert Report(_with_vulkan([bad])).malformed("gpu.vulkan.devices")
+
+
+def test_vulkan_devices_extra_field_or_empty_list_is_malformed():
+    from droidtells_score.report import Report
+    assert Report(_with_vulkan([_vulkan_device(extra=1)])).malformed("gpu.vulkan.devices")
+    assert Report(_with_vulkan([])).malformed("gpu.vulkan.devices")
