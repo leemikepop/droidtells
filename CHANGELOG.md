@@ -8,35 +8,77 @@ Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every
 
 Branch `feat/m2b-gpu-sensors-hardware`.
 
-- **What:** the M2b implementation plan
-  (`docs/superpowers/plans/2026-12-06-droidtells-m2b-gpu-sensors-hardware.md`): collectors and rules for
-  `gpu`, `sensors` and `hardware_specs`, policy v3, the first `devices/` entries and the in-app evidence view.
-  Task lines follow below as they land.
-- **Task 1:** `GpuCollector` (Vulkan devices through a run-time `dlopen` of `libvulkan.so`, GL vendor, renderer
-  and version from an EGL pbuffer), `build.soc_manufacturer` and `build.soc_model`, schema `vulkan_devices_signal`
-  and the `vulkan_devices` value kind in `report.py`. Collected raw, no rule reads them yet.
-- **Task 2:** `SensorCollector` (`sensors.features`, `sensors.list`, `sensors.accel.stats` from 200 events or 5 s on a
-  dedicated `HandlerThread`, always unregistered), `HardwareCollector` (`hw.mem_total_kb`, `hw.display`, `hw.cpu.count`,
-  `hw.cpu.max_freq_khz`, `hw.camera.facing`), `RunningStats`; schema defs and the `sensor_list`, `accel_stats`,
-  `display`, `integer_array` value kinds in `report.py` (exact fields, `number` accepts int or float but not bool or
-  non-finite). Sensor names and vendors are collected raw; no new permissions; no rule reads them yet.
-- **Task 3:** measured the stock AVD (API 36.0 x86_64, `baseline-stock`, both flavors) with the new collector and added
-  the section "What the app sees (M2b collector)" to `docs/notes/avd-gpu-sensors-hardware.md`: one Vulkan CPU device
-  (type 4), SwiftShader GL strings, 200 constant accelerometer samples at a 10 ms `dt`, no feature without a sensor,
-  no `error` key under `armOnly`. Sensor vendors: 12 Goldfish sensors "The Android Open Source Project", 6 fusion sensors "AOSP" (type 3 appears twice). Results were run into a scratch directory and are not committed.
-- **Task 4:** policy v3 (`weights/v3.yaml`, now the default; `v2.yaml` stays loadable): `virtual` families are `abi_translation`, `gpu`, `sensors`, `hardware_specs` (caps 4.0, 4.0, 3.0, 4.0; `hardware_specs` has no rule module until Task 5 and scores NOT_OBSERVED), malformed weight 2.0 per new family, no absent weights for the new keys, all v2 values unchanged. Rules `gpu` (`vulkan_cpu_device` 3.0, `vulkan_desktop_gpu` 3.0, `gpu_vendor_soc_mismatch` 2.0) and `sensors` (`sensor_feature_without_sensor` 1.5, `accel_constant` 2.5); `docs/families/gpu.md` and `sensors.md`; design 5.1/5.3 and README name `weights/v3.yaml`. Tests that assert the fresh policy version follow the default. The six committed runs are now stale (policy version) and keep their v2 `score.json` until Task 7 regenerates them; no axis verdict or score changes when they are re-scored under v3 (the stock universal run stays `review`, the stock armOnly run `likely_virtual`, the four real-phone runs `likely_real` and `consistent`).
-- **Task 4 verified:** `python -m pytest -q` 351 passed (firmware gate included); `droidtells_score.cli validate results/*/report.json` ok; `droidtells_lab.redact --check results` clean; `droidtells_score.cli --adt --json` on each of the six committed reports under v3: same axis verdicts and scores as the committed `score.json`; `droidtells_score.cli rescore results --check` reports all six runs out of date (policy version), expected until Task 7. Fix round 1: Samsung also accepts vendor ID `0x1002` (Xclipse, AMD RDNA).
-- **Task 5:** device spec database and the `hardware_specs` rules: `scorer/src/droidtells_score/devices.py` (loader and `lookup(model)`, exact case-sensitive `Build.MODEL` match, validated, `ValueError` names the file), package data `devices/*.json` with two entries built from public specifications only (checkpoint R has not happened, so fields without a citable source are left out): `pixel-7.json` (`Pixel 7`; `Google`/`GS201`, 8 cores, 1080x2400, MemTotal 6600000..8388608 kB) and `xiaomi-12.json` (`2201123G`, `2201123C`; 8 cores, 1080x2400, MemTotal 6600000..12582912 kB; no SoC fields); `density_dpi` and `cpu_max_freq_khz` are in neither, to be refined from real runs. Rules `hw_soc_mismatch` 2.0, `hw_memory_mismatch` 1.5, `hw_display_mismatch` 1.5, `hw_cpu_mismatch` 1.5, `hw_camera_mismatch` 1.0 (all consistency, in `weights/v3.yaml`, no weights version change); unknown models and absent keys give no finding and no issue. `docs/families/hardware_specs.md`, `devices/README.md`, design 5.1 says where `devices/` lives.
-- **Task 5 verified:** see the commands in the hand-back: `python -m pytest -q` (also with `-W error::SyntaxWarning`), `droidtells_score.cli validate results/*/report.json`, `droidtells_lab.redact --check results`, and `droidtells_score.cli --adt --json` on the six committed reports under v3 (axis verdicts and scores unchanged); `rescore results --check` still reports all six stale (policy version), expected until Task 7.
-- **Task 6:** in-app evidence view: `app/src/main/assets/families.json` (axes and families in policy v3 order, each family's title and the keys the scorer reads for it: the `KEYS` of its rule modules plus its absent-weighted keys; a key several families read is a row in each), `ui/Evidence.kt` (`FamilyIndex`, `groupEvidence`, status counts, `missing` rows for family keys the report lacks, an `other` group for the rest, values cut at 300 characters), `ui/EvidenceScreen.kt` (header "Raw evidence — scored on the host by droidtells-score", one expandable card per family, coloured by row status only), `MainActivity` shows it in place of the prefix-grouped list (headless path unchanged). No scoring code in the app. `scorer/tests/test_app_families.py` keeps the asset equal to the scorer's families and keys.
-- **Task 6 verified:** `python -m pytest -q` 381 passed; `./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug assembleArmOnlyDebug` BUILD SUCCESSFUL; `droidtells_score.cli validate results/*/report.json` ok; `droidtells_lab.redact --check results` clean; universal debug APK installed on a throwaway AVD, Scan tapped, `gpu` card expanded and screenshotted (screenshot not committed).
-- **Task 6 fix round 1:** `MainActivity` reads `families.json` off the main thread inside `runCatching`; when it is missing or corrupt the app shows a note "families.json unavailable" and every signal in one sorted group (`fallbackEvidence`) instead of crashing; the 300-character cut no longer splits a surrogate pair. `rules/gpu.py` KEYS now lists `gpu.gl.vendor`, `gpu.gl.renderer`, `gpu.gl.version` (observations only, no rule reads them, design decision 3), `families.json` regenerated, `test_gpu.py` checks they are gpu OBSERVATIONs with no signal or issue. Verified: pytest 381 passed, Gradle command above BUILD SUCCESSFUL, `droidtells_score.cli --adt --json` on the six committed reports: axis verdicts and scores equal to each `score.json`.
-- **Why:** design 8.6 (milestone 2 split).
-- **Where:** `docs/superpowers/plans/`.
-- **Verified:** plan only; no code yet.
-- **Follow-ups:** the maintainer approves the plan's five decisions (policy v3, no absent weights for the
-  new keys in M2b, GL strings and timing jitter as observations only, `devices/` as scorer package data,
-  checkpoint R on the real phones).
+- **What:** milestone 2b of the design, per the plan
+  `docs/superpowers/plans/2026-12-06-droidtells-m2b-gpu-sensors-hardware.md`:
+  - Task 1: `GpuCollector` (Vulkan devices through a run-time `dlopen` of `libvulkan.so`, GL vendor, renderer
+    and version from an EGL pbuffer), `build.soc_manufacturer` and `build.soc_model`, schema
+    `vulkan_devices_signal` and the `vulkan_devices` value kind in `report.py`.
+  - Task 2: `SensorCollector` (`sensors.features`, `sensors.list`, `sensors.accel.stats` from 200 events or 5 s
+    on a dedicated `HandlerThread`, always unregistered), `HardwareCollector` (`hw.mem_total_kb`, `hw.display`,
+    `hw.cpu.count`, `hw.cpu.max_freq_khz`, `hw.camera.facing`), `RunningStats`; schema defs and the
+    `sensor_list`, `accel_stats`, `display`, `integer_array` value kinds (`number` accepts int or float but not
+    bool or non-finite). Sensor names and vendors are collected raw; no new permissions.
+  - Task 3: measured the stock AVD (API 36.0 x86_64) with the new collector and recorded it in the section
+    "What the app sees (M2b collector)" of `docs/notes/avd-gpu-sensors-hardware.md`: one Vulkan CPU device
+    (type 4), SwiftShader GL strings, 200 constant accelerometer samples at a 10 ms `dt`, no feature without a
+    sensor, no `error` key under `armOnly`; 12 Goldfish sensors from "The Android Open Source Project", 6 fusion
+    sensors from "AOSP" (type 3 appears twice).
+  - Task 4: policy v3 (`weights/v3.yaml`, now the default; `v2.yaml` stays loadable): `virtual` families are
+    `abi_translation`, `gpu`, `sensors`, `hardware_specs` (caps 4.0, 4.0, 3.0, 4.0), malformed weight 2.0 per new
+    family, no absent weights for the new keys, all v2 values unchanged. Rules `gpu` (`vulkan_cpu_device` 3.0,
+    `vulkan_desktop_gpu` 3.0, `gpu_vendor_soc_mismatch` 2.0; Samsung also accepts vendor ID `0x1002`, Xclipse)
+    and `sensors` (`sensor_feature_without_sensor` 1.5, `accel_constant` 2.5); `docs/families/gpu.md` and
+    `sensors.md`; design 5.1/5.3 and README name `weights/v3.yaml`.
+  - Task 5: device spec database `scorer/src/droidtells_score/devices.py` (loader and `lookup(model)`, exact
+    case-sensitive `Build.MODEL` match, validated, `ValueError` names the file) with package data
+    `devices/*.json` built from public specifications only: `pixel-7.json` (`Pixel 7`; `Google`/`GS201`, 8 cores,
+    1080x2400, MemTotal 6600000..8388608 kB) and `xiaomi-12.json` (`2201123G`, `2201123C`; 8 cores, 1080x2400,
+    MemTotal 6600000..12582912 kB; no SoC fields); `density_dpi` and `cpu_max_freq_khz` are in neither. Rules
+    `hw_soc_mismatch` 2.0, `hw_memory_mismatch` 1.5, `hw_display_mismatch` 1.5, `hw_cpu_mismatch` 1.5,
+    `hw_camera_mismatch` 1.0 (consistency checks, no weights version change); an unknown model or an absent key
+    gives no finding and no issue. `docs/families/hardware_specs.md`, `devices/README.md`.
+  - Task 6: in-app evidence view: `app/src/main/assets/families.json` (axes and families in policy v3 order, each
+    family's title and the keys the scorer reads for it), `ui/Evidence.kt`, `ui/EvidenceScreen.kt` (header "Raw
+    evidence - scored on the host by droidtells-score", one expandable card per family, coloured by row status
+    only), `MainActivity` shows it in place of the prefix-grouped list; no scoring code in the app.
+    `scorer/tests/test_app_families.py` keeps the asset equal to the scorer's families and keys. Fix round 1: a
+    missing or corrupt `families.json` shows a note and one sorted group instead of crashing; the 300-character
+    cut no longer splits a surrogate pair; `rules/gpu.py` KEYS lists `gpu.gl.vendor`, `gpu.gl.renderer`,
+    `gpu.gl.version` as observations only.
+  - Task 7: two new `baseline-stock` runs (API 36.0, both flavors) with the final APKs, every committed run
+    rescored under policy v3, README (results, families, `devices/`), this entry. New runs
+    `20261206T033930Z-baseline-stock-universal-api36.0` and `20261206T033945Z-baseline-stock-armOnly-api36.0`:
+    both `virtual` `likely_virtual` 9.5 (`abi_translation` 4.0 + `gpu` 3.0 + `sensors` 2.5; `hardware_specs`
+    not observed on an AVD), `identity` `consistent` 0.0, ADT offline `review` 4.0. The six older runs keep their
+    verdicts and scores (stock `universal` `review` 4.0, stock `armOnly` `likely_virtual` 4.0, the four real-phone
+    runs `likely_real` and `consistent`); only `policy_version` and the new family entries changed.
+    The redaction check (`droidtells_lab.redact`) matched 15 fractional digits of sensor floats in the new
+    `summary.md` files as an IMEI; its 15-digit pattern now ignores digits preceded by a digit or a dot
+    (`lab/src/droidtells_lab/redact.py`, test in `lab/tests/test_redact.py`); a bare 15-digit number is still
+    flagged.
+- **Why:** design 8.6 (milestone 2 split): an AVD that is clean on ABI properties but runs on SwiftShader with
+  constant sensors should be recognised from corroborating, independently measured families, and the checks
+  against public device specs give the identity axis a hardware anchor.
+- **Where:** `app/` (collectors, evidence UI, `families.json`), `scorer/src/droidtells_score/`
+  (`rules/gpu.py`, `rules/sensors.py`, `rules/hardware_specs.py`, `devices.py`, `devices/`, `weights/v3.yaml`,
+  schema), `docs/families/`, `docs/notes/avd-gpu-sensors-hardware.md`, `docs/superpowers/plans/`,
+  `lab/src/droidtells_lab/redact.py`, `results/` (two new runs; every `score.json` and `summary.md`),
+  `README.md`.
+- **Verified:** on the branch, with `PYTHONPATH="lab/src;scorer/src"`: `python -m pytest -q` 384 passed;
+  `python -m droidtells_score.cli validate results/*/report.json` ok for all eight reports;
+  `python -m droidtells_lab.redact --check results` clean; `python -m droidtells_score.cli rescore results` then
+  `rescore results --check` exit 0 (eight runs current), old-run axis verdicts and scores identical to the
+  committed v2 ones; `./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug
+  assembleArmOnlyDebug` BUILD SUCCESSFUL. Lab run: `python lab/run.py --image 36.0 --method baseline-stock
+  --flavor both` (throwaway AVD, deleted afterwards).
+- **Follow-ups:**
+  - Checkpoint R: real-phone M2b runs (Xiaomi 12, Pixel 7) and verification of the `devices/` entries need the
+    maintainer's approval; the README says they are pending. Until then the `hardware_specs` rules are
+    exercised by tests only.
+  - Absent weights for the new keys and calibration of the new weights move to M2d; GL strings and timing
+    jitter stay observations only.
+  - M2c: `spoof_traces` and the negative controls.
+  - Known gaps are listed in `docs/families/gpu.md`, `sensors.md` and `hardware_specs.md`.
 
 ## 2026-12-04
 

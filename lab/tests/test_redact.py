@@ -144,3 +144,10 @@ def test_check_cli_clean_summary_md(tmp_path):
     d = _run_dir(tmp_path)
     (d / "summary.md").write_text("# run\n\nvirtual review 4.0\n", encoding="utf-8")
     assert redact_main(["--check", str(tmp_path)]) == 0
+
+
+def test_fifteen_fractional_digits_are_not_an_imei(tmp_path):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("| max_range | 0.459999084472656 |\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 0
+    assert check({"signals": {"x": {"value": "490154203237518"}}}) == ["x"]

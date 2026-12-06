@@ -5,7 +5,7 @@
 | virtual | `likely_real` | 0.0 / 4.0 |
 | identity | `consistent` | 0.0 / 4.0 |
 
-Reference policy v2
+Reference policy v3
 
 ADT raw: 2.0 low_risk (absent)
 
@@ -30,6 +30,55 @@ No signals or issues.
 | native.maps.translators | present | \[\] |
 | native.compiled_abi | present | arm64-v8a |
 | native.uname.machine | present | aarch64 |
+
+</details>
+
+### gpu  NOT_OBSERVED · NONE  0.0 / 4.0
+
+No signals or issues.
+
+<details><summary>Observations (5)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| gpu.vulkan.devices | missing | null |
+| gpu.gl.vendor | missing | null |
+| gpu.gl.renderer | missing | null |
+| gpu.gl.version | missing | null |
+| build.soc_manufacturer | missing | null |
+
+</details>
+
+### sensors  NOT_OBSERVED · NONE  0.0 / 3.0
+
+No signals or issues.
+
+<details><summary>Observations (3)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| sensors.features | missing | null |
+| sensors.list | missing | null |
+| sensors.accel.stats | missing | null |
+
+</details>
+
+### hardware_specs  NOT_OBSERVED · NONE  0.0 / 4.0
+
+No signals or issues.
+
+<details><summary>Observations (8)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| build.model | present | 2201123G |
+| build.soc_manufacturer | missing | null |
+| build.soc_model | missing | null |
+| hw.mem_total_kb | missing | null |
+| hw.display | missing | null |
+| hw.cpu.count | missing | null |
+| hw.cpu.max_freq_khz | missing | null |
+| hw.camera.facing | missing | null |
 
 </details>
 
