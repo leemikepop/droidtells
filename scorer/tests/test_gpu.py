@@ -106,4 +106,4 @@ def test_device_name_is_escaped_in_markdown():
     md = render_markdown(score_report(parse_report(data)).to_dict())
     assert "<b>" not in md.replace("<details>", "").replace("<summary>", "")
     assert "&lt;b&gt;" in md
-    assert "\|x" in md
+    assert r"\|x" in md
