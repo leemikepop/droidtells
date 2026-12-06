@@ -148,7 +148,9 @@ private fun ScanScreen(scan: () -> Report) {
             }
             val result = familiesResult
             val index = result?.getOrNull()
-            if (result != null && index == null) {
+            if (result == null) {
+                item { Text("loading families…", style = MaterialTheme.typography.bodySmall) }
+            } else if (index == null) {
                 item { Text("families.json unavailable", style = MaterialTheme.typography.bodySmall) }
             }
             evidenceItems(if (index != null) groupEvidence(current, index) else fallbackEvidence(current))
