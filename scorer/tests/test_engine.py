@@ -15,7 +15,7 @@ def _score(data: dict) -> dict:
 
 def test_stock_universal_is_review_on_virtual_and_consistent_on_identity(stock_universal):
     r = score_report(stock_universal).to_dict()
-    assert r["policy_version"] == "v2"
+    assert r["policy_version"] == "v3"
     assert r["axes"]["virtual"]["verdict"] == "review" and r["axes"]["virtual"]["score"] == 4.0
     assert r["axes"]["virtual"]["corroborated"] is False
     assert r["axes"]["identity"]["verdict"] == "consistent" and r["axes"]["identity"]["score"] == 0.0
@@ -203,7 +203,7 @@ def test_score_is_deterministic(stock_universal):
 
 
 def test_policy_v2_values():
-    w = load_weights()
+    w = load_weights("v2")
     assert w.version == "v2"
     assert w.families == {"abi_translation": 4.0, "build_coherence": 4.0}
     assert w.family_axis == {"abi_translation": "virtual", "build_coherence": "identity"}
@@ -276,3 +276,33 @@ def test_malformed_value_is_a_malformed_observation_with_its_raw_value():
     obs = {o["key"]: o for o in fam["observations"]}
     assert obs["build.sdk_int"] == {"key": "build.sdk_int", "status": "malformed", "value": "abc"}
     assert [i["key"] for i in fam["issues"] if i["status"] == "malformed"] == ["build.sdk_int"]
+
+
+def test_policy_v3_values():
+    w = load_weights()
+    assert w.version == "v3" and load_weights("v3").version == "v3"
+    assert w.axes["virtual"].families == ("abi_translation", "gpu", "sensors", "hardware_specs")
+    assert w.axes["identity"].families == ("build_coherence",)
+    assert w.families == {"abi_translation": 4.0, "build_coherence": 4.0, "gpu": 4.0, "sensors": 3.0,
+                          "hardware_specs": 4.0}
+    assert (w.axes["virtual"].likely, w.axes["virtual"].review) == (4.0, 2.0)
+    assert w.strength_bands == {"moderate": 2.0, "strong": 3.0}
+    new = {"vulkan_cpu_device": ("gpu", 3.0, False), "vulkan_desktop_gpu": ("gpu", 3.0, False),
+           "gpu_vendor_soc_mismatch": ("gpu", 2.0, True),
+           "sensor_feature_without_sensor": ("sensors", 1.5, True), "accel_constant": ("sensors", 2.5, False)}
+    for code, (fam, weight, consistency) in new.items():
+        spec = w.findings[code]
+        assert (spec.family, spec.weight, spec.consistency) == (fam, weight, consistency)
+    assert set(w.absent) == set(load_weights("v2").absent)  # no absent weights for the new keys
+    assert all(w.malformed[f].weight == 2.0 for f in ("gpu", "sensors", "hardware_specs"))
+    v2 = load_weights("v2")
+    assert all(w.findings[k] == v for k, v in v2.findings.items())
+
+
+def test_malformed_new_key_is_charged_to_its_family():
+    data = fixture("stock-avd36-universal")
+    data["signals"]["sensors.accel.stats"] = {"status": "present", "value": {"samples": 1}, "source": "java"}
+    result = score_report(Report(data)).to_dict()
+    fam = result["families"]["sensors"]
+    assert fam["outcome"] == "INCONCLUSIVE" and fam["score"] == 2.0
+    assert [(i["key"], i["status"]) for i in fam["issues"]] == [("sensors.accel.stats", "malformed")]

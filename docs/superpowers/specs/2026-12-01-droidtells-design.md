@@ -96,7 +96,7 @@ droidtells/
   app/                 Android app (Kotlin, Compose) + src/main/cpp (C++17, CMake)
                        flavors: universal (arm64-v8a + x86_64), armOnly (arm64-v8a only)
   scorer/              Python package droidtells_score: schema validation, scoring, ADT adapter, CLI
-    src/droidtells_score/weights/v2.yaml   reference policy: weights, family caps, axes (versioned, package data)
+    src/droidtells_score/weights/v3.yaml   reference policy (v2.yaml kept for old reports): weights, family caps, axes (versioned, package data)
   third_party/adt/     risk.py, fields.py, features.py and what they import (pinned commit, LICENSE)
   lab/
     methods/<id>/      method.yaml + apply.sh + revert.sh (+ config files)
@@ -147,7 +147,7 @@ page in `docs/`):
   1.2–1.5× the family's largest single weight); `absent` has its own weight, so dropping fields is not
   a free bypass; corroboration: the top verdict needs at least two families, or one family plus one
   consistency check; negative signals can cancel.
-- Weights live in `weights/v2.yaml` (the reference policy); reports and scores record the weights
+- Weights live in `weights/v3.yaml` (the reference policy); reports and scores record the weights
   version, so old reports can be rescored.
 - Calibration: weights are tuned so that every real-device report scores `likely_real` and the stock AVD
   scores `likely_virtual`; the real-device reports are regression fixtures.
@@ -319,7 +319,7 @@ and a spoofed AVD is `likely_virtual` (or `review`) + `likely_spoofed`.
   errored is an OBSERVATION with that status, not an issue: genuine phones lack optional properties, and an
   empty read is `absent`, never a finding (`docs/notes/partition-rule-firmware-study.md`).
 - The **Raw Report** (what the app collects) and the **Reference Policy** (weights, caps, thresholds,
-  `weights/v2.yaml`) stay separate; every output names the policy version.
+  `weights/v3.yaml`) stay separate; every output names the policy version.
 - **Presentation**: a summary with both axes (verdict, score against threshold, policy version), then one
   card per family grouped by axis, showing `OUTCOME · STRENGTH`; SIGNALs and issues are shown in full,
   OBSERVATION and RESEARCH records collapsed (`<details>` in Markdown). The same structure is printed by the

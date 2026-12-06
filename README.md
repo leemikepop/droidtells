@@ -80,7 +80,7 @@ droidtells-score rescore results --check
 under the current policy (reports and manifests are never touched); with `--check` it writes nothing and
 exits 1 listing the runs that are out of date, which CI enforces.
 
-Scoring rules, in short (reference policy v2 in `scorer/src/droidtells_score/weights/v2.yaml`):
+Scoring rules, in short (reference policy v3 in `scorer/src/droidtells_score/weights/v3.yaml`; per-family rationale in `docs/families/`):
 
 - Two axes, each scored from its own families only: `virtual` (`abi_translation`; `likely_virtual` /
   `review` / `likely_real`) and `identity` (`build_coherence`; `likely_spoofed` / `review` /

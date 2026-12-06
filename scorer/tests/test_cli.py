@@ -39,7 +39,7 @@ def test_cli_human_summary(capsys):
 def test_cli_json_has_both_axes(capsys):
     assert main([str(FIX / "stock-avd36-armonly.json"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)["droidtells"]
-    assert out["policy_version"] == "v2"
+    assert out["policy_version"] == "v3"
     assert out["axes"]["virtual"]["verdict"] == "likely_virtual"
     assert out["axes"]["identity"]["verdict"] == "consistent"
     assert out["families"]["abi_translation"]["outcome"] == "OBSERVED"
@@ -49,7 +49,7 @@ def test_cli_human_summary_shows_both_axes(capsys):
     assert main([str(FIX / "spoofed-brand.json")]) == 0
     text = capsys.readouterr().out
     assert "virtual: review  4.0 / 4.0" in text and "identity: review  2.5 / 4.0" in text
-    assert "Reference policy v2" in text
+    assert "Reference policy v3" in text
     assert "build_coherence  OBSERVED · MODERATE  2.5 / 4.0" in text and "fingerprint_incoherent" in text
 
 

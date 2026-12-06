@@ -83,6 +83,6 @@ def parse_weights(d: dict) -> Weights:
     )
 
 
-def load_weights(name: str = "v2") -> Weights:
+def load_weights(name: str = "v3") -> Weights:
     text = (resources.files("droidtells_score") / "weights" / f"{name}.yaml").read_text(encoding="utf-8")
     return parse_weights(yaml.safe_load(text))
