@@ -283,13 +283,13 @@ def test_policy_v3_values():
     assert w.version == "v3" and load_weights("v3").version == "v3"
     assert w.axes["virtual"].families == ("abi_translation", "gpu", "sensors", "hardware_specs")
     assert w.axes["identity"].families == ("build_coherence",)
-    assert w.families == {"abi_translation": 4.0, "build_coherence": 4.0, "gpu": 4.0, "sensors": 3.0,
-                          "hardware_specs": 4.0}
+    assert w.families == {"abi_translation": 4.0, "build_coherence": 4.0, "gpu": 4.0, "sensors": 2.0,
+                          "hardware_specs": 3.0}
     assert (w.axes["virtual"].likely, w.axes["virtual"].review) == (4.0, 2.0)
     assert w.strength_bands == {"moderate": 2.0, "strong": 3.0}
     new = {"vulkan_cpu_device": ("gpu", 3.0, False), "vulkan_desktop_gpu": ("gpu", 3.0, False),
            "gpu_vendor_soc_mismatch": ("gpu", 2.0, True),
-           "sensor_feature_without_sensor": ("sensors", 1.5, True), "accel_constant": ("sensors", 2.5, False)}
+           "sensor_feature_without_sensor": ("sensors", 1.5, True), "accel_constant": ("sensors", 1.5, False)}
     for code, (fam, weight, consistency) in new.items():
         spec = w.findings[code]
         assert (spec.family, spec.weight, spec.consistency) == (fam, weight, consistency)

@@ -12,7 +12,7 @@ axes:
     verdicts: [likely_spoofed, review, consistent]
 # Strength of an OBSERVED family from its capped SIGNAL weight: WEAK above 0, then these bands.
 strength_bands: {moderate: 2.0, strong: 3.0}
-families: {abi_translation: 4.0, build_coherence: 4.0, gpu: 4.0, sensors: 3.0, hardware_specs: 4.0}   # caps; every family belongs to exactly one axis
+families: {abi_translation: 4.0, build_coherence: 4.0, gpu: 4.0, sensors: 2.0, hardware_specs: 3.0}   # caps; every family belongs to exactly one axis
 findings:
   fingerprint_unparseable:        {family: build_coherence, weight: 1.5, consistency: true}
   fingerprint_incoherent:         {family: build_coherence, weight: 2.5, consistency: true}
@@ -30,7 +30,7 @@ findings:
   vulkan_desktop_gpu:             {family: gpu, weight: 3.0, consistency: false}
   gpu_vendor_soc_mismatch:        {family: gpu, weight: 2.0, consistency: true}
   sensor_feature_without_sensor:  {family: sensors, weight: 1.5, consistency: true}
-  accel_constant:                 {family: sensors, weight: 2.5, consistency: false}
+  accel_constant:                 {family: sensors, weight: 1.5, consistency: false}
   hw_soc_mismatch:                {family: hardware_specs, weight: 2.0, consistency: true}
   hw_memory_mismatch:             {family: hardware_specs, weight: 1.5, consistency: true}
   hw_display_mismatch:            {family: hardware_specs, weight: 1.5, consistency: true}

@@ -11,13 +11,13 @@ KEYS = ("gpu.vulkan.devices", "gpu.gl.vendor", "gpu.gl.renderer", "gpu.gl.versio
 
 _CPU, _INTEGRATED, _DISCRETE, _VIRTUAL = 4, 1, 2, 3
 # SoC manufacturer (lower case) -> Vulkan vendor IDs of the integrated GPUs it ships.
-_ARM, _PCI_ARM_ALT = 0x13B5, 0x1010
+_ARM, _IMG = 0x13B5, 0x1010  # Arm; Imagination Technologies
 _SOC_VENDORS: dict[str, tuple[int, ...]] = {
     "qti": (0x5143,), "qualcomm": (0x5143,),
-    "google": (_ARM, _PCI_ARM_ALT),
-    "mediatek": (_ARM, _PCI_ARM_ALT),
+    "google": (_ARM, _IMG),
+    "mediatek": (_ARM, _IMG),
     "samsung": (_ARM, 0x144D, 0x1002),  # Exynos Xclipse GPUs are AMD RDNA
-    "spreadtrum": (_ARM, _PCI_ARM_ALT), "unisoc": (_ARM, _PCI_ARM_ALT),
+    "spreadtrum": (_ARM, _IMG), "unisoc": (_ARM, _IMG),
 }
 
 

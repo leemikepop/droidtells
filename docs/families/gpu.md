@@ -27,11 +27,13 @@ an AMD integrated host GPU that claims Samsung evades this one check. Any other 
   app sees (M2b collector)".
 - The stock universal fixture plus this device scores `likely_virtual` and corroborated: `gpu` 3.0 and
   `abi_translation` 4.0 are two families (`scorer/tests/test_gpu.py`).
-- Real phones: a type-1 device with the SoC's own vendor ID, which no rule touches. Real-device values enter the
-  record at the maintainer's approval (milestone 2b, checkpoint R).
+- Real phones (verified clean, 2026-12-06, both flavors identical): Pixel 7 `Mali-G710`, type 1, vendor ID
+  `0x13B5` with `build.soc_manufacturer` `Google`; Xiaomi 12 `Adreno (TM) 730`, type 1, vendor ID `0x5143` with
+  soc `QTI`. Neither fires a rule.
 
 ## Known gaps
 
+- The Vulkan probe runs in the app process: a driver crash during it cannot be caught.
 - No absent weights in M2b: a report without `gpu.*` keys is not charged, so hiding the data is free until M2d.
   Only a present value of the wrong shape is charged (`malformed`, 2.0).
 - The GL strings (SwiftShader, "Android Emulator OpenGL ES Translator") are observations only. Name lists are not

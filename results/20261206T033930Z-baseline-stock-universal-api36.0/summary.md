@@ -2,7 +2,7 @@
 
 | axis | verdict | score / likely |
 | --- | --- | --- |
-| virtual | `likely_virtual` | 9.5 / 4.0 |
+| virtual | `likely_virtual` | 8.5 / 4.0 |
 | identity | `consistent` | 0.0 / 4.0 |
 
 Reference policy v3
@@ -55,11 +55,11 @@ ADT offline: 4.0 review (excluded: app_integrity, attestation, cloud_phone_patte
 
 </details>
 
-### sensors  OBSERVED · MODERATE  2.5 / 3.0
+### sensors  OBSERVED · WEAK  1.5 / 2.0
 
 | signal | strength | weight | evidence |
 | --- | --- | --- | --- |
-| accel_constant | MODERATE | 2.5 | {"samples": 200, "distinct": \[1, 1, 1\]} |
+| accel_constant | WEAK | 1.5 | {"samples": 200, "distinct": \[1, 1, 1\]} |
 
 <details><summary>Observations (3)</summary>
 
@@ -71,7 +71,7 @@ ADT offline: 4.0 review (excluded: app_integrity, attestation, cloud_phone_patte
 
 </details>
 
-### hardware_specs  NOT_OBSERVED · NONE  0.0 / 4.0
+### hardware_specs  NOT_OBSERVED · NONE  0.0 / 3.0
 
 No signals or issues.
 

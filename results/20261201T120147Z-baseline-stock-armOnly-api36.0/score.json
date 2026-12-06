@@ -359,7 +359,7 @@
       },
       "hardware_specs": {
         "axis": "virtual",
-        "cap": 4.0,
+        "cap": 3.0,
         "family": "hardware_specs",
         "issues": [],
         "observations": [
@@ -412,7 +412,7 @@
       },
       "sensors": {
         "axis": "virtual",
-        "cap": 3.0,
+        "cap": 2.0,
         "family": "sensors",
         "issues": [],
         "observations": [

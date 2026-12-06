@@ -134,11 +134,25 @@ def test_findings_are_scored_in_the_virtual_axis():
                     "hw_camera_mismatch"}
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob(str(ROOT / "results" / "*" / "report.json"))))
-def test_committed_real_phone_reports_stay_silent_before_the_hw_keys_exist(path):
-    report = load_report(Path(path))
-    if report.value("build.model") in ("Pixel 7", "2201123G"):
-        assert hardware_specs.evaluate(report) == []
+def test_whole_floats_are_checked_like_integers():
+    avd = {**AVD, "hw.mem_total_kb": 2531840.0, "hw.cpu.count": 4.0}
+    assert codes_of(make("Pixel 7", avd)) == codes_of(make("Pixel 7", AVD))
+    assert "hw_memory_mismatch" in codes_of(make("Pixel 7", avd))
+    assert "hw_cpu_mismatch" in codes_of(make("Pixel 7", avd))
+    assert codes_of(make("Pixel 7", {**PIXEL_OK, "hw.mem_total_kb": 7647536.0, "hw.cpu.count": 8.0})) == []
+
+
+def _real_phone_reports():
+    for path in sorted(glob.glob(str(ROOT / "results" / "*" / "report.json"))):
+        report = load_report(Path(path))
+        if report.value("build.model") in ("Pixel 7", "2201123G"):
+            yield pytest.param(report, id=Path(path).parent.name)
+
+
+@pytest.mark.parametrize("report", _real_phone_reports())
+def test_committed_real_phone_reports_raise_no_hardware_finding(report):
+    # older runs lack the hw.* keys (nothing to compare); the M2b runs carry them and match the entries
+    assert hardware_specs.evaluate(report) == []
 
 
 def test_shipped_entries_load_and_have_sources():

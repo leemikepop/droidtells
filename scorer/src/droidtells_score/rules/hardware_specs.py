@@ -18,6 +18,13 @@ def _get(report: Report, key: str):
     return report.value(key)
 
 
+def _whole(value) -> int | None:
+    """An integer value as int; the schema also accepts whole floats such as 2531840.0."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value)
+
+
 def evaluate(report: Report) -> list[tuple[str, dict]]:
     out: list[tuple[str, dict]] = []
     model = _get(report, "build.model")
@@ -34,8 +41,8 @@ def evaluate(report: Report) -> list[tuple[str, dict]]:
     if soc:
         out.append(("hw_soc_mismatch", {"model": model, **soc}))
 
-    mem = _get(report, "hw.mem_total_kb")
-    if isinstance(mem, int) and not isinstance(mem, bool):
+    mem = _whole(_get(report, "hw.mem_total_kb"))
+    if mem is not None:
         if ((spec.mem_total_kb_min is not None and mem < spec.mem_total_kb_min)
                 or (spec.mem_total_kb_max is not None and mem > spec.mem_total_kb_max)):
             out.append(("hw_memory_mismatch", {
@@ -57,9 +64,8 @@ def evaluate(report: Report) -> list[tuple[str, dict]]:
             out.append(("hw_display_mismatch", {"model": model, **bad}))
 
     cpu: dict = {}
-    count = _get(report, "hw.cpu.count")
-    if spec.cpu_count is not None and isinstance(count, int) and not isinstance(count, bool) \
-            and count != spec.cpu_count:
+    count = _whole(_get(report, "hw.cpu.count"))
+    if spec.cpu_count is not None and count is not None and count != spec.cpu_count:
         cpu["cpu_count"] = {"reported": count, "expected": spec.cpu_count}
     freqs = _get(report, "hw.cpu.max_freq_khz")
     if spec.cpu_max_freq_khz is not None and isinstance(freqs, list):

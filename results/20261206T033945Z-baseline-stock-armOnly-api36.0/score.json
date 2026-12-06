@@ -62,7 +62,7 @@
         ],
         "likely": 4.0,
         "review": 2.0,
-        "score": 9.5,
+        "score": 8.5,
         "verdict": "likely_virtual"
       }
     },
@@ -383,7 +383,7 @@
       },
       "hardware_specs": {
         "axis": "virtual",
-        "cap": 4.0,
+        "cap": 3.0,
         "family": "hardware_specs",
         "issues": [],
         "observations": [
@@ -447,7 +447,7 @@
       },
       "sensors": {
         "axis": "virtual",
-        "cap": 3.0,
+        "cap": 2.0,
         "family": "sensors",
         "issues": [],
         "observations": [
@@ -669,7 +669,7 @@
         ],
         "outcome": "OBSERVED",
         "research": [],
-        "score": 2.5,
+        "score": 1.5,
         "signals": [
           {
             "code": "accel_constant",
@@ -682,11 +682,11 @@
               ],
               "samples": 200
             },
-            "strength": "MODERATE",
-            "weight": 2.5
+            "strength": "WEAK",
+            "weight": 1.5
           }
         ],
-        "strength": "MODERATE"
+        "strength": "WEAK"
       }
     },
     "policy_version": "v3"

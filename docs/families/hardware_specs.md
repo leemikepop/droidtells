@@ -1,6 +1,6 @@
 # Family: hardware_specs
 
-Rules in `scorer/src/droidtells_score/rules/hardware_specs.py`, weights in `weights/v3.yaml` (cap 4.0, axis
+Rules in `scorer/src/droidtells_score/rules/hardware_specs.py`, weights in `weights/v3.yaml` (cap 3.0, axis
 `virtual`). Inputs: `build.model` (the claimed device), `build.soc_manufacturer`, `build.soc_model`,
 `hw.mem_total_kb`, `hw.display`, `hw.cpu.count`, `hw.cpu.max_freq_khz` and `hw.camera.facing`.
 
@@ -26,7 +26,7 @@ report has the key present and well formed, and the values disagree.
 | `hw_camera_mismatch` | 1.0 | fewer `back` or `front` camera ids than `min_back_cameras` or `min_front_cameras` |
 
 The stock AVD claiming `Pixel 7` fires all five (2.5 GB against 8 GB, 320x640 against 1080x2400, 4 CPUs against
-8, `AOSP`/`ranchu` against `Google`/`GS201`, no front camera); the sum is capped at 4.0.
+8, `AOSP`/`ranchu` against `Google`/`GS201`, no front camera); the sum is capped at 3.0 (about 1.5 times the largest weight, so three consistency findings alone stay below `likely_virtual`).
 
 ## Database format
 

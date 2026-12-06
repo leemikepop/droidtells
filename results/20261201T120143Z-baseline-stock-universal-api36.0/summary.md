@@ -53,7 +53,7 @@ No signals or issues.
 
 </details>
 
-### sensors  NOT_OBSERVED · NONE  0.0 / 3.0
+### sensors  NOT_OBSERVED · NONE  0.0 / 2.0
 
 No signals or issues.
 
@@ -67,7 +67,7 @@ No signals or issues.
 
 </details>
 
-### hardware_specs  NOT_OBSERVED · NONE  0.0 / 4.0
+### hardware_specs  NOT_OBSERVED · NONE  0.0 / 3.0
 
 No signals or issues.
 

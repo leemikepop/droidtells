@@ -349,5 +349,6 @@ its tooling (not the downloaded firmware files) and is a regression fixture: no 
 - **M2b**: collectors and rules for `gpu`, `sensors`, `hardware_specs` (with `devices/` entries for the
   Pixel 7 and Xiaomi 12), and the in-app evidence view.
 - **M2c**: `spoof_traces` (property-area reader and the checks ranked in the research note) and `negative`.
-- **M2d**: calibration against the stock AVD and the real phones, Xiaomi 12 baseline re-run on a verified
-  clean boot.
+- **M2d**: calibration against the stock AVD and the real phones (including the accelerometer weight, with a
+  budget phone), and the M2b check on a rooted phone. The Xiaomi 12 verified-clean re-run was done in M2b
+  (2026-12-06).
