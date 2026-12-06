@@ -31,6 +31,11 @@ findings:
   gpu_vendor_soc_mismatch:        {family: gpu, weight: 2.0, consistency: true}
   sensor_feature_without_sensor:  {family: sensors, weight: 1.5, consistency: true}
   accel_constant:                 {family: sensors, weight: 2.5, consistency: false}
+  hw_soc_mismatch:                {family: hardware_specs, weight: 2.0, consistency: true}
+  hw_memory_mismatch:             {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_display_mismatch:            {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_cpu_mismatch:                {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_camera_mismatch:             {family: hardware_specs, weight: 1.0, consistency: true}
 # The keys of gpu, sensors and hardware_specs have no absent weight in v3: a report that lacks them is
 # not charged (hiding the data is free until a later policy; docs/families/).
 # Keys whose absence is an issue charged to the family: absent, errored or missing from the report.

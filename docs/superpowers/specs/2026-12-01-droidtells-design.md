@@ -104,7 +104,7 @@ droidtells/
     matrix.py          matrix roll-up
     redact.py          redaction for real-device reports
   results/<run-id>/    raw report JSON + score JSON + environment manifest (committed)
-  devices/             device spec database (JSON, extensible)
+  devices/             device spec database (JSON, extensible); lives in scorer/src/droidtells_score/devices/ as package data
   docs/                design, per-family rationale, per-method write-ups
 ```
 
