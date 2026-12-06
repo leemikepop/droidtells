@@ -55,7 +55,7 @@ through the native bridge did not fail under `armOnly`.
 | `gpu.gl.version` | `OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)` |
 | `build.soc_manufacturer`, `build.soc_model` | `AOSP`, `ranchu` |
 | `sensors.features` | the 8 declared `android.hardware.sensor.*` features (accelerometer, ambient_temperature, barometer, compass, gyroscope, light, proximity, relative_humidity) |
-| `sensors.list` | 18 sensors, all vendor "The Android Open Source Project": Goldfish accelerometer (1), gyroscope (4), magnetic field (2), orientation (3), ambient temperature (13), proximity (8), light (5), pressure (6), humidity (12), the uncalibrated variants (14, 16, 35) and the AOSP fusion sensors (15, 20, 9, 10, 11, 3) |
+| `sensors.list` | 18 sensors: 12 with vendor "The Android Open Source Project" (Goldfish: accelerometer (1), gyroscope (4), magnetic field (2), orientation (3), ambient temperature (13), proximity (8), light (5), pressure (6), humidity (12), the uncalibrated variants (14, 16, 35)) and 6 with vendor "AOSP" (fusion: game rotation vector (15), geomagnetic rotation vector (20), gravity (9), linear acceleration (10), rotation vector (11), orientation (3)); type 3 therefore appears twice, once Goldfish and once fusion |
 | `sensors.accel.stats` | 200 samples; `distinct_x`, `distinct_y`, `distinct_z` all 1; variance 0.0 on each axis; `dt` mean 10.0 ms, standard deviation 0.0 ms |
 | `hw.mem_total_kb` | 2 531 840 |
 | `hw.display` | 320 x 640 px, 160 dpi |

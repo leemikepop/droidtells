@@ -23,7 +23,7 @@ Branch `feat/m2b-gpu-sensors-hardware`.
 - **Task 3:** measured the stock AVD (API 36.0 x86_64, `baseline-stock`, both flavors) with the new collector and added
   the section "What the app sees (M2b collector)" to `docs/notes/avd-gpu-sensors-hardware.md`: one Vulkan CPU device
   (type 4), SwiftShader GL strings, 200 constant accelerometer samples at a 10 ms `dt`, no feature without a sensor,
-  no `error` key under `armOnly`. Results were run into a scratch directory and are not committed.
+  no `error` key under `armOnly`. Sensor vendors: 12 Goldfish sensors "The Android Open Source Project", 6 fusion sensors "AOSP" (type 3 appears twice). Results were run into a scratch directory and are not committed.
 - **Why:** design 8.6 (milestone 2 split).
 - **Where:** `docs/superpowers/plans/`.
 - **Verified:** plan only; no code yet.
