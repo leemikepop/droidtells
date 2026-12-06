@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -28,6 +29,7 @@ import io.leemikepop.droidtells.collect.Collector
 import io.leemikepop.droidtells.report.Report
 import io.leemikepop.droidtells.ui.FamilyIndex
 import io.leemikepop.droidtells.ui.evidenceItems
+import io.leemikepop.droidtells.ui.fallbackEvidence
 import io.leemikepop.droidtells.ui.groupEvidence
 import java.io.File
 import java.nio.file.Files
@@ -89,8 +91,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ScanScreen(scan: () -> Report) {
     val context = LocalContext.current
-    val families = remember {
-        FamilyIndex.parse(context.assets.open("families.json").bufferedReader().use { it.readText() })
+    // A missing or corrupt asset must not crash the app: fall back to one flat group (null until read).
+    val familiesResult by produceState<Result<FamilyIndex>?>(null, context) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { FamilyIndex.parse(context.assets.open("families.json").bufferedReader().use { it.readText() }) }
+        }
     }
     var report by remember { mutableStateOf<Report?>(null) }
     var scanning by remember { mutableStateOf(false) }
@@ -141,7 +146,12 @@ private fun ScanScreen(scan: () -> Report) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            evidenceItems(groupEvidence(current, families))
+            val result = familiesResult
+            val index = result?.getOrNull()
+            if (result != null && index == null) {
+                item { Text("families.json unavailable", style = MaterialTheme.typography.bodySmall) }
+            }
+            evidenceItems(if (index != null) groupEvidence(current, index) else fallbackEvidence(current))
         }
     }
 }

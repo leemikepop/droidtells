@@ -60,6 +60,9 @@
       "title": "GPU",
       "keys": [
         "build.soc_manufacturer",
+        "gpu.gl.renderer",
+        "gpu.gl.vendor",
+        "gpu.gl.version",
         "gpu.vulkan.devices"
       ]
     },

@@ -71,5 +71,17 @@ private fun detail(signal: Signal): String? {
         Signal.ERROR -> signal.error
         else -> null
     } ?: return null
-    return if (text.length > MAX_VALUE_CHARS) text.take(MAX_VALUE_CHARS) + "…" else text
+    return cut(text)
 }
+
+/** Cuts to [MAX_VALUE_CHARS] chars with `…`, never inside a surrogate pair. */
+internal fun cut(text: String): String {
+    if (text.length <= MAX_VALUE_CHARS) return text
+    var end = MAX_VALUE_CHARS
+    if (Character.isHighSurrogate(text[end - 1])) end--
+    return text.substring(0, end) + "…"
+}
+
+/** Used when `families.json` cannot be read: every key in one group, sorted, so the app stays usable. */
+fun fallbackEvidence(report: Report): List<AxisEvidence> =
+    listOf(AxisEvidence(OTHER, listOf(familyEvidence(OTHER, "All signals", report.signals.keys.sorted(), report))))

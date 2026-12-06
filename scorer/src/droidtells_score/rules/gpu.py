@@ -5,7 +5,9 @@ from __future__ import annotations
 from ..report import Report
 
 FAMILY = "gpu"
-KEYS = ("gpu.vulkan.devices", "build.soc_manufacturer")
+# The GL strings are listed as observations only (design decision 3): no rule reads or interprets them.
+KEYS = ("gpu.vulkan.devices", "gpu.gl.vendor", "gpu.gl.renderer", "gpu.gl.version",
+        "build.soc_manufacturer")
 
 _CPU, _INTEGRATED, _DISCRETE, _VIRTUAL = 4, 1, 2, 3
 # SoC manufacturer (lower case) -> Vulkan vendor IDs of the integrated GPUs it ships.

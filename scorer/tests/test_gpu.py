@@ -107,3 +107,15 @@ def test_device_name_is_escaped_in_markdown():
     assert "<b>" not in md.replace("<details>", "").replace("<summary>", "")
     assert "&lt;b&gt;" in md
     assert r"\|x" in md
+
+
+def test_gl_strings_are_gpu_observations_and_no_signal():
+    data = make([dev(1, QUALCOMM, "Adreno")], soc="QTI")
+    for key, v in (("gpu.gl.vendor", "llvmpipe-ish"), ("gpu.gl.renderer", "Mesa SwiftShader"),
+                   ("gpu.gl.version", "OpenGL ES 3.0")):
+        data["signals"][key] = {"status": "present", "value": v, "source": "native"}
+    fam = score_report(parse_report(data)).to_dict()["families"]["gpu"]
+    keys = [o["key"] for o in fam["observations"]]
+    assert {"gpu.gl.vendor", "gpu.gl.renderer", "gpu.gl.version"} <= set(keys)
+    assert fam["signals"] == [] and fam["issues"] == []
+    assert codes_of(data) == []
