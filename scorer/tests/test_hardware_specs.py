@@ -18,9 +18,15 @@ ROOT = Path(__file__).resolve().parents[2]
 AVD = {"hw.mem_total_kb": 2531840, "hw.display": {"width_px": 320, "height_px": 640, "density_dpi": 160},
        "hw.cpu.count": 4, "hw.cpu.max_freq_khz": [2700000] * 4, "hw.camera.facing": ["back"],
        "build.soc_manufacturer": "AOSP", "build.soc_model": "ranchu"}
-PIXEL_OK = {"hw.mem_total_kb": 7500000, "hw.display": {"width_px": 1080, "height_px": 2400, "density_dpi": 420},
-            "hw.cpu.count": 8, "hw.cpu.max_freq_khz": [1800000] * 4 + [2850000] * 4,
+# Measured on verified-clean phones, 2026-12-06 (docs/notes/real-device-observations.md).
+PIXEL_OK = {"hw.mem_total_kb": 7647536, "hw.display": {"width_px": 1080, "height_px": 2400, "density_dpi": 420},
+            "hw.cpu.count": 8, "hw.cpu.max_freq_khz": [1803000] * 4 + [2348000] * 2 + [2850000] * 2,
             "hw.camera.facing": ["back", "front"], "build.soc_manufacturer": "Google", "build.soc_model": "GS201"}
+
+
+XIAOMI_OK = {"hw.mem_total_kb": 11427552, "hw.display": {"width_px": 1080, "height_px": 2400, "density_dpi": 440},
+             "hw.cpu.count": 8, "hw.cpu.max_freq_khz": [1785600] * 4 + [2496000] * 3 + [2995200],
+             "hw.camera.facing": ["back", "front"], "build.soc_manufacturer": "QTI", "build.soc_model": "SM8450"}
 
 
 def make(model: str, values: dict) -> dict:
@@ -51,6 +57,22 @@ def test_genuine_pixel_7_values_are_silent():
     assert codes_of(make("Pixel 7", PIXEL_OK)) == []
 
 
+def test_measured_xiaomi_12_values_are_silent():
+    assert codes_of(make("2201123G", XIAOMI_OK)) == []
+
+
+def test_xiaomi_12_claim_with_pixel_or_avd_values_fires():
+    assert "hw_soc_mismatch" in codes_of(make("2201123G", {**XIAOMI_OK, **PIXEL_OK}))
+    assert codes_of(make("2201123G", AVD)) == ["hw_soc_mismatch", "hw_memory_mismatch", "hw_display_mismatch",
+                                               "hw_cpu_mismatch", "hw_camera_mismatch"]
+
+
+def test_unmeasured_frequency_or_density_fires_on_the_measured_entries():
+    assert codes_of(make("Pixel 7", {**PIXEL_OK, "hw.cpu.max_freq_khz": [2700000] * 8})) == ["hw_cpu_mismatch"]
+    d = {"width_px": 1080, "height_px": 2400, "density_dpi": 320}
+    assert codes_of(make("Pixel 7", {**PIXEL_OK, "hw.display": d})) == ["hw_display_mismatch"]
+
+
 def test_xiaomi_12_both_model_codes_and_both_ram_variants_are_silent():
     ok = {"hw.mem_total_kb": 7400000, "hw.display": {"width_px": 1080, "height_px": 2400, "density_dpi": 440},
           "hw.cpu.count": 8, "hw.camera.facing": ["back", "back", "back", "front"]}
@@ -66,7 +88,7 @@ def test_unknown_models_do_nothing():
 
 def test_lower_mode_in_use_matches_largest_mode_and_swapped_axes():
     assert codes_of(make("Pixel 7", {**PIXEL_OK, "hw.display": {"width_px": 2400, "height_px": 1080,
-                                                                  "density_dpi": 320}})) == []
+                                                                  "density_dpi": 420}})) == []
 
 
 def test_five_camera_ids_including_logical_ones_are_silent():
@@ -96,7 +118,7 @@ def test_entry_without_soc_model_does_no_soc_check(monkeypatch):
 
 
 def test_cpu_frequency_check_when_an_entry_has_it(monkeypatch):
-    spec = DeviceSpec(models=("Fake 1",), sources=("test",), cpu_max_freq_khz=(1800000, 2850000),
+    spec = DeviceSpec(models=("Fake 1",), sources=("test",), cpu_max_freq_khz=(1803000, 2348000, 2850000),
                       density_dpi=(420,))
     monkeypatch.setattr(devices, "lookup", lambda m: spec)
     assert codes_of(make("Fake 1", PIXEL_OK)) == []

@@ -5,7 +5,9 @@
   "mem_total_kb_min": 6600000,
   "mem_total_kb_max": 8388608,
   "displays": [[1080, 2400]],
+  "density_dpi": [420],
   "cpu_count": 8,
+  "cpu_max_freq_khz": [1803000, 2348000, 2850000],
   "min_back_cameras": 1,
   "min_front_cameras": 1,
   "sources": [
@@ -15,6 +17,9 @@
     "displays: 1080 x 2400 FHD+ OLED (store.google.com tech specs); the phone has a single panel resolution.",
     "cpu_count: Tensor G2 has 8 cores (2x Cortex-X1, 2x Cortex-A78, 4x Cortex-A55; store.google.com tech specs).",
     "min_back_cameras, min_front_cameras: the phone has two rear cameras and one front camera; conservative minimum of one public id each (logical multi-camera may hide physical ids).",
-    "left out: density_dpi and cpu_max_freq_khz (no primary source for the exact ro.sf.lcd_density or kernel frequencies; to be added from real runs)."
+    "soc_manufacturer, soc_model: also confirmed by measurement on a verified-clean phone 2026-12-06 (Google/GS201), runs 20261206T034921Z-baseline-real-universal-pixel-7, 20261206T034925Z-baseline-real-armOnly-pixel-7.",
+    "density_dpi: 420, measured on a verified-clean phone 2026-12-06, runs 20261206T034921Z-baseline-real-universal-pixel-7, 20261206T034925Z-baseline-real-armOnly-pixel-7.",
+    "cpu_max_freq_khz: 1803000, 2348000, 2850000 (distinct per-core maxima of 4 + 2 + 2 cores), measured on a verified-clean phone 2026-12-06, runs 20261206T034921Z-baseline-real-universal-pixel-7, 20261206T034925Z-baseline-real-armOnly-pixel-7.",
+    "measured MemTotal 7647536 kB, display 1080x2400 and cameras [back, front] fall inside the ranges above."
   ]
 }

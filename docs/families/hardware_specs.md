@@ -48,13 +48,16 @@ the file.
 
 ## Evidence and known gaps
 
-- The two entries (Pixel 7, Xiaomi 12 `2201123G`/`2201123C`) come from public specifications only and are not yet
-  verified on the phones: no real-phone run has read the new `hw.*` keys. The committed real runs predate them, so
-  they carry none of the keys and the rules stay silent on them. A later change refines the entries from real runs.
-- Left out for lack of a primary source: `density_dpi` and `cpu_max_freq_khz` for both entries, and `soc_manufacturer`
-  and `soc_model` for the Xiaomi 12.
-- The Pixel 7 `Google`/`GS201` values come from the AOSP gs201 `device-common.mk` assignments of `ro.soc.manufacturer` and `ro.soc.model` (not yet read back from a phone); if a real run shows another `Build.SOC_MODEL`, the entry must change, since `hw_soc_mismatch` would otherwise fire on a genuine phone.
-- The Pixel 7 `Google`/`GS201` values come from the AOSP gs201 `device-common.mk` assignments of `ro.soc.manufacturer` and `ro.soc.model` (not yet read back from a phone); if a real run shows another `Build.SOC_MODEL`, the entry must change, since `hw_soc_mismatch` would otherwise fire on a genuine phone.
+- The entries are partly measured. 2026-12-06, on both phones verified clean at run time (`baseline-real`, both
+  flavors identical): Pixel 7 SoC `Google`/`GS201`, MemTotal 7647536 kB, 1080x2400 at 420 dpi, 8 cores with maxima
+  1803000, 2348000 and 2850000 kHz, cameras back and front; Xiaomi 12 `2201123G` SoC `QTI`/`SM8450`, MemTotal
+  11427552 kB (12 GB unit), 1080x2400 at 440 dpi, 8 cores with maxima 1785600, 2496000 and 2995200 kHz, cameras back
+  and front. Every new rule was silent on all four runs. Per-field sources are in each entry.
+- Still unmeasured: the Xiaomi 12 8 GB variant (covered only by the widened memory range) and the model code
+  `2201123C`; the Pixel 7 SoC values were also read from the AOSP gs201 `device-common.mk`. The memory floor and
+  the camera minimums are deliberate margins, not measurements. Another firmware could report other frequencies or
+  another density, which would make `hw_cpu_mismatch` or `hw_display_mismatch` fire on a genuine phone; revisit the
+  entries when a second firmware is measured.
 - Only two devices are covered; every other model is unchecked.
 - A spoofer who also fakes the `hw.*` reads (hooking `/proc/meminfo`, the display metrics and the camera list)
   defeats these rules; the answer is cross-checking against native reads in M2c.

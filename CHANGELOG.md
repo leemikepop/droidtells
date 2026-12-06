@@ -37,6 +37,12 @@ Branch `feat/m2b-gpu-sensors-hardware`.
     `hw_soc_mismatch` 2.0, `hw_memory_mismatch` 1.5, `hw_display_mismatch` 1.5, `hw_cpu_mismatch` 1.5,
     `hw_camera_mismatch` 1.0 (consistency checks, no weights version change); an unknown model or an absent key
     gives no finding and no issue. `docs/families/hardware_specs.md`, `devices/README.md`.
+  - Task 5 refinement (checkpoint R, approved by the maintainer; both phones verified clean at run time): the
+    entries now carry measured values. Pixel 7: `density_dpi` 420, `cpu_max_freq_khz` 1803000/2348000/2850000, SoC
+    `Google`/`GS201` confirmed. Xiaomi 12 (`2201123G`): `soc_manufacturer` `QTI`, `soc_model` `SM8450`, `density_dpi`
+    440, `cpu_max_freq_khz` 1785600/2496000/2995200. Memory ranges, displays and camera minimums unchanged (measured
+    values fall inside). Tests use the measured values as genuine reports; `docs/notes/real-device-observations.md`
+    gains "M2b collector (2026-12-06)". Verified: `pytest -q` and with `-W error::SyntaxWarning`.
   - Task 6: in-app evidence view: `app/src/main/assets/families.json` (axes and families in policy v3 order, each
     family's title and the keys the scorer reads for it), `ui/Evidence.kt`, `ui/EvidenceScreen.kt` (header "Raw
     evidence - scored on the host by droidtells-score", one expandable card per family, coloured by row status

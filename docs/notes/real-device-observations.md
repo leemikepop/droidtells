@@ -49,6 +49,32 @@ Detecting root hiding on real phones is a non-goal. These only matter if a lab m
 trace on an AVD: for example, a `resetprop` identity spoof that rewrites `ro.product.first_api_level` but
 not the init-derived `ro.vendor.api_level`. Milestone 3 checks that on the AVD before any rule is added.
 
+## M2b collector (2026-12-06): `baseline-real` on both phones
+
+Both phones were verified unmodified at run time (locked bootloader, green verified boot, `release-keys`, no `su`),
+and run with the M2b collector in both flavors; the `universal` and `armOnly` flavors returned identical values.
+Every new rule was silent on all four runs.
+
+| | Pixel 7 | Xiaomi 12 (`2201123G`) |
+| :--- | :--- | :--- |
+| Vulkan device | Mali-G710, type 1 (integrated), vendor ID `0x13B5` | Adreno 730, type 1 (integrated), vendor ID `0x5143` |
+| `build.soc_manufacturer`, `build.soc_model` | `Google`, `GS201` | `QTI`, `SM8450` |
+| `hw.mem_total_kb` | 7 647 536 | 11 427 552 (the 12 GB unit) |
+| `hw.display` | 1080 x 2400, 420 dpi | 1080 x 2400, 440 dpi |
+| `hw.cpu.count` | 8 | 8 |
+| `hw.cpu.max_freq_khz` per core | 1 803 000 x4, 2 348 000 x2, 2 850 000 x2 | 1 785 600 x4, 2 496 000 x3, 2 995 200 x1 |
+| `hw.camera.facing` | `["back","front"]` | `["back","front"]` |
+| `sensors.list` | 37 sensors | 72 sensors |
+| `sensors.accel.stats` | 200 samples, 5 to 18 distinct values per axis, `dt` about 8.5 ms | 200 samples, 5 to 18 distinct values per axis, `dt` about 9.8 ms |
+
+The accelerometer of both phones has noise (several distinct values per axis over 200 samples), unlike the AVD's
+constant one, so `accel_constant` stays silent. These values refine the entries in
+`scorer/src/droidtells_score/devices/`.
+
+Lab note: with its temporary root active, the Xiaomi 12 refused `run-as` to the shell (`Operation not permitted`,
+SELinux enforcing, `su` unlabeled), so the lab could not read the report; after a reboot `run-as` worked. A lab
+fallback is an M2d follow-up.
+
 ## `partition_fingerprint_mismatch` is wrong on both phones
 
 The rule compares the brand and device of every partition fingerprint with `ro.build.fingerprint`
