@@ -1,0 +1,36 @@
+{
+  "apk": {
+    "file": "app-armOnly-debug.apk",
+    "sha256": "f1480161d00bd0a9bbbb8db820a65acb2e4d21eaf4977af1f348ca7934946f2a"
+  },
+  "app": {
+    "commit": "54e3bb36d6a848619ab4da183bbc324e7b786349",
+    "dirty": false
+  },
+  "emulator_version": null,
+  "flavor": "armOnly",
+  "method": {
+    "apply": [],
+    "category": "control",
+    "expected_traces": [],
+    "id": "baseline-real",
+    "license": null,
+    "mechanism": "none",
+    "name": "Real device, no modification",
+    "prerequisites": [],
+    "revert": [],
+    "risks": [],
+    "targets": [],
+    "upstream": null,
+    "version": null
+  },
+  "run_id": "20261206T034925Z-baseline-real-armOnly-pixel-7",
+  "target": {
+    "build_id": "CP3A.261005.002.A1",
+    "kernel_release": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587",
+    "kind": "device",
+    "manufacturer": "Google",
+    "model": "Pixel 7"
+  },
+  "weights_version": "v3"
+}

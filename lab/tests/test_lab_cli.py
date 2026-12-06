@@ -158,7 +158,7 @@ def test_results_content(env, capsys):
                            "build_id": "BP22.250325.012",
                            "kernel_release": "6.12.23-android16-5-g0000000-ab13000000"}
     assert m["app"] == {"commit": "0123456789abcdef0123456789abcdef01234567", "dirty": False}
-    assert m["weights_version"] == score["droidtells"]["policy_version"] == "v2"
+    assert m["weights_version"] == score["droidtells"]["policy_version"] == "v3"
     assert m["emulator_version"] == EMU_VERSION
     lines = capsys.readouterr().out.splitlines()
     assert any(line.startswith(f"{out.name}: virtual likely_virtual 4.0 | identity consistent 0.0 | ADT offline review ")

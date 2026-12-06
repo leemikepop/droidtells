@@ -21,7 +21,7 @@ def test_markdown_summary_lists_both_axes(stock_armonly_score):
     md = render_markdown(stock_armonly_score, run_id="r1")
     assert "| virtual | `likely_virtual` | 4.0 / 4.0 |" in md
     assert "| identity | `consistent` | 0.0 / 4.0 |" in md
-    assert "Reference policy v2" in md and "<details>" in md
+    assert "Reference policy v3" in md and "<details>" in md
     assert md.startswith("# ") and "r1" in md.splitlines()[0]
 
 
@@ -54,7 +54,7 @@ def test_text_shows_outcome_and_strength(stock_universal_score):
     assert "abi_translation  OBSERVED · STRONG  4.0 / 4.0" in text
     assert "virtual: review  4.0 / 4.0" in text
     assert "identity: consistent  0.0 / 4.0" in text
-    assert "Reference policy v2" in text and "observations: " in text
+    assert "Reference policy v3" in text and "observations: " in text
 
 
 def test_text_with_adt(stock_universal_score):

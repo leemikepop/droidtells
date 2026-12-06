@@ -5,7 +5,7 @@
 | virtual | `review` | 4.0 / 4.0 |
 | identity | `consistent` | 0.0 / 4.0 |
 
-Reference policy v2
+Reference policy v3
 
 ADT raw: 6.0 review (absent, mixed_arm_x86_abis, native_bridge_properties_present)
 
@@ -34,6 +34,55 @@ ADT offline: 4.0 review (excluded: app_integrity, attestation, cloud_phone_patte
 | native.maps.translators | present | \["libndk_translation.so"\] |
 | native.compiled_abi | present | x86_64 |
 | native.uname.machine | present | x86_64 |
+
+</details>
+
+### gpu  NOT_OBSERVED · NONE  0.0 / 4.0
+
+No signals or issues.
+
+<details><summary>Observations (5)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| gpu.vulkan.devices | missing | null |
+| gpu.gl.vendor | missing | null |
+| gpu.gl.renderer | missing | null |
+| gpu.gl.version | missing | null |
+| build.soc_manufacturer | missing | null |
+
+</details>
+
+### sensors  NOT_OBSERVED · NONE  0.0 / 2.0
+
+No signals or issues.
+
+<details><summary>Observations (3)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| sensors.features | missing | null |
+| sensors.list | missing | null |
+| sensors.accel.stats | missing | null |
+
+</details>
+
+### hardware_specs  NOT_OBSERVED · NONE  0.0 / 3.0
+
+No signals or issues.
+
+<details><summary>Observations (8)</summary>
+
+| key | status | value |
+| --- | --- | --- |
+| build.model | present | sdk_gphone64_x86_64 |
+| build.soc_manufacturer | missing | null |
+| build.soc_model | missing | null |
+| hw.mem_total_kb | missing | null |
+| hw.display | missing | null |
+| hw.cpu.count | missing | null |
+| hw.cpu.max_freq_khz | missing | null |
+| hw.camera.facing | missing | null |
 
 </details>
 

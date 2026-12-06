@@ -1,0 +1,24 @@
+{
+  "models": ["2201123G", "2201123C"],
+  "soc_manufacturer": "QTI",
+  "soc_model": "SM8450",
+  "mem_total_kb_min": 6600000,
+  "mem_total_kb_max": 12582912,
+  "displays": [[1080, 2400]],
+  "density_dpi": [440],
+  "cpu_count": 8,
+  "cpu_max_freq_khz": [1785600, 2496000, 2995200],
+  "min_back_cameras": 1,
+  "min_front_cameras": 1,
+  "sources": [
+    "models: 2201123G (global; committed real run results/*2201123g*) and 2201123C (China) are the Xiaomi 12 (codename cupid) model numbers (GSMArena, Xiaomi 12 specs page; LineageOS wiki, device cupid).",
+    "mem_total_kb_min/max: the Xiaomi 12 is sold with 8 GB and 12 GB LPDDR5 (LineageOS wiki, device cupid; GSMArena). MemTotal is below the marketed size because the kernel and carve-outs reserve memory (typically 5-15 percent); the range runs from 6600000 kB (about 21 percent below 8 GiB) up to 12 GiB (12582912 kB), widened on purpose so that a genuine phone is never flagged.",
+    "displays: 1080 x 2400 AMOLED (GSMArena, Xiaomi 12 specs page); the phone has a single panel resolution.",
+    "cpu_count: Snapdragon 8 Gen 1 (SM8450) has 8 cores (Qualcomm product page).",
+    "min_back_cameras, min_front_cameras: the phone has three rear cameras and one front camera; conservative minimum of one public id each (logical multi-camera may hide physical ids).",
+    "soc_manufacturer, soc_model: QTI / SM8450, measured on a verified-clean phone 2026-12-06, runs 20261206T040941Z-baseline-real-universal-2201123g, 20261206T040945Z-baseline-real-armOnly-2201123g.",
+    "density_dpi: 440, measured on a verified-clean phone 2026-12-06, runs 20261206T040941Z-baseline-real-universal-2201123g, 20261206T040945Z-baseline-real-armOnly-2201123g.",
+    "cpu_max_freq_khz: 1785600, 2496000, 2995200 (distinct per-core maxima of 4 + 3 + 1 cores), measured on a verified-clean phone 2026-12-06, runs 20261206T040941Z-baseline-real-universal-2201123g, 20261206T040945Z-baseline-real-armOnly-2201123g.",
+    "measured MemTotal 11427552 kB (12 GB unit), display 1080x2400 and cameras [back, front] fall inside the ranges above; the 8 GB variant and the 2201123C code are not measured."
+  ]
+}

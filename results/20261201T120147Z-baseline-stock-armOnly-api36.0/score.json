@@ -55,7 +55,10 @@
         "axis": "virtual",
         "corroborated": true,
         "families": [
-          "abi_translation"
+          "abi_translation",
+          "gpu",
+          "sensors",
+          "hardware_specs"
         ],
         "likely": 4.0,
         "review": 2.0,
@@ -315,8 +318,127 @@
         "score": 0.0,
         "signals": [],
         "strength": "NONE"
+      },
+      "gpu": {
+        "axis": "virtual",
+        "cap": 4.0,
+        "family": "gpu",
+        "issues": [],
+        "observations": [
+          {
+            "key": "gpu.vulkan.devices",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "gpu.gl.vendor",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "gpu.gl.renderer",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "gpu.gl.version",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "build.soc_manufacturer",
+            "status": "missing",
+            "value": null
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "hardware_specs": {
+        "axis": "virtual",
+        "cap": 3.0,
+        "family": "hardware_specs",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.model",
+            "status": "present",
+            "value": "sdk_gphone64_x86_64"
+          },
+          {
+            "key": "build.soc_manufacturer",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "build.soc_model",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "hw.mem_total_kb",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "hw.display",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "hw.cpu.count",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "hw.cpu.max_freq_khz",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "hw.camera.facing",
+            "status": "missing",
+            "value": null
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "sensors": {
+        "axis": "virtual",
+        "cap": 2.0,
+        "family": "sensors",
+        "issues": [],
+        "observations": [
+          {
+            "key": "sensors.features",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "sensors.list",
+            "status": "missing",
+            "value": null
+          },
+          {
+            "key": "sensors.accel.stats",
+            "status": "missing",
+            "value": null
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
       }
     },
-    "policy_version": "v2"
+    "policy_version": "v3"
   }
 }

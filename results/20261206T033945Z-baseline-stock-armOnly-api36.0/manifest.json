@@ -1,0 +1,36 @@
+{
+  "apk": {
+    "file": "app-armOnly-debug.apk",
+    "sha256": "f1480161d00bd0a9bbbb8db820a65acb2e4d21eaf4977af1f348ca7934946f2a"
+  },
+  "app": {
+    "commit": "4a7f94e3b41483014439704251f747d26d218552",
+    "dirty": false
+  },
+  "emulator_version": "Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)",
+  "flavor": "armOnly",
+  "method": {
+    "apply": [],
+    "category": "control",
+    "expected_traces": [],
+    "id": "baseline-stock",
+    "license": null,
+    "mechanism": "none",
+    "name": "Stock AVD, no root",
+    "prerequisites": [],
+    "revert": [],
+    "risks": [],
+    "targets": [],
+    "upstream": null,
+    "version": null
+  },
+  "run_id": "20261206T033945Z-baseline-stock-armOnly-api36.0",
+  "target": {
+    "build_id": "BE2A.250530.026.D1",
+    "image_package": "system-images;android-36;google_apis_playstore;x86_64",
+    "image_revision": "7",
+    "kernel_release": "6.6.66-android15-8-gb66429556fb8-ab13070261",
+    "kind": "avd"
+  },
+  "weights_version": "v3"
+}

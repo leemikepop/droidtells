@@ -24,12 +24,20 @@ object JavaCollector {
         "build.type" to read { Build.TYPE },
         "build.tags" to read { Build.TAGS },
         "build.supported_abis" to guarded { abis(Build.SUPPORTED_ABIS) },
+        "build.soc_manufacturer" to socField { Build.SOC_MANUFACTURER },
+        "build.soc_model" to socField { Build.SOC_MODEL },
     )
 
     private fun abis(raw: Array<String>?): Signal {
         val list = raw?.filter { it.isNotEmpty() }.orEmpty()
         return if (list.isEmpty()) Signal.absent(SOURCE)
         else Signal.present(JsonArray(list.map(::JsonPrimitive)), SOURCE)
+    }
+
+    /** `Build.SOC_*` exist from API 31; `Build.UNKNOWN` means the device does not report one. */
+    private inline fun socField(crossinline field: () -> String?): Signal = guarded {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) Signal.absent(SOURCE)
+        else field().let { if (it == Build.UNKNOWN) Signal.absent(SOURCE) else Signal.ofProperty(it, SOURCE) }
     }
 
     private inline fun read(crossinline field: () -> String?): Signal = guarded { Signal.ofProperty(field(), SOURCE) }

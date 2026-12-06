@@ -1,0 +1,36 @@
+{
+  "apk": {
+    "file": "app-universal-debug.apk",
+    "sha256": "761314032ec5f427b09c9a44e8bb9d9754ab7174ede4086dd4754d556e98e977"
+  },
+  "app": {
+    "commit": "82fa41b2743cb7cb99e650c06e91d790493a520b",
+    "dirty": false
+  },
+  "emulator_version": null,
+  "flavor": "universal",
+  "method": {
+    "apply": [],
+    "category": "control",
+    "expected_traces": [],
+    "id": "baseline-real",
+    "license": null,
+    "mechanism": "none",
+    "name": "Real device, no modification",
+    "prerequisites": [],
+    "revert": [],
+    "risks": [],
+    "targets": [],
+    "upstream": null,
+    "version": null
+  },
+  "run_id": "20261206T040941Z-baseline-real-universal-2201123g",
+  "target": {
+    "build_id": "AQ3A.250226.002",
+    "kernel_release": "5.10.236-android12-9-00003-gfb24cf99ad97-ab14313284",
+    "kind": "device",
+    "manufacturer": "Xiaomi",
+    "model": "2201123G"
+  },
+  "weights_version": "v3"
+}

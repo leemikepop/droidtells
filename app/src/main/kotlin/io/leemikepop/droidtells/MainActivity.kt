@@ -11,24 +11,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.leemikepop.droidtells.collect.Collector
 import io.leemikepop.droidtells.report.Report
-import io.leemikepop.droidtells.report.Signal
+import io.leemikepop.droidtells.ui.FamilyIndex
+import io.leemikepop.droidtells.ui.evidenceItems
+import io.leemikepop.droidtells.ui.fallbackEvidence
+import io.leemikepop.droidtells.ui.groupEvidence
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -39,7 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * One screen: a Scan button and the collected signals grouped by key prefix. No verdicts; scoring
+ * One screen: a Scan button and the collected signals grouped by the scorer's families. No verdicts; scoring
  * happens on the host.
  *
  * Headless mode (`am start -W -n <appId>/.MainActivity --ez headless true`) collects once, writes
@@ -86,10 +88,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val GROUPS = listOf("build.", "prop.", "native.")
-
 @Composable
 private fun ScanScreen(scan: () -> Report) {
+    val context = LocalContext.current
+    // A missing or corrupt asset must not crash the app: fall back to one flat group (null until read).
+    val familiesResult by produceState<Result<FamilyIndex>?>(null, context) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { FamilyIndex.parse(context.assets.open("families.json").bufferedReader().use { it.readText() }) }
+        }
+    }
     var report by remember { mutableStateOf<Report?>(null) }
     var scanning by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
@@ -139,32 +146,14 @@ private fun ScanScreen(scan: () -> Report) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            val keys = current.signals.keys.sorted()
-            val groups = GROUPS.map { prefix -> prefix to keys.filter { it.startsWith(prefix) } } +
-                ("other" to keys.filter { key -> GROUPS.none { key.startsWith(it) } })
-            for ((prefix, groupKeys) in groups) {
-                if (groupKeys.isEmpty()) continue
-                item(key = "header:$prefix") {
-                    Text(prefix.removeSuffix("."), style = MaterialTheme.typography.titleMedium)
-                    HorizontalDivider()
-                }
-                items(groupKeys, key = { it }) { key -> SignalRow(key, current.signals.getValue(key)) }
+            val result = familiesResult
+            val index = result?.getOrNull()
+            if (result == null) {
+                item { Text("loading families…", style = MaterialTheme.typography.bodySmall) }
+            } else if (index == null) {
+                item { Text("families.json unavailable", style = MaterialTheme.typography.bodySmall) }
             }
-        }
-    }
-}
-
-@Composable
-private fun SignalRow(key: String, signal: Signal) {
-    val detail = when (signal.status) {
-        Signal.PRESENT -> signal.value.toString()
-        Signal.ERROR -> signal.error.orEmpty()
-        else -> ""
-    }
-    Column {
-        Text("$key  [${signal.status}]", style = MaterialTheme.typography.labelMedium)
-        if (detail.isNotEmpty()) {
-            Text(detail, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            evidenceItems(if (index != null) groupEvidence(current, index) else fallbackEvidence(current))
         }
     }
 }

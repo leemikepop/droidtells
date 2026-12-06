@@ -38,6 +38,20 @@
         "build.type": {"$ref": "#/$defs/string_signal"},
         "build.tags": {"$ref": "#/$defs/string_signal"},
         "build.supported_abis": {"$ref": "#/$defs/string_array_signal"},
+        "build.soc_manufacturer": {"$ref": "#/$defs/string_signal"},
+        "build.soc_model": {"$ref": "#/$defs/string_signal"},
+        "gpu.vulkan.devices": {"$ref": "#/$defs/vulkan_devices_signal"},
+        "gpu.gl.vendor": {"$ref": "#/$defs/string_signal"},
+        "gpu.gl.renderer": {"$ref": "#/$defs/string_signal"},
+        "gpu.gl.version": {"$ref": "#/$defs/string_signal"},
+        "sensors.features": {"$ref": "#/$defs/string_array_signal"},
+        "sensors.list": {"$ref": "#/$defs/sensor_list_signal"},
+        "sensors.accel.stats": {"$ref": "#/$defs/accel_stats_signal"},
+        "hw.mem_total_kb": {"$ref": "#/$defs/integer_signal"},
+        "hw.display": {"$ref": "#/$defs/display_signal"},
+        "hw.cpu.count": {"$ref": "#/$defs/integer_signal"},
+        "hw.cpu.max_freq_khz": {"$ref": "#/$defs/integer_array_signal"},
+        "hw.camera.facing": {"$ref": "#/$defs/string_array_signal"},
         "native.compiled_abi": {"$ref": "#/$defs/string_signal"},
         "native.uname.sysname": {"$ref": "#/$defs/string_signal"},
         "native.uname.release": {"$ref": "#/$defs/string_signal"},
@@ -103,6 +117,88 @@
       "$ref": "#/$defs/signal",
       "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
       "then": {"properties": {"value": {"type": "integer"}}}
+    },
+    "vulkan_devices_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "type", "vendor_id", "device_id", "api_version"],
+          "properties": {
+            "name": {"type": "string"},
+            "type": {"type": "integer"},
+            "vendor_id": {"type": "integer"},
+            "device_id": {"type": "integer"},
+            "api_version": {"type": "string"}
+          }
+        }
+      }}}
+    },
+    "sensor_list_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "string_type", "name", "vendor", "version", "max_range", "resolution", "min_delay_us"],
+          "properties": {
+            "type": {"type": "integer"},
+            "string_type": {"type": "string"},
+            "name": {"type": "string"},
+            "vendor": {"type": "string"},
+            "version": {"type": "integer"},
+            "max_range": {"type": "number"},
+            "resolution": {"type": "number"},
+            "min_delay_us": {"type": "integer"}
+          }
+        }
+      }}}
+    },
+    "accel_stats_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["samples", "distinct_x", "distinct_y", "distinct_z", "var_x", "var_y", "var_z", "dt_mean_ms", "dt_sd_ms"],
+          "properties": {
+            "samples": {"type": "integer"},
+            "distinct_x": {"type": "integer"},
+            "distinct_y": {"type": "integer"},
+            "distinct_z": {"type": "integer"},
+            "var_x": {"type": "number"},
+            "var_y": {"type": "number"},
+            "var_z": {"type": "number"},
+            "dt_mean_ms": {"type": "number"},
+            "dt_sd_ms": {"type": "number"}
+          }
+        }}}
+    },
+    "display_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width_px", "height_px", "density_dpi"],
+          "properties": {
+            "width_px": {"type": "integer"},
+            "height_px": {"type": "integer"},
+            "density_dpi": {"type": "integer"}
+          }
+        }}}
+    },
+    "integer_array_signal": {
+      "$ref": "#/$defs/signal",
+      "if": {"properties": {"status": {"const": "present"}}, "required": ["status"]},
+      "then": {"properties": {"value": {"type": "array", "minItems": 1, "items": {"type": "integer"}}}}
     },
     "string_array_signal": {
       "$ref": "#/$defs/signal",

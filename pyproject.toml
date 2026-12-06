@@ -22,7 +22,7 @@ droidtells_score = "scorer/src/droidtells_score"
 droidtells_lab = "lab/src/droidtells_lab"
 
 [tool.setuptools.package-data]
-droidtells_score = ["schema/*.json", "weights/*.yaml"]
+droidtells_score = ["schema/*.json", "weights/*.yaml", "devices/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["scorer/tests", "lab/tests"]

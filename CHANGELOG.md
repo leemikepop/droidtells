@@ -2,6 +2,125 @@
 
 Every committed change has an entry here (see [AGENTS.md](AGENTS.md#record-every-change)). Newest first.
 
+## 2026-12-06
+
+### Milestone 2b: GPU, sensors, hardware specs and the in-app evidence view
+
+Branch `feat/m2b-gpu-sensors-hardware`.
+
+- **What:** milestone 2b of the design, per the plan
+  `docs/superpowers/plans/2026-12-06-droidtells-m2b-gpu-sensors-hardware.md`:
+  - Task 1: `GpuCollector` (Vulkan devices through a run-time `dlopen` of `libvulkan.so`, GL vendor, renderer
+    and version from an EGL pbuffer), `build.soc_manufacturer` and `build.soc_model`, schema
+    `vulkan_devices_signal` and the `vulkan_devices` value kind in `report.py`.
+  - Task 2: `SensorCollector` (`sensors.features`, `sensors.list`, `sensors.accel.stats` from 200 events or 5 s
+    on a dedicated `HandlerThread`, always unregistered), `HardwareCollector` (`hw.mem_total_kb`, `hw.display`,
+    `hw.cpu.count`, `hw.cpu.max_freq_khz`, `hw.camera.facing`), `RunningStats`; schema defs and the
+    `sensor_list`, `accel_stats`, `display`, `integer_array` value kinds (`number` accepts int or float but not
+    bool or non-finite). Sensor names and vendors are collected raw; no new permissions.
+  - Task 3: measured the stock AVD (API 36.0 x86_64) with the new collector and recorded it in the section
+    "What the app sees (M2b collector)" of `docs/notes/avd-gpu-sensors-hardware.md`: one Vulkan CPU device
+    (type 4), SwiftShader GL strings, 200 constant accelerometer samples at a 10 ms `dt`, no feature without a
+    sensor, no `error` key under `armOnly`; 12 Goldfish sensors from "The Android Open Source Project", 6 fusion
+    sensors from "AOSP" (type 3 appears twice).
+  - Task 4: policy v3 (`weights/v3.yaml`, now the default; `v2.yaml` stays loadable): `virtual` families are
+    `abi_translation`, `gpu`, `sensors`, `hardware_specs` (caps 4.0, 4.0, 3.0, 4.0 at first; final caps 4.0, 4.0, 2.0, 3.0, see the fix wave below), malformed weight 2.0 per new
+    family, no absent weights for the new keys, all v2 values unchanged. Rules `gpu` (`vulkan_cpu_device` 3.0,
+    `vulkan_desktop_gpu` 3.0, `gpu_vendor_soc_mismatch` 2.0; Samsung also accepts vendor ID `0x1002`, Xclipse)
+    and `sensors` (`sensor_feature_without_sensor` 1.5, `accel_constant` 2.5, later 1.5); `docs/families/gpu.md` and
+    `sensors.md`; design 5.1/5.3 and README name `weights/v3.yaml`.
+  - Task 5 (superseded by the refinement bullet below for the entries' contents): device spec database `scorer/src/droidtells_score/devices.py` (loader and `lookup(model)`, exact
+    case-sensitive `Build.MODEL` match, validated, `ValueError` names the file) with package data
+    `devices/*.json` built from public specifications only: `pixel-7.json` (`Pixel 7`; `Google`/`GS201`, 8 cores,
+    1080x2400, MemTotal 6600000..8388608 kB) and `xiaomi-12.json` (`2201123G`, `2201123C`; 8 cores, 1080x2400,
+    MemTotal 6600000..12582912 kB; no SoC fields); `density_dpi` and `cpu_max_freq_khz` are in neither. Rules
+    `hw_soc_mismatch` 2.0, `hw_memory_mismatch` 1.5, `hw_display_mismatch` 1.5, `hw_cpu_mismatch` 1.5,
+    `hw_camera_mismatch` 1.0 (consistency checks, no weights version change); an unknown model or an absent key
+    gives no finding and no issue. `docs/families/hardware_specs.md`, `devices/README.md`.
+  - Task 5 refinement (checkpoint R, approved by the maintainer; both phones verified clean at run time): the
+    entries now carry measured values. Pixel 7: `density_dpi` 420, `cpu_max_freq_khz` 1803000/2348000/2850000, SoC
+    `Google`/`GS201` confirmed. Xiaomi 12 (`2201123G`): `soc_manufacturer` `QTI`, `soc_model` `SM8450`, `density_dpi`
+    440, `cpu_max_freq_khz` 1785600/2496000/2995200. Memory ranges, displays and camera minimums unchanged (measured
+    values fall inside). Tests use the measured values as genuine reports; `docs/notes/real-device-observations.md`
+    gains "M2b collector (2026-12-06)". Verified: `pytest -q` and with `-W error::SyntaxWarning`.
+  - Task 6: in-app evidence view: `app/src/main/assets/families.json` (axes and families in policy v3 order, each
+    family's title and the keys the scorer reads for it), `ui/Evidence.kt`, `ui/EvidenceScreen.kt` (header "Raw
+    evidence - scored on the host by droidtells-score", one expandable card per family, coloured by row status
+    only), `MainActivity` shows it in place of the prefix-grouped list; no scoring code in the app.
+    `scorer/tests/test_app_families.py` keeps the asset equal to the scorer's families and keys. Fix round 1: a
+    missing or corrupt `families.json` shows a note and one sorted group instead of crashing; the 300-character
+    cut no longer splits a surrogate pair; `rules/gpu.py` KEYS lists `gpu.gl.vendor`, `gpu.gl.renderer`,
+    `gpu.gl.version` as observations only.
+  - Task 7: two new `baseline-stock` runs (API 36.0, both flavors) with the final APKs, every committed run
+    rescored under policy v3, README (results, families, `devices/`), this entry. New runs
+    `20261206T033930Z-baseline-stock-universal-api36.0` and `20261206T033945Z-baseline-stock-armOnly-api36.0`:
+    both `virtual` `likely_virtual` 9.5 at the time, 8.5 after the fix wave (`abi_translation` 4.0 + `gpu` 3.0 +
+    `sensors` 1.5; `hardware_specs`
+    not observed on an AVD), `identity` `consistent` 0.0, ADT offline `review` 4.0. The six older runs keep their
+    verdicts and scores (stock `universal` `review` 4.0, stock `armOnly` `likely_virtual` 4.0, the four real-phone
+    runs `likely_real` and `consistent`); only `policy_version` and the new family entries changed.
+    The redaction check (`droidtells_lab.redact`) matched 15 fractional digits of sensor floats in the new
+    `summary.md` files as an IMEI; its 15-digit pattern now skips only the fractional digits of a decimal number
+    (a run preceded by a digit and a dot; `lab/src/droidtells_lab/redact.py`, tests in
+    `lab/tests/test_redact.py`); a bare 15-digit number, one after a label dot (`imei.356...`) and one at the
+    end of a sentence are still flagged. The new runs' `app.commit` is the Task 6 head (`4a7f94e`) because the
+    app code did not change after it.
+- **Why:** design 8.6 (milestone 2 split): an AVD that is clean on ABI properties but runs on SwiftShader with
+  constant sensors should be recognised from corroborating, independently measured families, and the checks
+  against public device specs (`hardware_specs`, on the `virtual` axis) add an independent hardware family; the
+  identity axis stays with `build_coherence`.
+- **Where:** `app/` (collectors, evidence UI, `families.json`), `scorer/src/droidtells_score/`
+  (`rules/gpu.py`, `rules/sensors.py`, `rules/hardware_specs.py`, `devices.py`, `devices/`, `weights/v3.yaml`,
+  schema), `docs/families/`, `docs/notes/avd-gpu-sensors-hardware.md`, `docs/superpowers/plans/`,
+  `lab/src/droidtells_lab/redact.py`, `results/` (two new runs; every `score.json` and `summary.md`),
+  `README.md`.
+- **Verified:** on the branch, with `PYTHONPATH="lab/src;scorer/src"`: `python -m pytest -q` 384 passed;
+  `python -m droidtells_score.cli validate results/*/report.json` ok for all eight reports;
+  `python -m droidtells_lab.redact --check results` clean; `python -m droidtells_score.cli rescore results` then
+  `rescore results --check` exit 0 (eight runs current), old-run axis verdicts and scores identical to the
+  committed v2 ones; `./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug
+  assembleArmOnlyDebug` BUILD SUCCESSFUL. Lab run: `python lab/run.py --image 36.0 --method baseline-stock
+  --flavor both` (throwaway AVD, deleted afterwards).
+- **Real-phone runs (checkpoint R, 2026-12-06):** four `baseline-real` runs committed unchanged under `results/`
+  (Pixel 7 and Xiaomi 12 `2201123G`, both flavors): `likely_real` 0.0 / `consistent` 0.0, ADT `low_risk` 0, every
+  new rule silent. Verified: `rescore results` then `rescore results --check` exit 0 (twelve runs current, no
+  other run's verdict changed); `droidtells_score.cli validate results/*/report.json` ok; `redact --check results`
+  exit 0; `python -m pytest -q` passed (also with `-W error::SyntaxWarning`).
+- **Final review fix wave (same branch):** (1) coordinator ruling F1: `hardware_specs` cap 4.0 to 3.0 (design 5.3
+  asks for caps of about 1.2 to 1.5 times the family's largest weight; at 4.0 three consistency findings of one
+  family reached `likely_virtual` alone). (2) Ruling F2: `accel_constant` 2.5 to 1.5 and `sensors` cap 3.0 to 2.0
+  until the M2d calibration, so no single sensors finding reaches `review` (2.0) or `likely_virtual`; tests,
+  `docs/families/sensors.md`, README updated. (3) `rescore results`: only the two `20261206T*-baseline-stock-*`
+  runs change verdict-relevant numbers (`sensors` 2.5 to 1.5, `virtual` 9.5 to 8.5, still `likely_virtual`); every
+  other run's score.json and summary.md change only in the recorded family caps (`sensors` 3.0 to 2.0,
+  `hardware_specs` 4.0 to 3.0). (4) New hard gate `scorer/tests/test_committed_results_gate.py`: every committed
+  run is scored with the default policy by its manifest method (`baseline-real` and `real-rooted` are
+  `likely_real` and `consistent`; `baseline-stock` runs with `gpu.vulkan.devices` are `likely_virtual`; older
+  stock runs keep their committed verdicts). (5) `docs/families/gpu.md` and `sensors.md` carry the measured real
+  values; a known gap notes that a driver crash in the in-process Vulkan probe cannot be caught. (6)
+  `rules/gpu.py`: `_PCI_ARM_ALT` renamed `_IMG` (0x1010 is Imagination Technologies). (7) `rules/hardware_specs.py`:
+  memory and core count are checked when the report holds whole floats such as `2531840.0` (the schema accepts
+  them); test added. (8) The real-phone silence test in `test_hardware_specs.py` is renamed
+  `test_committed_real_phone_reports_raise_no_hardware_finding` and covers every committed real run. (9) README
+  run count (twelve), the verified-clean `baseline-real` Pixel 7 and Xiaomi 12 runs, `devices/` entries may hold
+  measured and/or cited values with sources. (10) Design 8.6: the Xiaomi 12 verified-clean re-run was done in M2b
+  (2026-12-06); M2d keeps the rooted-phone check and the calibration.
+  Verified: `pytest -q` 402 passed (also with `-W error::SyntaxWarning`); `rescore results --check` exit 0 after
+  `rescore results`; `validate`, `redact --check` and the Gradle build as listed in the fix report.
+- **Follow-ups:**
+  - Checkpoint R is done (2026-12-06, maintainer approved): both phones were verified clean at run time
+    (bootloader locked, verified boot green, `release-keys`, no `su`), so the four runs are `baseline-real`; all
+    new rules were silent and the device entries were refined from them. Rooted-phone M2b check: M2d, with a lab
+    fallback for `run-as` (the Xiaomi 12's temporary root blocked it for the shell, so the lab could not read the
+    report until a reboot).
+  - Re-measure both device entries on the next firmware (exact cpu frequencies and density).
+  - M2d calibration also needs a budget phone with a coarse accelerometer (the Pixel 7 showed only 5 to 10
+    distinct values per axis), before `accel_constant` and the `sensors` cap are raised.
+  - Absent weights for the new keys and calibration of the new weights move to M2d; GL strings and timing
+    jitter stay observations only.
+  - M2c: `spoof_traces` and the negative controls.
+  - Known gaps are listed in `docs/families/gpu.md`, `sensors.md` and `hardware_specs.md`.
+
 ## 2026-12-04
 
 ### M2a follow-up: platform-independent nesting bound and two rule fixes

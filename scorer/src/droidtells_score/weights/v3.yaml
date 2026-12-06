@@ -1,0 +1,56 @@
+version: v3
+# Reference policy v3 (design section 8.2, 8.3). Two axes, each scored from its own families only.
+# Verdicts are ordered (likely, review, clear): `likely` needs score >= likely and corroboration.
+axes:
+  virtual:
+    families: [abi_translation, gpu, sensors, hardware_specs]
+    thresholds: {likely: 4.0, review: 2.0}
+    verdicts: [likely_virtual, review, likely_real]
+  identity:
+    families: [build_coherence]
+    thresholds: {likely: 4.0, review: 2.0}
+    verdicts: [likely_spoofed, review, consistent]
+# Strength of an OBSERVED family from its capped SIGNAL weight: WEAK above 0, then these bands.
+strength_bands: {moderate: 2.0, strong: 3.0}
+families: {abi_translation: 4.0, build_coherence: 4.0, gpu: 4.0, sensors: 2.0, hardware_specs: 3.0}   # caps; every family belongs to exactly one axis
+findings:
+  fingerprint_unparseable:        {family: build_coherence, weight: 1.5, consistency: true}
+  fingerprint_incoherent:         {family: build_coherence, weight: 2.5, consistency: true}
+  first_api_after_sdk:            {family: build_coherence, weight: 3.0, consistency: true}
+  partition_identity_mismatch:    {family: build_coherence, weight: 1.5, consistency: true}
+  partition_build_mismatch:       {family: build_coherence, weight: 2.0, consistency: true}
+  vendor_build_newer_than_system: {family: build_coherence, weight: 1.5, consistency: true}
+  partition_props_incoherent:     {family: build_coherence, weight: 1.5, consistency: true}
+  release_sdk_mismatch:           {family: build_coherence, weight: 2.5, consistency: true}
+  mixed_arm_x86_abis:             {family: abi_translation, weight: 2.0, consistency: false}
+  native_bridge_props:            {family: abi_translation, weight: 2.0, consistency: false}
+  translator_mapped:              {family: abi_translation, weight: 3.0, consistency: false}
+  isa_kernel_mismatch:            {family: abi_translation, weight: 3.0, consistency: true}
+  vulkan_cpu_device:              {family: gpu, weight: 3.0, consistency: false}
+  vulkan_desktop_gpu:             {family: gpu, weight: 3.0, consistency: false}
+  gpu_vendor_soc_mismatch:        {family: gpu, weight: 2.0, consistency: true}
+  sensor_feature_without_sensor:  {family: sensors, weight: 1.5, consistency: true}
+  accel_constant:                 {family: sensors, weight: 1.5, consistency: false}
+  hw_soc_mismatch:                {family: hardware_specs, weight: 2.0, consistency: true}
+  hw_memory_mismatch:             {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_display_mismatch:            {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_cpu_mismatch:                {family: hardware_specs, weight: 1.5, consistency: true}
+  hw_camera_mismatch:             {family: hardware_specs, weight: 1.0, consistency: true}
+# The keys of gpu, sensors and hardware_specs have no absent weight in v3: a report that lacks them is
+# not charged (hiding the data is free until a later policy; docs/families/).
+# Keys whose absence is an issue charged to the family: absent, errored or missing from the report.
+# Any other key a family reads that is not present is only an observation (genuine phones lack optional
+# properties).
+absent:
+  build.fingerprint:              {family: build_coherence, weight: 1.0}
+  build.supported_abis:           {family: abi_translation, weight: 1.0}
+  native.compiled_abi:            {family: abi_translation, weight: 0.5}
+  native.uname.machine:           {family: abi_translation, weight: 0.5}
+# Charged as an issue when a value the family reads is present but null or of the wrong type
+# (`malformed`, once per key), or when a rule of the family raises (`failed`). One spec per family.
+malformed_signal:
+  build_coherence:                {weight: 2.0, consistency: false}
+  abi_translation:                {weight: 2.0, consistency: false}
+  gpu:                            {weight: 2.0, consistency: false}
+  sensors:                        {weight: 2.0, consistency: false}
+  hardware_specs:                 {weight: 2.0, consistency: false}

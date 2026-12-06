@@ -144,3 +144,17 @@ def test_check_cli_clean_summary_md(tmp_path):
     d = _run_dir(tmp_path)
     (d / "summary.md").write_text("# run\n\nvirtual review 4.0\n", encoding="utf-8")
     assert redact_main(["--check", str(tmp_path)]) == 0
+
+
+def test_fifteen_fractional_digits_are_not_an_imei(tmp_path):
+    d = _run_dir(tmp_path)
+    (d / "summary.md").write_text("| max_range | 0.459999084472656 |\n", encoding="utf-8")
+    assert redact_main(["--check", str(tmp_path)]) == 0
+    assert check({"signals": {"x": {"value": "490154203237518"}}}) == ["x"]
+
+
+def test_imei_after_a_dot_or_a_label_is_still_found():
+    for text in ("imei.356938035643809", "x 356938035643809.", "see.356938035643809"):
+        assert check({"signals": {"x": {"value": text}}}) == ["x"], text
+    # a 16-digit run is not an IMEI-like number, and no other pattern matches it
+    assert check({"signals": {"x": {"value": "3569380356438091"}}}) == []

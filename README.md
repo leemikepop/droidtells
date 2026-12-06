@@ -8,7 +8,8 @@ is a work in progress.
 
 ## Status
 
-Milestone 1 (skeleton) and milestone 2a (evidence model, two axes, build coherence v2). Done: the collector app (Java and native probes, two flavors), the host-side
+Milestone 1 (skeleton), milestone 2a (evidence model, two axes, build coherence v2) and milestone 2b (GPU,
+sensors and hardware-spec families, policy v3, in-app evidence view). Done: the collector app (Java and native probes, two flavors), the host-side
 scorer with an offline port of the ADT reference scoring for comparison, and the lab that runs a method on
 a throwaway AVD or a real device and records `results/<run-id>/`. Only the `baseline-stock` (AVD, no root)
 and `baseline-real` (unmodified real device) methods run so far, plus `real-rooted`, which only labels a
@@ -17,16 +18,24 @@ matrix, are later milestones.
 
 ## Results
 
-Six committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
-`google_apis_playstore` x86_64 AVD, `baseline-real` on a stock, bootloader-locked Xiaomi 12 (HyperOS
-`OS3.0.3.0.VLCTWXM`, Android 15), and `real-rooted` on a Pixel 7 (Android 17, `CP3A.261005.002.A1`) whose
+Twelve committed runs, one per app flavor on each target: `baseline-stock` on a stock API 36.0
+`google_apis_playstore` x86_64 AVD (two runs: the first with the milestone 2a collector, the second with the
+milestone 2b collector), `baseline-real` on a stock, bootloader-locked Xiaomi 12 (HyperOS
+`OS3.0.3.0.VLCTWXM`, Android 15) and, with the M2b collector, on a verified-clean Pixel 7 and Xiaomi 12 (two runs
+each, one per flavor), and `real-rooted` on a Pixel 7 (Android 17, `CP3A.261005.002.A1`; the two older runs) whose
 owner runs a custom kernel with KernelSU, SUSFS and hiding/spoofing modules. Scores are under reference
-policy v2 (two axes, verdict and score each); each run's `summary.md` has the full family assessment.
+policy v3 (two axes, verdict and score each); each run's `summary.md` has the full family assessment.
 
 | Target | Method | Flavor | virtual | identity | ADT offline | Results |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| AVD API 36.0 (M2b collector) | `baseline-stock` | `universal` | `likely_virtual`, 8.5 | `consistent`, 0.0 | `review`, 4.0 | [`20261206T033930Z-baseline-stock-universal-api36.0/summary.md`](results/20261206T033930Z-baseline-stock-universal-api36.0/summary.md) |
+| AVD API 36.0 (M2b collector) | `baseline-stock` | `armOnly` | `likely_virtual`, 8.5 | `consistent`, 0.0 | `review`, 4.0 | [`20261206T033945Z-baseline-stock-armOnly-api36.0/summary.md`](results/20261206T033945Z-baseline-stock-armOnly-api36.0/summary.md) |
 | AVD API 36.0 | `baseline-stock` | `universal` | `review`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120143Z-baseline-stock-universal-api36.0/summary.md`](results/20261201T120143Z-baseline-stock-universal-api36.0/summary.md) |
 | AVD API 36.0 | `baseline-stock` | `armOnly` | `likely_virtual`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md`](results/20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md) |
+| Pixel 7 (M2b collector) | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T034921Z-baseline-real-universal-pixel-7/summary.md`](results/20261206T034921Z-baseline-real-universal-pixel-7/summary.md) |
+| Pixel 7 (M2b collector) | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T034925Z-baseline-real-armOnly-pixel-7/summary.md`](results/20261206T034925Z-baseline-real-armOnly-pixel-7/summary.md) |
+| Xiaomi 12 (M2b collector) | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T040941Z-baseline-real-universal-2201123g/summary.md`](results/20261206T040941Z-baseline-real-universal-2201123g/summary.md) |
+| Xiaomi 12 (M2b collector) | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T040945Z-baseline-real-armOnly-2201123g/summary.md`](results/20261206T040945Z-baseline-real-armOnly-2201123g/summary.md) |
 | Xiaomi 12 | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160926Z-baseline-real-universal-2201123g/summary.md`](results/20261203T160926Z-baseline-real-universal-2201123g/summary.md) |
 | Xiaomi 12 | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160927Z-baseline-real-armOnly-2201123g/summary.md`](results/20261203T160927Z-baseline-real-armOnly-2201123g/summary.md) |
 | Pixel 7 | `real-rooted` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261201T155518Z-real-rooted-universal-pixel-7/summary.md`](results/20261201T155518Z-real-rooted-universal-pixel-7/summary.md) |
@@ -35,6 +44,15 @@ policy v2 (two axes, verdict and score each); each run's `summary.md` has the fu
 The Pixel 7 runs were first committed as `baseline-real` on a "stock" Pixel 7. That label was wrong: the
 phone was rooted at the time, and the runs were relabelled `real-rooted` on 2026-12-04 (only the run id
 and the manifest's `method` changed; the report is as recorded; the score was regenerated under policy v2 in M2a).
+
+The first two stock runs were collected before the GPU, sensor and hardware keys existed, so they have no
+evidence for those families and keep their verdicts under policy v3. The two M2b runs add the `gpu` family
+(a Vulkan CPU device, `vulkan_cpu_device`, 3.0) and the `sensors` family (a constant accelerometer,
+`accel_constant`, 1.5), which corroborate `abi_translation`, so both flavors are `likely_virtual` at 8.5.
+`hardware_specs` is not observed on an AVD (no entry in `devices/`). The M2b runs on the Pixel 7 and the Xiaomi 12
+were taken on 2026-12-06 with both phones verified clean at run time (bootloader locked, verified boot green,
+`release-keys`, no `su`), so they carry the `baseline-real` label: every new rule stays silent, both flavors are
+`likely_real` 0.0 and `consistent` 0.0, and the two `devices/` entries were refined from those runs.
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
 translator library) belongs to one signal family, so the `virtual` axis stays at `review`. On `armOnly`
@@ -80,10 +98,10 @@ droidtells-score rescore results --check
 under the current policy (reports and manifests are never touched); with `--check` it writes nothing and
 exits 1 listing the runs that are out of date, which CI enforces.
 
-Scoring rules, in short (reference policy v2 in `scorer/src/droidtells_score/weights/v2.yaml`):
+Scoring rules, in short (reference policy v3 in `scorer/src/droidtells_score/weights/v3.yaml`; per-family rationale in `docs/families/`):
 
-- Two axes, each scored from its own families only: `virtual` (`abi_translation`; `likely_virtual` /
-  `review` / `likely_real`) and `identity` (`build_coherence`; `likely_spoofed` / `review` /
+- Two axes, each scored from its own families only: `virtual` (`abi_translation`, `gpu`, `sensors`,
+  `hardware_specs`; `likely_virtual` / `review` / `likely_real`) and `identity` (`build_coherence`; `likely_spoofed` / `review` /
   `consistent`). There is no single overall verdict.
 - Each family gets an assessment: outcome `OBSERVED` / `NOT_OBSERVED` / `INCONCLUSIVE` / `FAILED` and
   strength `NONE` / `WEAK` / `MODERATE` / `STRONG`, with its SIGNALs (findings), observations (the values
@@ -97,6 +115,13 @@ Scoring rules, in short (reference policy v2 in `scorer/src/droidtells_score/wei
   family that reads it, and a rule that raises is a `failed` issue (weight 2.0, outcome `FAILED`).
   The CLI exits 2 with a one-line message on any input it cannot score, and an ADT failure is reported
   under `adt.error` without losing the droidtells result.
+
+### Adding a `devices/` entry
+
+`hardware_specs` compares the report with a public specification of the claimed model. Entries are JSON
+files in `scorer/src/droidtells_score/devices/`, keyed by the exact `Build.MODEL`, and hold measured values
+and/or cited public values, each with its source. The format, the rules for adding an entry and how to verify it are in
+[scorer/src/droidtells_score/devices/README.md](scorer/src/droidtells_score/devices/README.md).
 
 ## Lab
 

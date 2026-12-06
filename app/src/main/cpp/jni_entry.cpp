@@ -4,9 +4,12 @@
 #include <jni.h>
 
 #include <exception>
+#include <string>
+#include <vector>
 
 #include "probes/abi.h"
 #include "probes/props.h"
+#include "probes/vulkan.h"
 
 namespace {
 
@@ -44,4 +47,27 @@ Java_io_leemikepop_droidtells_collect_NativeCollector_collectRaw(JNIEnv* env, jo
         return nullptr;
     }
     return to_java(env, signals);
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_io_leemikepop_droidtells_collect_GpuCollector_collectVulkanRaw(JNIEnv* env, jobject /* this */) {
+    std::vector<std::string> items;
+    try {
+        items = droidtells::collect_vulkan();
+    } catch (const std::exception& e) {
+        __android_log_print(ANDROID_LOG_ERROR, kTag, "vulkan probe failed: %s", e.what());
+        items = {"error", e.what()};
+    }
+    jclass string_class = env->FindClass("java/lang/String");
+    if (string_class == nullptr) return nullptr;
+    jobjectArray array = env->NewObjectArray(static_cast<jsize>(items.size()), string_class, nullptr);
+    if (array == nullptr) return nullptr;
+    jsize i = 0;
+    for (const auto& item : items) {
+        jstring str = env->NewStringUTF(item.c_str());
+        if (str == nullptr) return nullptr;  // OutOfMemoryError is pending
+        env->SetObjectArrayElement(array, i++, str);
+        env->DeleteLocalRef(str);
+    }
+    return array;
 }
