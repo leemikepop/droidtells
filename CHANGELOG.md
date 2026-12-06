@@ -81,7 +81,7 @@ Branch `feat/m2b-gpu-sensors-hardware`.
   --flavor both` (throwaway AVD, deleted afterwards).
 - **Real-phone runs (checkpoint R, 2026-12-06):** four `baseline-real` runs committed unchanged under `results/`
   (Pixel 7 and Xiaomi 12 `2201123G`, both flavors): `likely_real` 0.0 / `consistent` 0.0, ADT `low_risk` 0, every
-  new rule silent. Verified: `rescore results` then `rescore results --check` exit 0 (sixteen runs current, no
+  new rule silent. Verified: `rescore results` then `rescore results --check` exit 0 (twelve runs current, no
   other run's verdict changed); `droidtells_score.cli validate results/*/report.json` ok; `redact --check results`
   exit 0; `python -m pytest -q` passed (also with `-W error::SyntaxWarning`).
 - **Follow-ups:**
