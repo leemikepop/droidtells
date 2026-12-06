@@ -1,0 +1,1081 @@
+{
+  "app": {
+    "build_type": "debug",
+    "flavor": "universal",
+    "package": "io.leemikepop.droidtells",
+    "version_code": 1,
+    "version_name": "0.1.0"
+  },
+  "collected_at": "2026-12-06T04:09:38Z",
+  "collection_ms": 2236,
+  "schema_version": 1,
+  "signals": {
+    "build.board": {
+      "source": "java",
+      "status": "present",
+      "value": "taro"
+    },
+    "build.brand": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi"
+    },
+    "build.device": {
+      "source": "java",
+      "status": "present",
+      "value": "cupid"
+    },
+    "build.fingerprint": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "build.id": {
+      "source": "java",
+      "status": "present",
+      "value": "AQ3A.250226.002"
+    },
+    "build.incremental": {
+      "source": "java",
+      "status": "present",
+      "value": "OS3.0.3.0.VLCTWXM"
+    },
+    "build.manufacturer": {
+      "source": "java",
+      "status": "present",
+      "value": "Xiaomi"
+    },
+    "build.model": {
+      "source": "java",
+      "status": "present",
+      "value": "2201123G"
+    },
+    "build.product": {
+      "source": "java",
+      "status": "present",
+      "value": "cupid_global"
+    },
+    "build.release": {
+      "source": "java",
+      "status": "present",
+      "value": "15"
+    },
+    "build.sdk_int": {
+      "source": "java",
+      "status": "present",
+      "value": 35
+    },
+    "build.soc_manufacturer": {
+      "source": "java",
+      "status": "present",
+      "value": "QTI"
+    },
+    "build.soc_model": {
+      "source": "java",
+      "status": "present",
+      "value": "SM8450"
+    },
+    "build.supported_abis": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "armeabi"
+      ]
+    },
+    "build.tags": {
+      "source": "java",
+      "status": "present",
+      "value": "release-keys"
+    },
+    "build.type": {
+      "source": "java",
+      "status": "present",
+      "value": "user"
+    },
+    "gpu.gl.renderer": {
+      "source": "java",
+      "status": "present",
+      "value": "Adreno (TM) 730"
+    },
+    "gpu.gl.vendor": {
+      "source": "java",
+      "status": "present",
+      "value": "Qualcomm"
+    },
+    "gpu.gl.version": {
+      "source": "java",
+      "status": "present",
+      "value": "OpenGL ES 3.2 V@0615.95 (GIT@c1fe339905, Id5fe42143e, 1737637074) (Date:01/23/25)"
+    },
+    "gpu.vulkan.devices": {
+      "source": "native",
+      "status": "present",
+      "value": [
+        {
+          "api_version": "1.1.128",
+          "device_id": 117637121,
+          "name": "Adreno (TM) 730",
+          "type": 1,
+          "vendor_id": 20803
+        }
+      ]
+    },
+    "hw.camera.facing": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "back",
+        "front"
+      ]
+    },
+    "hw.cpu.count": {
+      "source": "java",
+      "status": "present",
+      "value": 8
+    },
+    "hw.cpu.max_freq_khz": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        1785600,
+        1785600,
+        1785600,
+        1785600,
+        2496000,
+        2496000,
+        2496000,
+        2995200
+      ]
+    },
+    "hw.display": {
+      "source": "java",
+      "status": "present",
+      "value": {
+        "density_dpi": 440,
+        "height_px": 2400,
+        "width_px": 1080
+      }
+    },
+    "hw.mem_total_kb": {
+      "source": "java",
+      "status": "present",
+      "value": 11427552
+    },
+    "native.compiled_abi": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a"
+    },
+    "native.device_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": 35
+    },
+    "native.hwcap": {
+      "source": "native",
+      "status": "present",
+      "value": "0xefbfffff"
+    },
+    "native.maps.translators": {
+      "source": "native",
+      "status": "present",
+      "value": []
+    },
+    "native.uname.machine": {
+      "source": "native",
+      "status": "present",
+      "value": "aarch64"
+    },
+    "native.uname.release": {
+      "source": "native",
+      "status": "present",
+      "value": "5.10.236-android12-9-00003-gfb24cf99ad97-ab14313284"
+    },
+    "native.uname.sysname": {
+      "source": "native",
+      "status": "present",
+      "value": "Linux"
+    },
+    "prop.ro.board.api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "31"
+    },
+    "prop.ro.board.first_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "31"
+    },
+    "prop.ro.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.build.version.release_or_codename": {
+      "source": "native",
+      "status": "present",
+      "value": "15"
+    },
+    "prop.ro.dalvik.vm.isa.arm": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.isa.arm64": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.dalvik.vm.native.bridge": {
+      "source": "native",
+      "status": "present",
+      "value": "0"
+    },
+    "prop.ro.enable.native.bridge.exec": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.odm.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:12/SKQ1.230401.001/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.odm_dlkm.build.fingerprint": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.product.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.product.build.id": {
+      "source": "native",
+      "status": "present",
+      "value": "AQ3A.250226.002"
+    },
+    "prop.ro.product.cpu.abilist": {
+      "source": "native",
+      "status": "present",
+      "value": "arm64-v8a,armeabi-v7a,armeabi"
+    },
+    "prop.ro.product.first_api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "31"
+    },
+    "prop.ro.product.odm.device": {
+      "source": "native",
+      "status": "present",
+      "value": "cupid"
+    },
+    "prop.ro.product.vendor.device": {
+      "source": "native",
+      "status": "present",
+      "value": "cupid"
+    },
+    "prop.ro.system.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "qti/missi/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.system.build.id": {
+      "source": "native",
+      "status": "present",
+      "value": "AQ3A.250226.002"
+    },
+    "prop.ro.system_dlkm.build.fingerprint": {
+      "source": "native",
+      "status": "absent"
+    },
+    "prop.ro.system_ext.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "qti/missi/missi:15/AQ3A.250226.002/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.system_ext.build.id": {
+      "source": "native",
+      "status": "present",
+      "value": "AQ3A.250226.002"
+    },
+    "prop.ro.vendor.api_level": {
+      "source": "native",
+      "status": "present",
+      "value": "31"
+    },
+    "prop.ro.vendor.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:12/SKQ1.230401.001/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "prop.ro.vendor.build.id": {
+      "source": "native",
+      "status": "present",
+      "value": "SKQ1.230401.001"
+    },
+    "prop.ro.vendor.build.version.release": {
+      "source": "native",
+      "status": "present",
+      "value": "12"
+    },
+    "prop.ro.vendor_dlkm.build.fingerprint": {
+      "source": "native",
+      "status": "present",
+      "value": "Xiaomi/cupid_global/cupid:12/SKQ1.230401.001/OS3.0.3.0.VLCTWXM:user/release-keys"
+    },
+    "sensors.accel.stats": {
+      "source": "java",
+      "status": "present",
+      "value": {
+        "distinct_x": 14,
+        "distinct_y": 15,
+        "distinct_z": 17,
+        "dt_mean_ms": 9.772630603015068,
+        "dt_sd_ms": 0.0008023655404445154,
+        "samples": 200,
+        "var_x": 4.224906754287958e-05,
+        "var_y": 5.4849948665930143e-05,
+        "var_z": 6.262330871104024e-05
+      }
+    },
+    "sensors.features": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        "android.hardware.sensor.accelerometer",
+        "android.hardware.sensor.compass",
+        "android.hardware.sensor.gyroscope",
+        "android.hardware.sensor.light",
+        "android.hardware.sensor.proximity",
+        "android.hardware.sensor.stepcounter",
+        "android.hardware.sensor.stepdetector"
+      ]
+    },
+    "sensors.list": {
+      "source": "java",
+      "status": "present",
+      "value": [
+        {
+          "max_range": 5.0,
+          "min_delay_us": 200000,
+          "name": "Proximity Sensor",
+          "resolution": 1.0,
+          "string_type": "android.sensor.proximity",
+          "type": 8,
+          "vendor": "xiaomi Inc.",
+          "version": 1
+        },
+        {
+          "max_range": 78.45320129394531,
+          "min_delay_us": 5000,
+          "name": "lsm6dso Accelerometer Non-wakeup",
+          "resolution": 0.0023928226437419653,
+          "string_type": "android.sensor.accelerometer",
+          "type": 1,
+          "vendor": "STMicro",
+          "version": 142920
+        },
+        {
+          "max_range": 4912.05029296875,
+          "min_delay_us": 10000,
+          "name": "ak0991x Magnetometer Non-wakeup",
+          "resolution": 0.15000000596046448,
+          "string_type": "android.sensor.magnetic_field",
+          "type": 2,
+          "vendor": "akm",
+          "version": 146978
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 5000,
+          "name": "orientation  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.orientation",
+          "type": 3,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 17.453018188476562,
+          "min_delay_us": 5000,
+          "name": "lsm6dso Gyroscope Non-wakeup",
+          "resolution": 0.000610864779446274,
+          "string_type": "android.sensor.gyroscope",
+          "type": 4,
+          "vendor": "STMicro",
+          "version": 142920
+        },
+        {
+          "max_range": 20000.0,
+          "min_delay_us": 0,
+          "name": "TMD3719ALSPRX Ambient Light Sensor Non-wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.light",
+          "type": 5,
+          "vendor": "ams AG",
+          "version": 66048
+        },
+        {
+          "max_range": 20000.0,
+          "min_delay_us": 0,
+          "name": "TMD3719ALSPRX Ambient Light Sensor Wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.light",
+          "type": 5,
+          "vendor": "ams AG",
+          "version": 66048
+        },
+        {
+          "max_range": 156.91000366210938,
+          "min_delay_us": 5000,
+          "name": "gravity  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.gravity",
+          "type": 9,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 156.91000366210938,
+          "min_delay_us": 5000,
+          "name": "linear_acceleration",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.linear_acceleration",
+          "type": 10,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 5000,
+          "name": "rotation vector  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.rotation_vector",
+          "type": 11,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 4912.05029296875,
+          "min_delay_us": 10000,
+          "name": "ak0991x Magnetometer-Uncalibrated Non-wakeup",
+          "resolution": 0.15000000596046448,
+          "string_type": "android.sensor.magnetic_field_uncalibrated",
+          "type": 14,
+          "vendor": "akm",
+          "version": 146978
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 5000,
+          "name": "Game Rotation Vector  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.game_rotation_vector",
+          "type": 15,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 17.453018188476562,
+          "min_delay_us": 5000,
+          "name": "lsm6dso Gyroscope-Uncalibrated Non-wakeup",
+          "resolution": 0.000610864779446274,
+          "string_type": "android.sensor.gyroscope_uncalibrated",
+          "type": 16,
+          "vendor": "STMicro",
+          "version": 142920
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": -1,
+          "name": "sns_smd  Wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.significant_motion",
+          "type": 17,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "step_detector  Non-wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.step_detector",
+          "type": 18,
+          "vendor": "XiaoMi(V2.14)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "step_detector  Wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.step_detector",
+          "type": 18,
+          "vendor": "XiaoMi(V2.14)",
+          "version": 1
+        },
+        {
+          "max_range": 4294967296.0,
+          "min_delay_us": 0,
+          "name": "step_counter  Non-wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.step_counter",
+          "type": 19,
+          "vendor": "XiaoMi(V2.14)",
+          "version": 1
+        },
+        {
+          "max_range": 4294967296.0,
+          "min_delay_us": 0,
+          "name": "step_counter  Wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.step_counter",
+          "type": 19,
+          "vendor": "XiaoMi(V2.14)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 10000,
+          "name": "sns_geomag_rv  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "android.sensor.geomagnetic_rotation_vector",
+          "type": 20,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "sns_tilt  Wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.tilt_detector",
+          "type": 22,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "device_orient  Non-wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.device_orientation",
+          "type": 27,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": -1,
+          "name": "stationary_detect",
+          "resolution": 1.0,
+          "string_type": "android.sensor.stationary_detect",
+          "type": 29,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": -1,
+          "name": "stationary_detect_wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.stationary_detect",
+          "type": 29,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": -1,
+          "name": "motion_detect",
+          "resolution": 1.0,
+          "string_type": "android.sensor.motion_detect",
+          "type": 30,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": -1,
+          "name": "motion_detect_wakeup",
+          "resolution": 1.0,
+          "string_type": "android.sensor.motion_detect",
+          "type": 30,
+          "vendor": "QTI",
+          "version": 1
+        },
+        {
+          "max_range": 78.45320129394531,
+          "min_delay_us": 5000,
+          "name": "lsm6dso Accelerometer-Uncalibrated Non-wakeup",
+          "resolution": 0.0023928226437419653,
+          "string_type": "android.sensor.accelerometer_uncalibrated",
+          "type": 35,
+          "vendor": "STMicro",
+          "version": 142920
+        },
+        {
+          "max_range": 20000.0,
+          "min_delay_us": 5000,
+          "name": "TMD3719ALSPRX  Non-wakeup",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.ambientlight.factory",
+          "type": 33171007,
+          "vendor": "ams AG",
+          "version": 66048
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 200000,
+          "name": "semtech_sx932x_0  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar",
+          "type": 33171015,
+          "vendor": "Semtech",
+          "version": 8208
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 200000,
+          "name": "semtech_sx933x_0  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar_secondary",
+          "type": 33171016,
+          "vendor": "Semtech",
+          "version": 8209
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "NonUi  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.nonui",
+          "type": 33171027,
+          "vendor": "XiaoMi(V3.13)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "NonUi  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.nonui",
+          "type": 33171027,
+          "vendor": "XiaoMi(V3.13)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "sar_detector  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar_algo",
+          "type": 33171028,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "sar_detector  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar_algo",
+          "type": 33171028,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "Aod  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.aod",
+          "type": 33171029,
+          "vendor": "XiaoMi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "Aod  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.aod",
+          "type": 33171029,
+          "vendor": "XiaoMi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "fod_detector  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.fod_detector",
+          "type": 33171030,
+          "vendor": "XiaoMi(V1.0)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "fod_detector  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.fod_detector",
+          "type": 33171030,
+          "vendor": "XiaoMi(V1.0)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "3d_signature  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.3d_signature",
+          "type": 33171032,
+          "vendor": "XiaoMi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "3d_signature  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.3d_signature",
+          "type": 33171032,
+          "vendor": "XiaoMi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "pickup  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.pickup",
+          "type": 33171036,
+          "vendor": "XiaoMi(V5.4)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "pickup  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.pickup",
+          "type": 33171036,
+          "vendor": "XiaoMi(V5.4)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "screen_down  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.screen_down",
+          "type": 33171037,
+          "vendor": "XiaoMi(V3.6.2)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "screen_down  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.screen_down",
+          "type": 33171037,
+          "vendor": "XiaoMi(V3.6.2)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "knuckle  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.knuckle",
+          "type": 33171038,
+          "vendor": "XiaoMi(V3.35)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "knuckle  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.knuckle",
+          "type": 33171038,
+          "vendor": "XiaoMi(V3.35)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "oem13_light_smd  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem13",
+          "type": 33171039,
+          "vendor": "XiaoMi(V3.35)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "oem13_light_smd  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem13",
+          "type": 33171039,
+          "vendor": "XiaoMi(V3.35)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "dbtap_v1  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.dbtap",
+          "type": 33171045,
+          "vendor": "XiaoMi(V6.21)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "dbtap_v1  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.dbtap",
+          "type": 33171045,
+          "vendor": "XiaoMi(V6.21)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 back ambient  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_lux",
+          "type": 33171055,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 back ambient  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_lux",
+          "type": 33171055,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 FLICKER Sensor Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.flicker",
+          "type": 33171056,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 FLICKER Sensor Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.flicker",
+          "type": 33171056,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 500,
+          "name": "tcs3408 back CCT stream  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_cct_strm",
+          "type": 33171057,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 back CCT  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_cct",
+          "type": 33171058,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "tcs3408 back CCT  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_cct",
+          "type": 33171058,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "sar_detector_1  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar_algo_1",
+          "type": 33171059,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "sar_detector_1  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.sar_algo_1",
+          "type": 33171059,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "har",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.har",
+          "type": 33171070,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "har_wakeup",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.har",
+          "type": 33171070,
+          "vendor": "xiaomi",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 500,
+          "name": "tcs3408 back ambient stream  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.back_lux_strm",
+          "type": 33171085,
+          "vendor": "ams AG",
+          "version": 256
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "oem_small_movement  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_small_movement",
+          "type": 33171094,
+          "vendor": "XiaoMi(V1.1)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "oem_small_movement  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_small_movement",
+          "type": 33171094,
+          "vendor": "XiaoMi(V1.1)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "pocket_mode  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_pocket",
+          "type": 33171095,
+          "vendor": "XiaoMi(V3.13)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "pocket_mode  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_pocket",
+          "type": 33171095,
+          "vendor": "XiaoMi(V3.13)",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "traffic_detection  Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.traffic_detection",
+          "type": 33171097,
+          "vendor": "XiaoMi(V2.4)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "traffic_detection  Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.traffic_detection",
+          "type": 33171097,
+          "vendor": "XiaoMi(V2.4)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "eqm",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.eqm",
+          "type": 33171100,
+          "vendor": "xiaomi",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "eqm_wakeup",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.eqm",
+          "type": 33171100,
+          "vendor": "xiaomi",
+          "version": 2
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "Collision Detection Collision Detector Sensor Non-wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_collision_detection",
+          "type": 33171115,
+          "vendor": "XiaoMi(V1.0)",
+          "version": 1
+        },
+        {
+          "max_range": 1.0,
+          "min_delay_us": 0,
+          "name": "Collision Detection Collision Detector Sensor Wakeup",
+          "resolution": 0.009999999776482582,
+          "string_type": "xiaomi.sensor.oem_collision_detection",
+          "type": 33171115,
+          "vendor": "XiaoMi(V1.0)",
+          "version": 1
+        },
+        {
+          "max_range": 5.0,
+          "min_delay_us": 20,
+          "name": "Touch Sensor",
+          "resolution": 1.0,
+          "string_type": "xiaomi.sensor.large_area_detect",
+          "type": 33171031,
+          "vendor": "Xiaomi Large Area Detect",
+          "version": 1
+        }
+      ]
+    }
+  }
+}

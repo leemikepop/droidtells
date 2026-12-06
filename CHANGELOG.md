@@ -79,10 +79,17 @@ Branch `feat/m2b-gpu-sensors-hardware`.
   committed v2 ones; `./gradlew testUniversalDebugUnitTest testArmOnlyDebugUnitTest assembleUniversalDebug
   assembleArmOnlyDebug` BUILD SUCCESSFUL. Lab run: `python lab/run.py --image 36.0 --method baseline-stock
   --flavor both` (throwaway AVD, deleted afterwards).
+- **Real-phone runs (checkpoint R, 2026-12-06):** four `baseline-real` runs committed unchanged under `results/`
+  (Pixel 7 and Xiaomi 12 `2201123G`, both flavors): `likely_real` 0.0 / `consistent` 0.0, ADT `low_risk` 0, every
+  new rule silent. Verified: `rescore results` then `rescore results --check` exit 0 (sixteen runs current, no
+  other run's verdict changed); `droidtells_score.cli validate results/*/report.json` ok; `redact --check results`
+  exit 0; `python -m pytest -q` passed (also with `-W error::SyntaxWarning`).
 - **Follow-ups:**
-  - Checkpoint R: real-phone M2b runs (Xiaomi 12, Pixel 7) and verification of the `devices/` entries need the
-    maintainer's approval; the README says they are pending. Until then the `hardware_specs` rules are
-    exercised by tests only.
+  - Checkpoint R is done (2026-12-06, maintainer approved): both phones were verified clean at run time
+    (bootloader locked, verified boot green, `release-keys`, no `su`), so the four runs are `baseline-real`; all
+    new rules were silent and the device entries were refined from them. Rooted-phone M2b check: M2d, with a lab
+    fallback for `run-as` (the Xiaomi 12's temporary root blocked it for the shell, so the lab could not read the
+    report until a reboot).
   - Absent weights for the new keys and calibration of the new weights move to M2d; GL strings and timing
     jitter stay observations only.
   - M2c: `spoof_traces` and the negative controls.

@@ -31,6 +31,10 @@ policy v3 (two axes, verdict and score each); each run's `summary.md` has the fu
 | AVD API 36.0 (M2b collector) | `baseline-stock` | `armOnly` | `likely_virtual`, 9.5 | `consistent`, 0.0 | `review`, 4.0 | [`20261206T033945Z-baseline-stock-armOnly-api36.0/summary.md`](results/20261206T033945Z-baseline-stock-armOnly-api36.0/summary.md) |
 | AVD API 36.0 | `baseline-stock` | `universal` | `review`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120143Z-baseline-stock-universal-api36.0/summary.md`](results/20261201T120143Z-baseline-stock-universal-api36.0/summary.md) |
 | AVD API 36.0 | `baseline-stock` | `armOnly` | `likely_virtual`, 4.0 | `consistent`, 0.0 | `review`, 4.0 | [`20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md`](results/20261201T120147Z-baseline-stock-armOnly-api36.0/summary.md) |
+| Pixel 7 (M2b collector) | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T034921Z-baseline-real-universal-pixel-7/summary.md`](results/20261206T034921Z-baseline-real-universal-pixel-7/summary.md) |
+| Pixel 7 (M2b collector) | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T034925Z-baseline-real-armOnly-pixel-7/summary.md`](results/20261206T034925Z-baseline-real-armOnly-pixel-7/summary.md) |
+| Xiaomi 12 (M2b collector) | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T040941Z-baseline-real-universal-2201123g/summary.md`](results/20261206T040941Z-baseline-real-universal-2201123g/summary.md) |
+| Xiaomi 12 (M2b collector) | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261206T040945Z-baseline-real-armOnly-2201123g/summary.md`](results/20261206T040945Z-baseline-real-armOnly-2201123g/summary.md) |
 | Xiaomi 12 | `baseline-real` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160926Z-baseline-real-universal-2201123g/summary.md`](results/20261203T160926Z-baseline-real-universal-2201123g/summary.md) |
 | Xiaomi 12 | `baseline-real` | `armOnly` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261203T160927Z-baseline-real-armOnly-2201123g/summary.md`](results/20261203T160927Z-baseline-real-armOnly-2201123g/summary.md) |
 | Pixel 7 | `real-rooted` | `universal` | `likely_real`, 0.0 | `consistent`, 0.0 | `low_risk`, 0 | [`20261201T155518Z-real-rooted-universal-pixel-7/summary.md`](results/20261201T155518Z-real-rooted-universal-pixel-7/summary.md) |
@@ -44,8 +48,10 @@ The first two stock runs were collected before the GPU, sensor and hardware keys
 evidence for those families and keep their verdicts under policy v3. The two M2b runs add the `gpu` family
 (a Vulkan CPU device, `vulkan_cpu_device`, 3.0) and the `sensors` family (a constant accelerometer,
 `accel_constant`, 2.5), which corroborate `abi_translation`, so both flavors are `likely_virtual` at 9.5.
-`hardware_specs` is not observed on an AVD (no entry in `devices/`). Real-phone runs with the M2b collector
-(Xiaomi 12, Pixel 7) and the verification of their `devices/` entries are pending the maintainer's approval.
+`hardware_specs` is not observed on an AVD (no entry in `devices/`). The M2b runs on the Pixel 7 and the Xiaomi 12
+were taken on 2026-12-06 with both phones verified clean at run time (bootloader locked, verified boot green,
+`release-keys`, no `su`), so they carry the `baseline-real` label: every new rule stays silent, both flavors are
+`likely_real` 0.0 and `consistent` 0.0, and the two `devices/` entries were refined from those runs.
 
 What this shows: on `universal` every finding (mixed arm/x86 ABIs, native bridge properties, a mapped
 translator library) belongs to one signal family, so the `virtual` axis stays at `review`. On `armOnly`

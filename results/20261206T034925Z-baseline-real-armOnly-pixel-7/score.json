@@ -1,0 +1,806 @@
+{
+  "adt": {
+    "commit": "32fa5a4e176b15e644285e999efd799cad66ad06",
+    "offline": {
+      "decision": "low_risk",
+      "excluded_families": [
+        "app_integrity",
+        "attestation",
+        "cloud_phone_pattern",
+        "device_graph",
+        "history_velocity",
+        "network_request"
+      ],
+      "family_scores": {},
+      "score": 0
+    },
+    "raw": {
+      "decision": "low_risk",
+      "family_scores": {
+        "attestation": 2.0
+      },
+      "missing_signals": [
+        "SENSORS_COUNT",
+        "SENSORS_FULL_REPORT_HASH64",
+        "FP_CAMERA_COUNT",
+        "FP_WIDEVINE_SECURITY_LEVEL",
+        "VULKAN_STATUS",
+        "KEY_ATTESTATION_STATUS"
+      ],
+      "reason_codes": [
+        "absent"
+      ],
+      "score": 2.0
+    }
+  },
+  "droidtells": {
+    "axes": {
+      "identity": {
+        "axis": "identity",
+        "corroborated": false,
+        "families": [
+          "build_coherence"
+        ],
+        "likely": 4.0,
+        "review": 2.0,
+        "score": 0.0,
+        "verdict": "consistent"
+      },
+      "virtual": {
+        "axis": "virtual",
+        "corroborated": false,
+        "families": [
+          "abi_translation",
+          "gpu",
+          "sensors",
+          "hardware_specs"
+        ],
+        "likely": 4.0,
+        "review": 2.0,
+        "score": 0.0,
+        "verdict": "likely_real"
+      }
+    },
+    "families": {
+      "abi_translation": {
+        "axis": "virtual",
+        "cap": 4.0,
+        "family": "abi_translation",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.supported_abis",
+            "status": "present",
+            "value": [
+              "arm64-v8a"
+            ]
+          },
+          {
+            "key": "prop.ro.product.cpu.abilist",
+            "status": "present",
+            "value": "arm64-v8a"
+          },
+          {
+            "key": "prop.ro.dalvik.vm.isa.arm",
+            "status": "absent",
+            "value": null
+          },
+          {
+            "key": "prop.ro.dalvik.vm.isa.arm64",
+            "status": "absent",
+            "value": null
+          },
+          {
+            "key": "prop.ro.enable.native.bridge.exec",
+            "status": "absent",
+            "value": null
+          },
+          {
+            "key": "prop.ro.dalvik.vm.native.bridge",
+            "status": "present",
+            "value": "0"
+          },
+          {
+            "key": "native.maps.translators",
+            "status": "present",
+            "value": []
+          },
+          {
+            "key": "native.compiled_abi",
+            "status": "present",
+            "value": "arm64-v8a"
+          },
+          {
+            "key": "native.uname.machine",
+            "status": "present",
+            "value": "aarch64"
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "build_coherence": {
+        "axis": "identity",
+        "cap": 4.0,
+        "family": "build_coherence",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "build.brand",
+            "status": "present",
+            "value": "google"
+          },
+          {
+            "key": "build.product",
+            "status": "present",
+            "value": "panther"
+          },
+          {
+            "key": "build.device",
+            "status": "present",
+            "value": "panther"
+          },
+          {
+            "key": "build.release",
+            "status": "present",
+            "value": "17"
+          },
+          {
+            "key": "build.id",
+            "status": "present",
+            "value": "CP3A.261005.002.A1"
+          },
+          {
+            "key": "build.incremental",
+            "status": "present",
+            "value": "16269273"
+          },
+          {
+            "key": "build.type",
+            "status": "present",
+            "value": "user"
+          },
+          {
+            "key": "build.tags",
+            "status": "present",
+            "value": "release-keys"
+          },
+          {
+            "key": "build.sdk_int",
+            "status": "present",
+            "value": 37
+          },
+          {
+            "key": "prop.ro.product.first_api_level",
+            "status": "present",
+            "value": "33"
+          },
+          {
+            "key": "prop.ro.build.version.release_or_codename",
+            "status": "present",
+            "value": "17"
+          },
+          {
+            "key": "prop.ro.system.build.fingerprint",
+            "status": "present",
+            "value": "google/generic_system_google/generic:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.system_ext.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.product.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.vendor.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.odm.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.vendor_dlkm.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.odm_dlkm.build.fingerprint",
+            "status": "absent",
+            "value": null
+          },
+          {
+            "key": "prop.ro.system_dlkm.build.fingerprint",
+            "status": "present",
+            "value": "google/panther/panther:17/CP3A.261005.002.A1/16269273:user/release-keys"
+          },
+          {
+            "key": "prop.ro.product.vendor.device",
+            "status": "present",
+            "value": "panther"
+          },
+          {
+            "key": "prop.ro.product.odm.device",
+            "status": "present",
+            "value": "panther"
+          },
+          {
+            "key": "prop.ro.system.build.id",
+            "status": "present",
+            "value": "CP3A.261005.002.A1"
+          },
+          {
+            "key": "prop.ro.system_ext.build.id",
+            "status": "present",
+            "value": "CP3A.261005.002.A1"
+          },
+          {
+            "key": "prop.ro.product.build.id",
+            "status": "present",
+            "value": "CP3A.261005.002.A1"
+          },
+          {
+            "key": "prop.ro.vendor.build.version.release",
+            "status": "present",
+            "value": "17"
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "gpu": {
+        "axis": "virtual",
+        "cap": 4.0,
+        "family": "gpu",
+        "issues": [],
+        "observations": [
+          {
+            "key": "gpu.vulkan.devices",
+            "status": "present",
+            "value": [
+              {
+                "api_version": "1.4.343",
+                "device_id": 2824994816,
+                "name": "Mali-G710",
+                "type": 1,
+                "vendor_id": 5045
+              }
+            ]
+          },
+          {
+            "key": "gpu.gl.vendor",
+            "status": "present",
+            "value": "ARM"
+          },
+          {
+            "key": "gpu.gl.renderer",
+            "status": "present",
+            "value": "Mali-G710"
+          },
+          {
+            "key": "gpu.gl.version",
+            "status": "present",
+            "value": "OpenGL ES 3.2 v1.r54p3-00eac0.1848e3b066182d5bb5a345ab256f13ee"
+          },
+          {
+            "key": "build.soc_manufacturer",
+            "status": "present",
+            "value": "Google"
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "hardware_specs": {
+        "axis": "virtual",
+        "cap": 4.0,
+        "family": "hardware_specs",
+        "issues": [],
+        "observations": [
+          {
+            "key": "build.model",
+            "status": "present",
+            "value": "Pixel 7"
+          },
+          {
+            "key": "build.soc_manufacturer",
+            "status": "present",
+            "value": "Google"
+          },
+          {
+            "key": "build.soc_model",
+            "status": "present",
+            "value": "GS201"
+          },
+          {
+            "key": "hw.mem_total_kb",
+            "status": "present",
+            "value": 7647536
+          },
+          {
+            "key": "hw.display",
+            "status": "present",
+            "value": {
+              "density_dpi": 420,
+              "height_px": 2400,
+              "width_px": 1080
+            }
+          },
+          {
+            "key": "hw.cpu.count",
+            "status": "present",
+            "value": 8
+          },
+          {
+            "key": "hw.cpu.max_freq_khz",
+            "status": "present",
+            "value": [
+              1803000,
+              1803000,
+              1803000,
+              1803000,
+              2348000,
+              2348000,
+              2850000,
+              2850000
+            ]
+          },
+          {
+            "key": "hw.camera.facing",
+            "status": "present",
+            "value": [
+              "back",
+              "front"
+            ]
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      },
+      "sensors": {
+        "axis": "virtual",
+        "cap": 3.0,
+        "family": "sensors",
+        "issues": [],
+        "observations": [
+          {
+            "key": "sensors.features",
+            "status": "present",
+            "value": [
+              "android.hardware.sensor.accelerometer",
+              "android.hardware.sensor.barometer",
+              "android.hardware.sensor.compass",
+              "android.hardware.sensor.dynamic.head_tracker",
+              "android.hardware.sensor.gyroscope",
+              "android.hardware.sensor.hifi_sensors",
+              "android.hardware.sensor.light",
+              "android.hardware.sensor.proximity",
+              "android.hardware.sensor.stepcounter",
+              "android.hardware.sensor.stepdetector"
+            ]
+          },
+          {
+            "key": "sensors.list",
+            "status": "present",
+            "value": [
+              {
+                "max_range": 1.0,
+                "min_delay_us": 1000,
+                "name": "Dynamic Sensor Manager",
+                "resolution": 1.0,
+                "string_type": "android.sensor.dynamic_sensor_meta",
+                "type": 32,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 156.90640258789062,
+                "min_delay_us": 5000,
+                "name": "LSM6DSV Accelerometer",
+                "resolution": 0.004785645287483931,
+                "string_type": "android.sensor.accelerometer",
+                "type": 1,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 3198.15673828125,
+                "min_delay_us": 10000,
+                "name": "MMC56X3X Magnetometer",
+                "resolution": 0.09759999811649323,
+                "string_type": "android.sensor.magnetic_field",
+                "type": 2,
+                "vendor": "MEMSIC",
+                "version": 1
+              },
+              {
+                "max_range": 360.0,
+                "min_delay_us": 5000,
+                "name": "Orientation Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.orientation",
+                "type": 3,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 34.906063079833984,
+                "min_delay_us": 5000,
+                "name": "LSM6DSV Gyroscope",
+                "resolution": 0.0012217304902151227,
+                "string_type": "android.sensor.gyroscope",
+                "type": 4,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 1000000.0,
+                "min_delay_us": 0,
+                "name": "TMD3719 Ambient Light",
+                "resolution": 0.009999999776482582,
+                "string_type": "android.sensor.light",
+                "type": 5,
+                "vendor": "AMS",
+                "version": 1
+              },
+              {
+                "max_range": 1100.0,
+                "min_delay_us": 25000,
+                "name": "ICP20100 Pressure Sensor",
+                "resolution": 9.999999747378752e-05,
+                "string_type": "android.sensor.pressure",
+                "type": 6,
+                "vendor": "InvenSense",
+                "version": 1
+              },
+              {
+                "max_range": 5.0,
+                "min_delay_us": 0,
+                "name": "TMD3719 Proximity (wake-up)",
+                "resolution": 1.0,
+                "string_type": "android.sensor.proximity",
+                "type": 8,
+                "vendor": "AMS",
+                "version": 1
+              },
+              {
+                "max_range": 9.8100004196167,
+                "min_delay_us": 5000,
+                "name": "Gravity Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.gravity",
+                "type": 9,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 156.9600067138672,
+                "min_delay_us": 20000,
+                "name": "Linear Acceleration Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.linear_acceleration",
+                "type": 10,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 5000,
+                "name": "Rotation Vector Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.rotation_vector",
+                "type": 11,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3198.15673828125,
+                "min_delay_us": 10000,
+                "name": "MMC56X3X Magnetometer-Uncalibrated",
+                "resolution": 0.09759999811649323,
+                "string_type": "android.sensor.magnetic_field_uncalibrated",
+                "type": 14,
+                "vendor": "MEMSIC",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 5000,
+                "name": "Game Rotation Vector Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.game_rotation_vector",
+                "type": 15,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 34.906063079833984,
+                "min_delay_us": 5000,
+                "name": "LSM6DSV Gyroscope-Uncalibrated",
+                "resolution": 0.0012217304902151227,
+                "string_type": "android.sensor.gyroscope_uncalibrated",
+                "type": 16,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "Significant Motion (wake-up)",
+                "resolution": 1.0,
+                "string_type": "android.sensor.significant_motion",
+                "type": 17,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 0,
+                "name": "Step Detector",
+                "resolution": 1.0,
+                "string_type": "android.sensor.step_detector",
+                "type": 18,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3.4028234663852886e+38,
+                "min_delay_us": 0,
+                "name": "Step Counter",
+                "resolution": 1.0,
+                "string_type": "android.sensor.step_counter",
+                "type": 19,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 5000,
+                "name": "Geomagnetic Rotation Vector Sensor",
+                "resolution": 9.999999747378752e-06,
+                "string_type": "android.sensor.geomagnetic_rotation_vector",
+                "type": 20,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 0,
+                "name": "Tilt Sensor (wake-up)",
+                "resolution": 1.0,
+                "string_type": "android.sensor.tilt_detector",
+                "type": 22,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "Device Pickup Sensor (wake-up)",
+                "resolution": 1.0,
+                "string_type": "android.sensor.pick_up_gesture",
+                "type": 25,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3.0,
+                "min_delay_us": 0,
+                "name": "Device Orientation",
+                "resolution": 1.0,
+                "string_type": "android.sensor.device_orientation",
+                "type": 27,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 156.90640258789062,
+                "min_delay_us": 5000,
+                "name": "LSM6DSV Accelerometer-Uncalibrated",
+                "resolution": 0.004785645287483931,
+                "string_type": "android.sensor.accelerometer_uncalibrated",
+                "type": 35,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 85.0,
+                "min_delay_us": 16667,
+                "name": "LSM6DSV Temperature",
+                "resolution": 0.00390625,
+                "string_type": "com.google.sensor.gyro_temperature",
+                "type": 65538,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 85.0,
+                "min_delay_us": 25000,
+                "name": "ICP20100 Temperature",
+                "resolution": 0.009999999776482582,
+                "string_type": "com.google.sensor.pressure_temp",
+                "type": 65539,
+                "vendor": "InvenSense",
+                "version": 1
+              },
+              {
+                "max_range": 3.4028234663852886e+38,
+                "min_delay_us": 0,
+                "name": "Camera V-Sync 0",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.camera_vsync",
+                "type": 65541,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3.4028234663852886e+38,
+                "min_delay_us": 0,
+                "name": "Camera V-Sync 1",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.camera_vsync",
+                "type": 65541,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3.4028234663852886e+38,
+                "min_delay_us": 0,
+                "name": "Camera V-Sync 2",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.camera_vsync",
+                "type": 65541,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 3.4028234663852886e+38,
+                "min_delay_us": 0,
+                "name": "Camera V-Sync 3",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.camera_vsync",
+                "type": 65541,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1000000.0,
+                "min_delay_us": 16000,
+                "name": "VD6282 Rear Light Sensor",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.rear_light",
+                "type": 65545,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "LSM6DSV Motion Detect",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.motion_detect",
+                "type": 65554,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "LSM6DSV Stationary Detect",
+                "resolution": 0.0,
+                "string_type": "com.google.sensor.stationary_detect",
+                "type": 65555,
+                "vendor": "STMicro",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": 0,
+                "name": "Double Twist (wake-up)",
+                "resolution": 1.0,
+                "string_type": "com.google.sensor.double_twist",
+                "type": 131073,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 255.0,
+                "min_delay_us": 0,
+                "name": "Binned Brightness (wake-up)",
+                "resolution": 1.0,
+                "string_type": "com.google.sensor.binned_brightness",
+                "type": 131077,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "Proximity Gated Single Tap Gesture (wake-up)",
+                "resolution": 1.0,
+                "string_type": "com.google.sensor.single_touch",
+                "type": 131083,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "Proximity Gated Long Press Gesture (wake-up)",
+                "resolution": 1.0,
+                "string_type": "com.google.sensor.long_press",
+                "type": 131085,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1.0,
+                "min_delay_us": -1,
+                "name": "Quick Pickup Sensor (wake-up)",
+                "resolution": 1.0,
+                "string_type": "com.google.sensor.quick_pickup",
+                "type": 131087,
+                "vendor": "Google",
+                "version": 1
+              },
+              {
+                "max_range": 1000000.0,
+                "min_delay_us": 0,
+                "name": "Auto Brightness",
+                "resolution": 0.0010000000474974513,
+                "string_type": "com.google.sensor.auto_brightness",
+                "type": 131088,
+                "vendor": "Google",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "key": "sensors.accel.stats",
+            "status": "present",
+            "value": {
+              "distinct_x": 8,
+              "distinct_y": 9,
+              "distinct_z": 10,
+              "dt_mean_ms": 8.489079045226127,
+              "dt_sd_ms": 0.01635957150945065,
+              "samples": 200,
+              "var_x": 1.2894208221148032e-05,
+              "var_y": 1.5587995296533292e-05,
+              "var_z": 2.5469417685514474e-05
+            }
+          }
+        ],
+        "outcome": "NOT_OBSERVED",
+        "research": [],
+        "score": 0.0,
+        "signals": [],
+        "strength": "NONE"
+      }
+    },
+    "policy_version": "v3"
+  }
+}
