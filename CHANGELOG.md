@@ -20,6 +20,10 @@ Branch `feat/m2b-gpu-sensors-hardware`.
   `hw.cpu.max_freq_khz`, `hw.camera.facing`), `RunningStats`; schema defs and the `sensor_list`, `accel_stats`,
   `display`, `integer_array` value kinds in `report.py` (exact fields, `number` accepts int or float but not bool or
   non-finite). Sensor names and vendors are collected raw; no new permissions; no rule reads them yet.
+- **Task 3:** measured the stock AVD (API 36.0 x86_64, `baseline-stock`, both flavors) with the new collector and added
+  the section "What the app sees (M2b collector)" to `docs/notes/avd-gpu-sensors-hardware.md`: one Vulkan CPU device
+  (type 4), SwiftShader GL strings, 200 constant accelerometer samples at a 10 ms `dt`, no feature without a sensor,
+  no `error` key under `armOnly`. Results were run into a scratch directory and are not committed.
 - **Why:** design 8.6 (milestone 2 split).
 - **Where:** `docs/superpowers/plans/`.
 - **Verified:** plan only; no code yet.
