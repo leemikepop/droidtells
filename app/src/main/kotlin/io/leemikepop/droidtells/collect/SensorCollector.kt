@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import io.leemikepop.droidtells.report.Signal
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.CountDownLatch
@@ -81,7 +82,7 @@ fun accelStats(samples: List<FloatArray>, timestampsNs: List<Long>): JsonObject 
     val dt = RunningStats()
     for (i in 1 until timestampsNs.size) dt.add((timestampsNs[i] - timestampsNs[i - 1]) / 1_000_000.0)
     val dtSd = sqrt(dt.variance)
-    val out = linkedMapOf<String, kotlinx.serialization.json.JsonElement>(
+    val out = linkedMapOf<String, JsonElement>(
         "samples" to JsonPrimitive(samples.size),
         "distinct_x" to JsonPrimitive(distinct[0].size),
         "distinct_y" to JsonPrimitive(distinct[1].size),
@@ -193,8 +194,11 @@ object SensorCollector {
             }
 
             override fun stop() {
-                listener?.let { m.unregisterListener(it) }
-                thread?.quitSafely()
+                try {
+                    listener?.let { m.unregisterListener(it) }
+                } finally {
+                    thread?.quitSafely()
+                }
             }
         }
     }

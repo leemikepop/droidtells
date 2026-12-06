@@ -107,6 +107,7 @@ object HardwareCollector {
             },
             "hw.cpu.max_freq_khz" to guarded {
                 val ids = cpuIds.getOrThrow()
+                // Unreadable CPUs are skipped, so a list index is not the CPU id.
                 val freqs = ids.orEmpty().mapNotNull { id ->
                     try {
                         readFile("$CPU_DIR/cpu$id/cpufreq/cpuinfo_max_freq").trim().toLongOrNull()

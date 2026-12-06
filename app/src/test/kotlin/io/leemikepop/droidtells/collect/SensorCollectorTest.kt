@@ -70,6 +70,43 @@ class SensorCollectorTest {
         assertEquals(1, src.stopped)
     }
 
+    private class RefusingSource : SensorSource {
+        var stopped = 0
+        override fun start(onEvent: (FloatArray, Long) -> Unit): Boolean = false
+        override fun stop() { stopped++ }
+    }
+
+    private class ThrowingSource : SensorSource {
+        var stopped = 0
+        override fun start(onEvent: (FloatArray, Long) -> Unit): Boolean = throw IllegalStateException("boom")
+        override fun stop() { stopped++ }
+    }
+
+    @Test fun refusedRegistrationReturnsNoSamplesAndStops() {
+        val src = RefusingSource()
+        assertTrue(sampleAccelerometer(src, timeoutMs = 5000).samples.isEmpty())
+        assertEquals(1, src.stopped)
+        val out = SensorCollector.collect(
+            features = { emptyList() }, sensorList = { emptyList() }, accelSource = { RefusingSource() }, timeoutMs = 50,
+        )
+        assertEquals("absent", out["sensors.accel.stats"]!!.status)
+    }
+
+    @Test fun throwingStartStopsAndMapsToError() {
+        val src = ThrowingSource()
+        try {
+            sampleAccelerometer(src, timeoutMs = 50)
+            throw AssertionError("expected the start failure to propagate")
+        } catch (e: IllegalStateException) {
+            assertEquals("boom", e.message)
+        }
+        assertEquals(1, src.stopped)
+        val out = SensorCollector.collect(
+            features = { emptyList() }, sensorList = { emptyList() }, accelSource = { ThrowingSource() }, timeoutMs = 50,
+        )
+        assertEquals("error", out["sensors.accel.stats"]!!.status)
+    }
+
     @Test fun samplingStopsAtTheLimit() {
         val src = BurstSource(300)
         val r = sampleAccelerometer(src, timeoutMs = 5000, maxSamples = 200)
