@@ -53,9 +53,11 @@ Branch `feat/m2b-gpu-sensors-hardware`.
     verdicts and scores (stock `universal` `review` 4.0, stock `armOnly` `likely_virtual` 4.0, the four real-phone
     runs `likely_real` and `consistent`); only `policy_version` and the new family entries changed.
     The redaction check (`droidtells_lab.redact`) matched 15 fractional digits of sensor floats in the new
-    `summary.md` files as an IMEI; its 15-digit pattern now ignores digits preceded by a digit or a dot
-    (`lab/src/droidtells_lab/redact.py`, test in `lab/tests/test_redact.py`); a bare 15-digit number is still
-    flagged.
+    `summary.md` files as an IMEI; its 15-digit pattern now skips only the fractional digits of a decimal number
+    (a run preceded by a digit and a dot; `lab/src/droidtells_lab/redact.py`, tests in
+    `lab/tests/test_redact.py`); a bare 15-digit number, one after a label dot (`imei.356...`) and one at the
+    end of a sentence are still flagged. The new runs' `app.commit` is the Task 6 head (`4a7f94e`) because the
+    app code did not change after it.
 - **Why:** design 8.6 (milestone 2 split): an AVD that is clean on ABI properties but runs on SwiftShader with
   constant sensors should be recognised from corroborating, independently measured families, and the checks
   against public device specs give the identity axis a hardware anchor.

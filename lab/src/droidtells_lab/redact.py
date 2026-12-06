@@ -11,7 +11,7 @@ from pathlib import Path
 
 ID_KEY = re.compile(r"(serial|imei|meid|android_id|mac|bssid|iccid|imsi|phone|account|email)", re.I)
 VALUE_PATTERNS = (
-    re.compile(r"(?<![\d.])\d{15}\b"),  # IMEI-like; not the fractional digits of a decimal number
+    re.compile(r"(?<!\d)(?<!\d\.)\d{15}(?!\d)"),  # IMEI-like; skips only the fractional digits of a decimal number
     re.compile(r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", re.I),  # MAC address
     re.compile(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", re.I),  # e-mail
 )
