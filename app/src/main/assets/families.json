@@ -1,0 +1,88 @@
+{
+  "axes": {
+    "virtual": [
+      "abi_translation",
+      "gpu",
+      "sensors",
+      "hardware_specs"
+    ],
+    "identity": [
+      "build_coherence"
+    ]
+  },
+  "families": {
+    "abi_translation": {
+      "title": "ABI translation",
+      "keys": [
+        "build.supported_abis",
+        "native.compiled_abi",
+        "native.maps.translators",
+        "native.uname.machine",
+        "prop.ro.dalvik.vm.isa.arm",
+        "prop.ro.dalvik.vm.isa.arm64",
+        "prop.ro.dalvik.vm.native.bridge",
+        "prop.ro.enable.native.bridge.exec",
+        "prop.ro.product.cpu.abilist"
+      ]
+    },
+    "build_coherence": {
+      "title": "Build coherence",
+      "keys": [
+        "build.brand",
+        "build.device",
+        "build.fingerprint",
+        "build.id",
+        "build.incremental",
+        "build.product",
+        "build.release",
+        "build.sdk_int",
+        "build.tags",
+        "build.type",
+        "prop.ro.build.version.release_or_codename",
+        "prop.ro.odm.build.fingerprint",
+        "prop.ro.odm_dlkm.build.fingerprint",
+        "prop.ro.product.build.fingerprint",
+        "prop.ro.product.build.id",
+        "prop.ro.product.first_api_level",
+        "prop.ro.product.odm.device",
+        "prop.ro.product.vendor.device",
+        "prop.ro.system.build.fingerprint",
+        "prop.ro.system.build.id",
+        "prop.ro.system_dlkm.build.fingerprint",
+        "prop.ro.system_ext.build.fingerprint",
+        "prop.ro.system_ext.build.id",
+        "prop.ro.vendor.build.fingerprint",
+        "prop.ro.vendor.build.version.release",
+        "prop.ro.vendor_dlkm.build.fingerprint"
+      ]
+    },
+    "gpu": {
+      "title": "GPU",
+      "keys": [
+        "build.soc_manufacturer",
+        "gpu.vulkan.devices"
+      ]
+    },
+    "sensors": {
+      "title": "Sensors",
+      "keys": [
+        "sensors.accel.stats",
+        "sensors.features",
+        "sensors.list"
+      ]
+    },
+    "hardware_specs": {
+      "title": "Hardware specs",
+      "keys": [
+        "build.model",
+        "build.soc_manufacturer",
+        "build.soc_model",
+        "hw.camera.facing",
+        "hw.cpu.count",
+        "hw.cpu.max_freq_khz",
+        "hw.display",
+        "hw.mem_total_kb"
+      ]
+    }
+  }
+}
