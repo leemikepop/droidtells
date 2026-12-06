@@ -149,7 +149,7 @@ def _real_phone_reports():
             yield pytest.param(report, id=Path(path).parent.name)
 
 
-@pytest.mark.parametrize("report", _real_phone_reports())
+@pytest.mark.parametrize("report", list(_real_phone_reports()))
 def test_committed_real_phone_reports_raise_no_hardware_finding(report):
     # older runs lack the hw.* keys (nothing to compare); the M2b runs carry them and match the entries
     assert hardware_specs.evaluate(report) == []
