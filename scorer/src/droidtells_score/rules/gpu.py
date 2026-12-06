@@ -14,7 +14,7 @@ _SOC_VENDORS: dict[str, tuple[int, ...]] = {
     "qti": (0x5143,), "qualcomm": (0x5143,),
     "google": (_ARM, _PCI_ARM_ALT),
     "mediatek": (_ARM, _PCI_ARM_ALT),
-    "samsung": (_ARM, 0x144D),
+    "samsung": (_ARM, 0x144D, 0x1002),  # Exynos Xclipse GPUs are AMD RDNA
     "spreadtrum": (_ARM, _PCI_ARM_ALT), "unisoc": (_ARM, _PCI_ARM_ALT),
 }
 

@@ -59,6 +59,7 @@ def test_mali_device_with_qti_is_a_mismatch():
 def test_other_manufacturers_and_types():
     assert codes_of(make([dev(1, MALI)], soc="Samsung")) == []
     assert codes_of(make([dev(1, 0x144D)], soc="Samsung")) == []
+    assert codes_of(make([dev(1, 0x1002)], soc="Samsung")) == []  # Xclipse (AMD RDNA)
     assert codes_of(make([dev(1, QUALCOMM)], soc="Samsung")) == ["gpu_vendor_soc_mismatch"]
     assert codes_of(make([dev(1, 0x1010)], soc="MediaTek")) == []
     assert codes_of(make([dev(1, QUALCOMM)], soc="Unisoc")) == ["gpu_vendor_soc_mismatch"]
@@ -105,3 +106,4 @@ def test_device_name_is_escaped_in_markdown():
     md = render_markdown(score_report(parse_report(data)).to_dict())
     assert "<b>" not in md.replace("<details>", "").replace("<summary>", "")
     assert "&lt;b&gt;" in md
+    assert "\|x" in md

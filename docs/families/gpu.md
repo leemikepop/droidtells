@@ -11,10 +11,12 @@ but no rule reads them.
 | :--- | ---: | :--- | :--- | :--- |
 | `vulkan_cpu_device` | 3.0 | no | at least one device and every device has type 4 (CPU) | An AVD with a software GPU exposes a Mesa `llvmpipe` device; a phone exposes its hardware GPU. |
 | `vulkan_desktop_gpu` | 3.0 | no | any device has type 2 (discrete) or 3 (virtual) | Phones have integrated GPUs (type 1); a discrete or virtual GPU is a host GPU passed through by an emulator. |
-| `gpu_vendor_soc_mismatch` | 2.0 | yes | `build.soc_manufacturer` is in the SoC table and no type-1 device has one of its vendor IDs | A spoofed SoC identity on top of a different GPU (for example `QTI` with a Mali device). |
+| `gpu_vendor_soc_mismatch` | 2.0 | yes | `build.soc_manufacturer` is in the SoC table, at least one type-1 (integrated) device exists, and none has one of its vendor IDs; a CPU-only list is left to `vulkan_cpu_device` | A spoofed SoC identity on top of a different GPU (for example `QTI` with a Mali device). |
 
 SoC table (case-insensitive manufacturer to Vulkan vendor IDs): `QTI`, `Qualcomm` `0x5143`; `Google`, `Mediatek`,
-`Spreadtrum`, `Unisoc` `0x13B5`, `0x1010`; `Samsung` `0x13B5`, `0x144D`. Any other manufacturer: no check. Type 0
+`Spreadtrum`, `Unisoc` `0x13B5`, `0x1010`; `Samsung` `0x13B5`, `0x144D`, `0x1002`. Samsung accepts the AMD ID because Exynos Xclipse GPUs are AMD RDNA and
+whether they report `0x144D` or `0x1002` is unverified; a genuine Samsung phone must not fire. The cost: an AVD on
+an AMD integrated host GPU that claims Samsung evades this one check. Any other manufacturer: no check. Type 0
 (OTHER) never fires a rule, and an unlisted manufacturer is not evidence of anything.
 
 ## Evidence
