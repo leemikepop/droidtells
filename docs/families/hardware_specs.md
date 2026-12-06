@@ -53,6 +53,8 @@ the file.
   they carry none of the keys and the rules stay silent on them. A later change refines the entries from real runs.
 - Left out for lack of a primary source: `density_dpi` and `cpu_max_freq_khz` for both entries, and `soc_manufacturer`
   and `soc_model` for the Xiaomi 12.
+- The Pixel 7 `Google`/`GS201` values come from the AOSP gs201 `device-common.mk` assignments of `ro.soc.manufacturer` and `ro.soc.model` (not yet read back from a phone); if a real run shows another `Build.SOC_MODEL`, the entry must change, since `hw_soc_mismatch` would otherwise fire on a genuine phone.
+- The Pixel 7 `Google`/`GS201` values come from the AOSP gs201 `device-common.mk` assignments of `ro.soc.manufacturer` and `ro.soc.model` (not yet read back from a phone); if a real run shows another `Build.SOC_MODEL`, the entry must change, since `hw_soc_mismatch` would otherwise fire on a genuine phone.
 - Only two devices are covered; every other model is unchecked.
 - A spoofer who also fakes the `hw.*` reads (hooking `/proc/meminfo`, the display metrics and the camera list)
   defeats these rules; the answer is cross-checking against native reads in M2c.

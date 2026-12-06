@@ -10,7 +10,7 @@
   "min_front_cameras": 1,
   "sources": [
     "models: Build.MODEL of the Pixel 7 is 'Pixel 7' (committed real run, results/*pixel-7*).",
-    "soc_manufacturer, soc_model: ro.soc.manufacturer=Google and ro.soc.model=GS201 are set for the gs201 platform in the AOSP device tree (android.googlesource.com/device/google/gs201, device-common.mk); the Pixel 7 (panther) inherits it.",
+    "soc_manufacturer, soc_model: the AOSP gs201 device tree (android.googlesource.com/device/google/gs201, device-common.mk, commit cfefc37, lines 28-29) contains the assignments 'PRODUCT_VENDOR_PROPERTIES += ro.soc.manufacturer=Google' and 'PRODUCT_VENDOR_PROPERTIES += ro.soc.model=GS201'; the Pixel 7 (panther, device/google/pantah) builds on the gs201 shared makefiles. Not yet confirmed on the phone itself.",
     "mem_total_kb_min/max: the Pixel 7 is sold with 8 GB only (store.google.com tech specs). MemTotal is below the marketed size because the kernel and carve-outs reserve memory (typically 5-15 percent); the range runs from 6600000 kB (about 21 percent below 8 GiB) up to 8 GiB (8388608 kB), widened on purpose so that a genuine phone is never flagged.",
     "displays: 1080 x 2400 FHD+ OLED (store.google.com tech specs); the phone has a single panel resolution.",
     "cpu_count: Tensor G2 has 8 cores (2x Cortex-X1, 2x Cortex-A78, 4x Cortex-A55; store.google.com tech specs).",

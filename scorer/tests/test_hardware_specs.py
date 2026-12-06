@@ -79,9 +79,8 @@ def test_absent_keys_are_not_checked_and_not_an_issue():
     for k in AVD:
         data["signals"].pop(k, None)
     assert codes_of(data) == []
-    result = score_report(parse_report(data))
-    assert result.families["hardware_specs"].issues == [] if hasattr(result.families["hardware_specs"], "issues") \
-        else True
+    fam = score_report(parse_report(data)).families["hardware_specs"]
+    assert fam.issues == [] and fam.signals == []
 
 
 def test_malformed_value_is_left_to_the_engine():
@@ -114,7 +113,7 @@ def test_findings_are_scored_in_the_virtual_axis():
 
 
 @pytest.mark.parametrize("path", sorted(glob.glob(str(ROOT / "results" / "*" / "report.json"))))
-def test_committed_real_phone_reports_are_silent(path):
+def test_committed_real_phone_reports_stay_silent_before_the_hw_keys_exist(path):
     report = load_report(Path(path))
     if report.value("build.model") in ("Pixel 7", "2201123G"):
         assert hardware_specs.evaluate(report) == []
@@ -136,6 +135,43 @@ def test_shipped_entries_load_and_have_sources():
 def test_invalid_entry_is_a_value_error_naming_the_file(data, msg):
     with pytest.raises(ValueError, match=r"bad\.json.*" + msg):
         parse_spec(data, "bad.json")
+
+
+class _Root:
+    """Stands in for resources.files(...) / "devices": a directory of entries."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def __truediv__(self, name):
+        return self
+
+    def iterdir(self):
+        return self.path.iterdir()
+
+
+def _load_from(monkeypatch, tmp_path, files: dict):
+    for name, text in files.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(devices.resources, "files", lambda pkg: _Root(tmp_path))
+    devices.load_all.cache_clear()
+    try:
+        return devices.load_all()
+    finally:
+        devices.load_all.cache_clear()
+
+
+ENTRY = '{"models": ["M1"], "sources": ["s"]}'
+
+
+def test_duplicate_model_code_across_files_is_a_value_error(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match=r"b\.json.*'M1'.*a\.json"):
+        _load_from(monkeypatch, tmp_path, {"a.json": ENTRY, "b.json": ENTRY})
+
+
+def test_invalid_json_entry_is_a_value_error_naming_the_file(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match=r"broken\.json.*not valid JSON"):
+        _load_from(monkeypatch, tmp_path, {"broken.json": "{"})
 
 
 def test_json_files_are_package_data_listed_in_pyproject():

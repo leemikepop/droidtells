@@ -42,6 +42,8 @@ def evaluate(report: Report) -> list[tuple[str, dict]]:
                 "model": model, "mem_total_kb": mem,
                 "expected_min": spec.mem_total_kb_min, "expected_max": spec.mem_total_kb_max}))
 
+    # The int() conversions below rely on the engine's malformed check: _get returns None for a value
+    # that is not of the key's type, so only well-formed displays and frequency lists get here.
     disp = _get(report, "hw.display")
     if isinstance(disp, dict):
         w, h = sorted((int(disp["width_px"]), int(disp["height_px"])))
